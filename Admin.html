@@ -82,7 +82,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div class="field"><label>Status</label><select id="p_active"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div>
 </div>
 <input type="hidden" id="p_id">
-<div class="toolbar"><button onclick="saveProduct()">SIMPAN PRODUK</button><button class="secondary" onclick="resetProduct()">BATAL / KOSONGKAN</button></div>
+<div class="toolbar"><button id="saveProductBtn" onclick="saveProduct()">SIMPAN PRODUK</button><button class="secondary" onclick="resetProduct()">BATAL / KOSONGKAN</button></div>
 <hr><div class="toolbar"><button class="secondary" onclick="loadProducts()">MUAT ULANG</button></div><div id="productsTable"></div>
 </section>
 
@@ -189,15 +189,88 @@ async function loadAccounts(){const {data,error}=await db.from("financial_accoun
 async function loadAccountsTable(){const [a,b]=await Promise.all([db.from("financial_accounts").select("*").order("account_code"),db.from("v_account_balances").select("*").order("account_code")]);if(a.error){$("accountsTable").textContent=a.error.message;return}const balances=new Map((b.data||[]).map(x=>[x.account_id,x.current_balance]));$("accountsTable").innerHTML=table(["Kode","Nama rekening","Bank","Jenis","Saldo awal","Saldo sekarang","Aktif"],(a.data||[]).map(x=>[x.account_code,x.account_name,x.bank_name,x.account_type,money(x.opening_balance),money(balances.get(x.id)),x.is_active?"Ya":"Tidak"]))}
 function table(headers,rows){if(!rows.length)return'<p class="small">Belum ada data.</p>';return'<div class="tablewrap"><table><thead><tr>'+headers.map(h=>`<th>${esc(h)}</th>`).join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join("")+'</tr>').join("")+'</tbody></table></div>'}
 async function loadCategories(){const {data,error}=await db.from("categories").select("id,category_name").order("category_name");if(!error)categories=data||[];const s=$("p_category");if(s)s.innerHTML='<option value="">Tanpa kategori</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.category_name)}</option>`).join("")}
-async function loadProducts(){const {data,error}=await db.from("products").select("*,categories(category_name)").order("product_name");if(error){$("productsTable").textContent="Gagal memuat: "+error.message;return}products=data||[];$("productsTable").innerHTML=table(["Kode","Produk","Kategori","Stok","Min.","Harga beli","Harga jual","Status","Aksi"],products.map(p=>[p.product_code||"",p.product_name,p.categories?.category_name||"",p.current_stock,p.minimum_stock,money(p.purchase_price),money(p.selling_price),p.is_active?"Aktif":"Nonaktif",`ID: ${p.id}`]));}
-function resetProduct(){["p_id","p_code","p_name","p_buy","p_sell","p_stock","p_min","p_desc"].forEach(id=>$(id).value="");$("p_unit").value="pcs";$("p_active").value="true";$("p_category").value=""}
+async function loadProducts(){
+ const {data,error}=await db.from("products").select("*,categories(category_name)").order("product_name");
+ if(error){$("productsTable").textContent="Gagal memuat: "+error.message;return}
+ products=data||[];
+ $("productsTable").innerHTML=
+ '<div class="tablewrap"><table><thead><tr>'+
+ ["Kode","Produk","Kategori","Stok","Min.","Harga beli","Harga jual","Status","Aksi"].map(h=>`<th>${esc(h)}</th>`).join("")+
+ '</tr></thead><tbody>'+
+ products.map(p=>`<tr>
+ <td>${esc(p.product_code||"-")}</td>
+ <td>${esc(p.product_name)}</td>
+ <td>${esc(p.categories?.category_name||"-")}</td>
+ <td>${esc(p.current_stock)}</td>
+ <td>${esc(p.minimum_stock)}</td>
+ <td>${money(p.purchase_price)}</td>
+ <td>${money(p.selling_price)}</td>
+ <td>${p.is_active?"Aktif":"Nonaktif"}</td>
+ <td><button class="secondary" onclick="editProduct('${esc(p.id)}')">EDIT</button></td>
+ </tr>`).join("")+
+ '</tbody></table></div>';
+}
+function editProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return alert("Produk tidak ditemukan.");
+ $("p_id").value=p.id;
+ $("p_code").value=p.product_code||"";
+ $("p_name").value=p.product_name||"";
+ $("p_category").value=p.category_id||"";
+ $("p_unit").value=p.unit||"pcs";
+ $("p_buy").value=p.purchase_price??0;
+ $("p_sell").value=p.selling_price??0;
+ $("p_stock").value=p.current_stock??0;
+ $("p_min").value=p.minimum_stock??0;
+ $("p_desc").value=p.description||"";
+ $("p_active").value=String(!!p.is_active);
+ $("saveProductBtn").textContent="SIMPAN PERUBAHAN";
+ msg("productsMsg","Mode edit: "+p.product_name);
+ window.scrollTo({top:$("productsPage").offsetTop-70,behavior:"smooth"});
+}
+function resetProduct(){
+ ["p_id","p_code","p_name","p_buy","p_sell","p_stock","p_min","p_desc"].forEach(id=>$(id).value="");
+ $("p_unit").value="pcs";
+ $("p_active").value="true";
+ $("p_category").value="";
+ $("saveProductBtn").textContent="SIMPAN PRODUK";
+ hideMsg("productsMsg");
+}
 async function saveProduct(){
- if(!requireRole("warung"))return;const name=$("p_name").value.trim();if(!name)return alert("Nama produk wajib diisi.");
- const payload={product_code:$("p_code").value.trim()||null,product_name:name,category_id:$("p_category").value||null,unit:$("p_unit").value.trim()||"pcs",purchase_price:Number($("p_buy").value)||0,selling_price:Number($("p_sell").value)||0,minimum_stock:Number($("p_min").value)||0,description:$("p_desc").value.trim()||null,is_active:$("p_active").value==="true"};
+ if(!requireRole("warung"))return;
+ const name=$("p_name").value.trim();
+ if(!name)return alert("Nama produk wajib diisi.");
+ const stock=Number($("p_stock").value);
+ const buy=Number($("p_buy").value);
+ const sell=Number($("p_sell").value);
+ const min=Number($("p_min").value);
+ if([stock,buy,sell,min].some(n=>!Number.isFinite(n)||n<0)){
+  return alert("Stok dan harga tidak boleh negatif atau tidak valid.");
+ }
  const id=$("p_id").value;
- if(id){const {error}=await db.from("products").update(payload).eq("id",id);if(error)return msg("productsMsg","Gagal memperbarui: "+error.message,true)}
- else{payload.current_stock=Number($("p_stock").value)||0;const {error}=await db.from("products").insert(payload);if(error)return msg("productsMsg","Gagal menambah: "+error.message,true)}
- msg("productsMsg","Produk tersimpan.");resetProduct();await loadProducts();await refreshDashboard();
+ const payload={
+  product_code:$("p_code").value.trim()||null,
+  product_name:name,
+  category_id:$("p_category").value||null,
+  unit:$("p_unit").value.trim()||"pcs",
+  purchase_price:buy,
+  selling_price:sell,
+  current_stock:stock,
+  minimum_stock:min,
+  description:$("p_desc").value.trim()||null,
+  is_active:$("p_active").value==="true"
+ };
+ if(id){
+  const {error}=await db.from("products").update(payload).eq("id",id);
+  if(error)return msg("productsMsg","Gagal memperbarui: "+error.message,true);
+ }else{
+  const {error}=await db.from("products").insert(payload);
+  if(error)return msg("productsMsg","Gagal menambah: "+error.message,true);
+ }
+ msg("productsMsg",id?"Perubahan produk berhasil disimpan.":"Produk baru berhasil ditambahkan.");
+ resetProduct();
+ await loadProducts();
+ await refreshDashboard();
 }
 async function loadCategoriesTable(){await loadCategories();$("categoriesTable").innerHTML=table(["Nama kategori","ID"],categories.map(c=>[c.category_name,c.id]))}
 async function saveCategory(){if(!requireRole("warung"))return;const n=$("cat_name").value.trim();if(!n)return alert("Nama kategori wajib diisi.");const {error}=await db.from("categories").insert({category_name:n});if(error)return msg("categoriesMsg","Gagal: "+error.message,true);$("cat_name").value="";msg("categoriesMsg","Kategori disimpan.");await loadCategoriesTable()}
