@@ -87,7 +87,26 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 
 <section id="categoriesPage" class="page panel hidden"><h2>Kategori Produk</h2><label>Nama kategori</label><input id="cat_name" placeholder="Contoh: Minuman"><button onclick="saveCategory()">SIMPAN KATEGORI</button><div id="categoriesMsg" class="msg hidden"></div><div id="categoriesTable"></div></section>
 
-<section id="accountsPage" class="page panel hidden"><h2>Rekening Keuangan</h2><p class="small">Pastikan rekening Warung dan Infaq tidak tertukar. Saldo dihitung dari transaksi rekening.</p><div id="accountsTable"></div></section>
+<section id="accountsPage" class="page panel hidden">
+<h2>Rekening Keuangan</h2>
+<p class="small">Isi atau perbarui informasi rekening Warung dan Infaq secara terpisah. Kode, jenis rekening, dan saldo transaksi tidak diubah dari formulir ini.</p>
+<div class="panel" style="background:#f8fbf9;box-shadow:none">
+<h3>Input / Perbarui Nomor Rekening</h3>
+<input type="hidden" id="fa_id">
+<div class="formgrid">
+<div><label>Kode rekening</label><input id="fa_code" readonly></div>
+<div><label>Nama rekening</label><input id="fa_name" readonly></div>
+<div><label>Jenis rekening</label><input id="fa_type" readonly></div>
+<div><label>Nama bank</label><input id="fa_bank" placeholder="Contoh: BSI / BRI / BCA"></div>
+<div><label>Nomor rekening</label><input id="fa_number" inputmode="numeric" placeholder="Masukkan nomor rekening"></div>
+<div><label>Nama pemilik rekening</label><input id="fa_holder" placeholder="Nama pemilik rekening"></div>
+</div>
+<div class="toolbar"><button onclick="saveAccountDetails()">SIMPAN / PERBARUI REKENING</button><button class="secondary" onclick="resetAccountForm()">KOSONGKAN FORM</button></div>
+<div id="accountsMsg" class="msg hidden"></div>
+<p class="small">Pilih tombol EDIT pada rekening di bawah untuk memuat datanya ke formulir.</p>
+</div>
+<h3>Daftar Rekening</h3><div id="accountsTable"></div>
+</section>
 
 <section id="donationsPage" class="page panel hidden"><h2>Catat Infaq</h2><div class="formgrid"><div><label>Tanggal</label><input id="d_date" type="datetime-local"></div><div><label>Nama pemberi (opsional)</label><input id="d_donor"></div><div><label>Jenis</label><select id="d_type"><option value="infaq">Infaq</option><option value="zakat">Zakat</option><option value="sedekah">Sedekah</option><option value="wakaf">Wakaf</option><option value="other">Lainnya</option></select></div><div><label>Jumlah (Rp) *</label><input id="d_amount" type="number" min="1"></div><div><label>Rekening tujuan</label><select id="d_account"></select></div><div><label>Metode pembayaran</label><input id="d_method" placeholder="Tunai / transfer / QRIS"></div><div class="field full"><label>Catatan</label><textarea id="d_notes"></textarea></div></div><button onclick="saveDonation()">SIMPAN INFAQ</button><div id="donationsMsg" class="msg hidden"></div><div id="donationsTable"></div></section>
 
@@ -196,7 +215,29 @@ async function loadAccounts(){
  const infaqAccounts=donationData||[];
  sel.innerHTML=infaqAccounts.map(a=>`<option value="${a.id}">${esc(a.account_name)} · ${esc(a.bank_name||"")}</option>`).join("")||'<option value="">Rekening Infaq belum tersedia</option>';
 }
-async function loadAccountsTable(){const [a,b]=await Promise.all([db.from("financial_accounts").select("*").order("account_code"),db.from("v_account_balances").select("*").order("account_code")]);if(a.error){$("accountsTable").textContent=a.error.message;return}const balances=new Map((b.data||[]).map(x=>[x.account_id,x.current_balance]));$("accountsTable").innerHTML=table(["Kode","Nama rekening","Bank","Jenis","Saldo awal","Saldo sekarang","Aktif"],(a.data||[]).map(x=>[x.account_code,x.account_name,x.bank_name,x.account_type,money(x.opening_balance),money(balances.get(x.id)),x.is_active?"Ya":"Tidak"]))}
+async function loadAccountsTable(){
+ const [a,b]=await Promise.all([db.from("financial_accounts").select("id,account_code,account_name,bank_name,account_number,account_holder,account_type,opening_balance,is_active").order("account_code"),db.from("v_account_balances").select("account_id,current_balance").order("account_id")]);
+ if(a.error){$("accountsTable").textContent="Gagal memuat rekening: "+a.error.message;return}
+ const balances=new Map((b.data||[]).map(x=>[x.account_id,x.current_balance]));
+ const rows=a.data||[];
+ $("accountsTable").innerHTML='<div class="tablewrap"><table><thead><tr>'+["Kode","Nama rekening","Bank","Nomor rekening","Nama pemilik","Jenis","Saldo awal","Saldo sekarang","Aktif","Aksi"].map(h=>`<th>${esc(h)}</th>`).join("")+'</tr></thead><tbody>'+rows.map(x=>`<tr><td>${esc(x.account_code)}</td><td>${esc(x.account_name)}</td><td>${esc(x.bank_name||"Belum diatur")}</td><td>${esc(x.account_number||"Belum diatur")}</td><td>${esc(x.account_holder||"Belum diatur")}</td><td>${esc(x.account_type)}</td><td>${money(x.opening_balance)}</td><td>${money(balances.get(x.id))}</td><td>${x.is_active?"Ya":"Tidak"}</td><td><button class="secondary" onclick="editAccount('${x.id}')">EDIT</button></td></tr>`).join("")+'</tbody></table></div>';
+}
+async function editAccount(id){
+ const {data,error}=await db.from("financial_accounts").select("id,account_code,account_name,bank_name,account_number,account_holder,account_type").eq("id",id).maybeSingle();
+ if(error||!data){msg("accountsMsg","Gagal memuat rekening: "+(error?.message||"Data tidak ditemukan."),true);return}
+ $("fa_id").value=data.id;$("fa_code").value=data.account_code||"";$("fa_name").value=data.account_name||"";$("fa_type").value=data.account_type||"";$("fa_bank").value=data.bank_name||"";$("fa_number").value=data.account_number||"";$("fa_holder").value=data.account_holder||"";
+ hideMsg("accountsMsg");document.getElementById("fa_bank").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function resetAccountForm(){["fa_id","fa_code","fa_name","fa_type","fa_bank","fa_number","fa_holder"].forEach(id=>$(id).value="");hideMsg("accountsMsg")}
+async function saveAccountDetails(){
+ if(!requireRole("finance"))return;
+ const id=$("fa_id").value;
+ if(!id){msg("accountsMsg","Pilih rekening dengan tombol EDIT terlebih dahulu.",true);return}
+ const payload={bank_name:$("fa_bank").value.trim()||null,account_number:$("fa_number").value.trim()||null,account_holder:$("fa_holder").value.trim()||null};
+ const {error}=await db.from("financial_accounts").update(payload).eq("id",id);
+ if(error){msg("accountsMsg","Gagal memperbarui rekening: "+error.message,true);return}
+ msg("accountsMsg","Informasi rekening berhasil diperbarui.");await loadAccountsTable();await loadAccounts();await refreshDashboard();
+}
 function table(headers,rows){if(!rows.length)return'<p class="small">Belum ada data.</p>';return'<div class="tablewrap"><table><thead><tr>'+headers.map(h=>`<th>${esc(h)}</th>`).join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join("")+'</tr>').join("")+'</tbody></table></div>'}
 async function loadCategories(){const {data,error}=await db.from("categories").select("id,category_name").order("category_name");if(!error)categories=data||[];const s=$("p_category");if(s)s.innerHTML='<option value="">Tanpa kategori</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.category_name)}</option>`).join("")}
 async function loadProducts(){
