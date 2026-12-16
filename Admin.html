@@ -67,7 +67,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div class="panel" style="text-align:center"><button class="secondary" onclick="logout()">LOGOUT</button></div>
 <div id="adminWorkspace" class="hidden">
 <div class="panel">
-<h2 id="welcome">Selamat datang</h2><div class="small" id="roleLabel"></div>
+<h2 id="welcome">Selamat datang</h2><div class="small hidden" id="roleLabel"></div>
 <div id="warungDashboard" class="hidden">
 <h3>Ringkasan Warung Pahala</h3>
 <div class="stats" style="margin-top:13px">
@@ -84,7 +84,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <h3>ADMIN BENDAHARA MASJID</h3>
 <h3>RINGKASAN SALDO BENDAHARA MASJID</h3>
 <div class="stats" style="margin-top:13px">
-<div class="stat"><span>Saldo Bulan Lalu</span><strong id="statMosqueBefore">—</strong></div>
+<div class="stat"><span id="mosqueSelectedLabel">Saldo Bulan Ini</span><strong id="statMosqueBefore">—</strong></div>
 <div class="stat"><span>Saldo Akhir Saat Ini</span><strong id="statInfaq">—</strong></div>
 </div>
 <div class="toolbar"><label for="mosqueMonth" style="margin:0">Pilih periode bulan:</label><input id="mosqueMonth" type="month" style="max-width:190px"><button class="secondary" onclick="refreshDashboard()">PERBARUI</button></div>
@@ -162,6 +162,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div><label>Jenis laporan</label><select id="r_type" disabled><option value="warung" selected>Warung Pahala</option></select></div>
 <div><label>Judul laporan *</label><input id="r_title" placeholder="Contoh: Laporan Infaq Desember 2026"></div>
 <div class="field full"><label>Ringkasan laporan</label><textarea id="r_summary" placeholder="Tuliskan ringkasan pemasukan, pengeluaran, dan kegiatan bulan ini."></textarea></div>
+<div><label>Saldo awal periode (Rp)</label><input id="r_opening" type="number" min="0" step="1" value="0"></div>
 <div><label>Total pemasukan (Rp)</label><input id="r_income" type="number" min="0" step="1" value="0"></div>
 <div><label>Total pengeluaran (Rp)</label><input id="r_expense" type="number" min="0" step="1" value="0"></div>
 <div><label>Saldo akhir (Rp)</label><input id="r_balance" type="number" step="1" value="0"></div>
@@ -214,8 +215,8 @@ function chooseAdminView(view){
  window.adminView=view;
  $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
  $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
- $("welcome").textContent=view==="warung"?"Selamat datang, Admin Warung":"Selamat datang, Admin Infaq Masjid";
- $("roleLabel").textContent="Hak akses akun: "+(currentAdmin?.role||"admin");
+ $("welcome").innerHTML=view==="warung"?"Selamat datang,<br>ADMIN WARUNG":"Selamat datang,<br>ADMIN BENDAHARA MASJID";
+ $("roleLabel").textContent="";
  $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG":"ANDA SEDANG MASUK SEBAGAI ADMIN MASJID";$("switchDashboardBtn").classList.remove("hidden");
  configureWarungNavigation(view);$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Laporan Bendahara Masjid Bulan Ini";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";showPage("dashboardPage");refreshDashboard();
 }
@@ -282,16 +283,30 @@ async function loadPage(id){
 async function refreshDashboard(){
  const [p,b]=await Promise.all([db.from("products").select("id,current_stock,minimum_stock,is_active"),db.from("v_account_balances").select("account_code,account_type,current_balance")]);
  const active=(p.data||[]).filter(x=>x.is_active),empty=active.filter(x=>Number(x.current_stock||0)<=0),low=active.filter(x=>Number(x.current_stock||0)>0&&Number(x.current_stock||0)<=Number(x.minimum_stock||0));
- $("statProducts").textContent=p.error?"—":active.length;$("statLow").textContent=p.error?"—":low.length;$("statEmpty").textContent=p.error?"—":empty.length;
- if(b.error){["statWarung","statInfaq","statWarungMasjid","statWarungBefore"].forEach(id=>{if($(id))$(id).textContent="—"});if($("dashMsg"))$("dashMsg").textContent="Saldo belum dapat dibaca: "+b.error.message;return}
- const rows=b.data||[],war=rows.filter(x=>x.account_type==="warung").reduce((s,x)=>s+Number(x.current_balance||0),0),inf=rows.filter(x=>x.account_type==="mosque_infaq").reduce((s,x)=>s+Number(x.current_balance||0),0);
- $("statWarung").textContent=money(war);$("statInfaq").textContent=money(inf);if($("statWarungMasjid"))$("statWarungMasjid").textContent=money(war);if($("statMosqueBefore"))$("statMosqueBefore").textContent="Pilih periode";
- // Saldo sebelum bulan pilihan dihitung dari saldo sekarang dikurangi transaksi setelah batas bulan.
- const month=$("warungMonth").value;
+ if($("statProducts"))$("statProducts").textContent=p.error?"—":active.length;
+ if($("statLow"))$("statLow").textContent=p.error?"—":low.length;
+ if($("statEmpty"))$("statEmpty").textContent=p.error?"—":empty.length;
+ if(b.error){["statWarung","statInfaq","statWarungBefore","statMosqueBefore"].forEach(id=>{if($(id))$(id).textContent="—"});if($("dashMsg"))$("dashMsg").textContent="Saldo belum dapat dibaca: "+b.error.message;if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="Saldo belum dapat dibaca: "+b.error.message;return}
+ const rows=b.data||[],war=rows.filter(x=>x.account_type==="warung").reduce((a,x)=>a+Number(x.current_balance||0),0);
+ if($("statWarung"))$("statWarung").textContent=money(war);
+ // Kartu Masjid selalu mengacu pada laporan yang sudah disimpan, bukan saldo rekening live.
+ const latest=await db.from("monthly_reports").select("report_year,report_month,closing_balance").eq("report_type","mosque").order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(1).maybeSingle();
+ if(latest.error){if($("statInfaq"))$("statInfaq").textContent="—";if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="Gagal membaca laporan terakhir: "+latest.error.message;}
+ else if(latest.data){if($("statInfaq"))$("statInfaq").textContent=money(latest.data.closing_balance);}
+ else {if($("statInfaq"))$("statInfaq").textContent="Laporan belum tersedia";}
+ const selected=$("mosqueMonth")?.value;
+ if(selected){const [yy,mm]=selected.split("-").map(Number);const chosen=await db.from("monthly_reports").select("closing_balance").eq("report_type","mosque").eq("report_year",yy).eq("report_month",mm).maybeSingle();
+  const monthName=new Date(yy,mm-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  if($("mosqueSelectedLabel"))$("mosqueSelectedLabel").textContent="Saldo "+monthName.charAt(0).toUpperCase()+monthName.slice(1);
+  if(chosen.error){$("statMosqueBefore").textContent="Gagal memuat";$("mosqueDashMsg").textContent="Gagal membaca laporan periode: "+chosen.error.message;}
+  else if(chosen.data){$("statMosqueBefore").textContent=money(chosen.data.closing_balance);$("mosqueDashMsg").textContent="Menampilkan saldo akhir dari laporan Bendahara Masjid yang tersimpan.";}
+  else{$("statMosqueBefore").textContent="Laporan belum tersedia";$("mosqueDashMsg").textContent="Belum ada laporan Bendahara Masjid untuk periode tersebut.";}
+ }else if($("statMosqueBefore")){$("statMosqueBefore").textContent="Pilih periode";}
+ const month=$("warungMonth")?.value;
  if(month){const boundary=month+"-01";const [sales,expenses]=await Promise.all([db.from("sale_payments").select("amount,paid_at").gte("paid_at",boundary+"T00:00:00"),db.from("warung_expenses").select("amount,expense_date").gte("expense_date",boundary)]);
   if(sales.error||expenses.error){$("statWarungBefore").textContent="—";$("dashMsg").textContent="Gagal menghitung saldo sebelum bulan: "+(sales.error?.message||expenses.error?.message)}
-  else{const income=(sales.data||[]).reduce((a,x)=>a+Number(x.amount||0),0),cost=(expenses.data||[]).reduce((a,x)=>a+Number(x.amount||0),0);$("statWarungBefore").textContent=money(war-income+cost);$("dashMsg").textContent="Perkiraan saldo sebelum "+boundary+" berdasarkan saldo rekening dan transaksi setelah tanggal tersebut."}
- }else{$("statWarungBefore").textContent="Pilih bulan";$("dashMsg").textContent="Pilih bulan untuk melihat perkiraan saldo sebelum bulan tersebut."}
+  else{const income=(sales.data||[]).reduce((a,x)=>a+Number(x.amount||0),0),cost=(expenses.data||[]).reduce((a,x)=>a+Number(x.amount||0),0);$("statWarungBefore").textContent=money(war-income+cost);$("dashMsg").textContent="Perkiraan saldo sebelum "+boundary+" berdasarkan transaksi setelah tanggal tersebut."}
+ }else if($("statWarungBefore")){$("statWarungBefore").textContent="Pilih bulan";}
 }
 async function loadAccounts(){
  const {data,error}=await db.from("financial_accounts").select("id,account_code,account_name,account_type,is_active").eq("is_active",true).order("account_code");
@@ -444,7 +459,7 @@ async function loadReports(){
 }
 function resetReportForm(){
  $("r_id").value="";$("r_title").value="";$("r_summary").value="";
- $("r_income").value="0";$("r_expense").value="0";$("r_balance").value="0";
+ $("r_opening").value="0";$("r_income").value="0";$("r_expense").value="0";$("r_balance").value="0";
  $("r_publish").value="false";$("saveReportBtn").textContent="SIMPAN LAPORAN BARU";
 }
 function editReport(id){
@@ -452,6 +467,7 @@ function editReport(id){
  $("r_id").value=x.id;$("r_year").value=x.report_year;$("r_month").value=String(x.report_month);
  $("r_type").value=x.report_type;$("r_title").value=x.title||"";$("r_summary").value=x.summary||"";
  $("r_income").value=x.total_income??0;$("r_expense").value=x.total_expense??0;$("r_balance").value=x.closing_balance??0;
+ const openingMatch=String(x.summary||"").match(/\[SALDO_AWAL=(\d+(?:\.\d+)?)\]/);$("r_opening").value=openingMatch?openingMatch[1]:"0";
  $("r_publish").value=String(!!x.is_published);$("saveReportBtn").textContent="SIMPAN PERUBAHAN LAPORAN";
  $("reportsMsg").classList.add("hidden");window.scrollTo({top:$("reportsPage").offsetTop-70,behavior:"smooth"});
 }
@@ -497,24 +513,32 @@ async function calculateMonthlyReport(){
    $("r_summary").value=[$("r_summary").value.trim(),detail].filter(Boolean).join("\n");
   }
  }
- const balance=income-expense;
+ // Saldo awal otomatis mengambil saldo akhir laporan bulan sebelumnya.
+ let opening=Number($("r_opening").value||0);
+ const prevDate=new Date(Date.UTC(year,month-2,1));
+ const prevYear=prevDate.getUTCFullYear(),prevMonth=prevDate.getUTCMonth()+1;
+ const previous=await db.from("monthly_reports").select("closing_balance,summary").eq("report_type",type).eq("report_year",prevYear).eq("report_month",prevMonth).maybeSingle();
+ if(previous.error)return msg("reportsMsg","Gagal membaca saldo akhir bulan sebelumnya: "+previous.error.message,true);
+ if(previous.data)opening=Number(previous.data.closing_balance||0);
+ $("r_opening").value=String(opening);
+ const balance=opening+income-expense;
  $("r_income").value=String(income);$("r_expense").value=String(expense);$("r_balance").value=String(balance);
  if(!$("r_title").value.trim())$("r_title").value=`Laporan ${reportTypeLabel(type)} ${String(month).padStart(2,"0")}/${year}`;
- msg("reportsMsg",`Hitung ulang selesai. Pemasukan ${money(income)}, pengeluaran ${money(expense)}, saldo bersih periode ${money(balance)}. Periksa sebelum menyimpan.`,false);
+ msg("reportsMsg",`Hitung ulang selesai. Saldo awal ${money(opening)}, pemasukan ${money(income)}, pengeluaran ${money(expense)}, saldo akhir ${money(balance)}. Periksa sebelum menyimpan.`,false);
 }
 async function saveReport(){
  if(!requireRole("finance"))return;
  const year=Number($("r_year").value),month=Number($("r_month").value),title=$("r_title").value.trim();
- const income=Number($("r_income").value),expense=Number($("r_expense").value),balance=Number($("r_balance").value);
+ const opening=Number($("r_opening").value),income=Number($("r_income").value),expense=Number($("r_expense").value),balance=Number($("r_balance").value);
  if(!Number.isInteger(year)||year<2000||year>2100||!Number.isInteger(month)||month<1||month>12||!title)return alert("Periksa tahun, bulan, dan judul laporan.");
- if([income,expense,balance].some(n=>!Number.isFinite(n)))return alert("Angka keuangan tidak valid.");
+ if([opening,income,expense,balance].some(n=>!Number.isFinite(n)||n<0))return alert("Angka keuangan tidak valid.");
  const publish=$("r_publish").value==="true";
- const payload={report_year:year,report_month:month,report_type:$("r_type").value,title,summary:$("r_summary").value.trim()||null,total_income:income,total_expense:expense,closing_balance:balance,is_published:publish,published_at:publish?new Date().toISOString():null,created_by:currentUser.id};
+ const payload={report_year:year,report_month:month,report_type:$("r_type").value,title,summary:`[SALDO_AWAL=${opening}]\n${$("r_summary").value.trim()}`.trim(),total_income:income,total_expense:expense,closing_balance:balance,is_published:publish,published_at:publish?new Date().toISOString():null,created_by:currentUser.id};
  let id=$("r_id").value;
  if(!id){const {data:existing,error:findError}=await db.from("monthly_reports").select("id").eq("report_year",year).eq("report_month",month).eq("report_type",payload.report_type).limit(1).maybeSingle();if(findError)return msg("reportsMsg","Gagal memeriksa laporan periode: "+findError.message,true);if(existing?.id)id=existing.id;}
  const query=id?db.from("monthly_reports").update(payload).eq("id",id):db.from("monthly_reports").insert(payload);
  const {error}=await query;if(error)return msg("reportsMsg","Gagal menyimpan laporan: "+error.message,true);
- msg("reportsMsg",publish?"Laporan berhasil disimpan dan dipublikasikan.":"Laporan berhasil disimpan sebagai draft.");resetReportForm();await loadReports();
+ msg("reportsMsg",publish?"Laporan berhasil disimpan dan dipublikasikan.":"Laporan berhasil disimpan sebagai draft.");resetReportForm();await loadReports();await refreshDashboard();
 }
 async function uploadArchive(){if(!requireRole("finance"))return;const file=$("a_file").files[0],title=$("a_title").value.trim();if(!file||!title)return alert("Judul dan file wajib diisi.");const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=`${currentUser.id}/${Date.now()}_${safe}`;const {error:upErr}=await db.storage.from("financial-documents").upload(path,file,{upsert:false});if(upErr)return msg("archiveMsg","Upload gagal: "+upErr.message,true);const {data}=db.storage.from("financial-documents").getPublicUrl(path);const {error}=await db.from("document_archive").insert({title,description:$("a_desc").value.trim()||null,file_url:data.publicUrl,document_category:$("a_cat").value.trim()||null,document_date:$("a_date").value||null,is_public:$("a_public").value==="true",uploaded_by:currentUser.id});if(error)return msg("archiveMsg","File terunggah, tetapi metadata gagal disimpan: "+error.message,true);msg("archiveMsg","Dokumen berhasil diunggah dan dicatat. Catatan: bucket privat tidak menyediakan URL publik; akses file perlu kebijakan signed URL.");await loadArchive()}
 async function loadArchive(){const {data,error}=await db.from("document_archive").select("*").order("created_at",{ascending:false}).limit(100);if(error){$("archiveTable").textContent=error.message;return}$("archiveTable").innerHTML=table(["Judul","Kategori","Tanggal","Publik","Lokasi file"],(data||[]).map(x=>[x.title,x.document_category,x.document_date,x.is_public?"Ya":"Tidak",x.file_url]))}
