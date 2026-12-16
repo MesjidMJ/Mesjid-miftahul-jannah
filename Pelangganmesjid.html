@@ -2,646 +2,87 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#26003f">
-<title>TAURUS GAMING - Booking PlayStation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b49">
+<title>Warung Pahala | Masjid Miftahul Jannah</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#180027;--panel:#f7edff;--panel2:#ead7fa;--purple:#7800bd;--violet:#b52cff;--ink:#2a1040;--muted:#715d80;--green:#138a48;--greenbg:#d9f4df;--red:#a92b42;--redbg:#ffe1e7;--line:#d7b5ed}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at top,#3c075b 0,#1b002d 48%,#12001f 100%);color:#fff;font-family:Arial,Helvetica,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
-.site-header{max-width:1050px;margin:0 auto;padding:15px 15px;border-bottom:3px solid #b72cff;border-radius:0 0 28px 28px;box-shadow:0 5px 18px #b52cff55;background:linear-gradient(180deg,#26003f,#31004d);position:relative;text-align:center}
-.header-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand-top{font-size:12px;color:#f5eaff}.brand-icons{letter-spacing:5px;color:#e3aaff;font-size:20px}.brand-gamepad{font-size:27px}.brand-title{font-size:clamp(30px,7vw,56px);font-weight:1000;font-style:italic;letter-spacing:-2px;margin:5px 0 0;text-shadow:0 2px 12px #b52cff88}.brand-title span{color:#d75bff}.tagline{font-size:clamp(12px,3vw,17px);font-style:italic;margin:3px 0 0;color:#f8eaff}
-.menu-toggle{width:43px;height:43px;border:1px solid #d88aff;border-radius:12px;background:#4b0870;color:white;font-size:24px;display:grid;place-items:center;box-shadow:0 0 10px #c83dff55}.menu-backdrop{position:fixed;inset:0;background:#100019a8;z-index:80;opacity:0;visibility:hidden;transition:.2s}.menu-backdrop.open{opacity:1;visibility:visible}.side-menu{position:fixed;z-index:90;top:0;right:0;width:min(86vw,340px);height:100dvh;padding:18px;background:linear-gradient(180deg,#30004a,#180027);border-left:2px solid #bd35ff;box-shadow:-8px 0 28px #0008;transform:translateX(105%);transition:transform .22s;overflow:auto}.side-menu.open{transform:translateX(0)}.menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.menu-head strong{font-size:20px;color:#f0a8ff}.menu-close{background:transparent;border:0;color:#fff;font-size:30px}.menu-item{width:100%;display:block;text-align:left;padding:13px;margin:7px 0;border:1px solid #a95bd0;border-radius:11px;background:#390057;color:#fff;font-weight:800}.menu-user{padding:12px;background:#240039;border:1px solid #8c36b5;border-radius:12px;margin-bottom:12px;font-size:13px;overflow-wrap:anywhere}
-main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:none}.page.active{display:block}.page-heading{text-align:center;margin:18px 0 17px}.page-heading h2{font-size:clamp(22px,5vw,34px);margin:0 0 7px}.page-heading p{margin:0;color:#e7d4f5;font-size:14px;line-height:1.5}.back-row{margin:8px 0 0}.back-btn{border:0;background:transparent;color:#f1dfff;font-weight:bold;padding:8px 0;font-size:15px}.panel{background:var(--panel);color:var(--ink);border:2px solid #d88aff;border-radius:20px;padding:13px;margin:13px 0;box-shadow:0 0 12px #c33cff66,inset 0 0 12px #fff}.panel-title{font-size:18px;text-align:center;margin:0 0 12px;color:#4c0875}.muted{color:var(--muted)}.small{font-size:12px;line-height:1.55}.hidden{display:none!important}.notice{background:#fff4d8;color:#704700;border-radius:9px;padding:12px;font-size:15px;line-height:1.55;margin:10px 0 16px}.notice strong{display:block;font-size:16px;margin-bottom:5px}.notice-message{font-size:14px;font-weight:600}.day-panel{padding:8px 10px}.day-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:7px 0}.day-btn{padding:8px 4px;border:1px solid #b78bd1;border-radius:10px;background:#f4e9ff;color:#4a176a;font-weight:800;font-size:12px}.day-btn.active{background:linear-gradient(135deg,#7600b8,#bd35ff);color:white;border-color:#a900ef}.date-caption{text-align:center;color:#4a176a;font-weight:700;font-size:12px;margin:6px 0 0}.section-title{font-size:20px;color:#f4dfff;margin:20px 2px 10px}.schedule-type{background:#f4eaff;border:2px solid #d58aff;border-radius:18px;padding:12px;margin:14px 0;box-shadow:0 0 12px #b52cff55}.type-layout{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:stretch}.type-label{background:linear-gradient(160deg,#8e00d5,#43006d);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;font-weight:900;font-size:18px;gap:5px}.console-icon{font-size:30px}.unit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.unit-card{background:#fff;border:1px solid #d9c2e8;border-radius:12px;padding:11px;min-width:0;color:#261037}.unit-name{background:#4b0870;color:#fff;border-radius:9px;padding:7px;text-align:center;font-weight:900;font-size:14px;margin-bottom:7px}.status{font-size:12px;font-weight:800;line-height:1.3;margin:5px 0 8px}.status.free{color:#087a36}.status.busy{color:#a65d00}.status.repair{color:#b42338}.card-label{font-size:11px;font-weight:900;line-height:1.25;margin:8px 0 4px;color:#39204c}.slot{border-radius:7px;padding:7px 6px;margin:5px 0;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.slot.booked{background:var(--redbg);color:#8c1830}.slot.pending{background:#fff0c9;color:#795000;border:1px dashed #d49a20}.slot.free{background:var(--greenbg);color:#08622c}.slot.empty{background:#f2edf5;color:#786b81;font-style:italic}.cta{display:block;width:min(100%,410px);margin:17px auto 12px;padding:13px 18px;border:2px solid #f0caff;border-radius:40px;background:linear-gradient(100deg,#7600b5,#bd35ff,#7600b5);color:white;font-weight:900;font-size:17px;line-height:1.2;text-align:center;box-shadow:0 0 14px #d64bff88}.cta span{display:block}.schedule-booking-cta{font-size:15px;padding:11px 16px;width:max-content;max-width:100%}.nav-grid{display:flex;flex-direction:column;gap:9px;margin:16px auto;width:min(100%,680px)}.nav-tile{background:linear-gradient(150deg,#4c086b,#27003e);border:1px solid #d78bff;border-radius:14px;color:#fff;padding:10px 13px;text-align:left;text-decoration:none;min-height:54px;display:grid;grid-template-columns:42px minmax(0,1fr) 18px;align-items:center;gap:10px;font-weight:800;font-size:14px;line-height:1.3;box-shadow:0 0 8px #c83dff44}.nav-tile .ico{font-size:25px;color:#e3a6ff;text-align:center}.nav-copy strong{display:block;color:#f0a8ff}.nav-arrow{font-size:23px;text-align:right;color:#fff}.intro-copy{max-width:760px;margin:12px auto 15px;padding:12px 16px;border:1px solid #c83dff;border-radius:16px;background:#2b0643;color:#f7eaff;text-align:center;font-size:14px;line-height:1.55;font-style:italic}.info-unavailable{background:var(--panel);color:var(--ink);border:2px solid #d88aff;border-radius:18px;padding:20px;text-align:center;margin:18px 0;line-height:1.6}.info-unavailable a{display:inline-block;margin-top:12px;color:#fff;background:linear-gradient(100deg,#7600b5,#bd35ff);border-radius:24px;padding:10px 18px;text-decoration:none;font-weight:900}.choice-card{display:grid;grid-template-columns:62px minmax(0,1fr) 22px;gap:12px;align-items:center;background:#f6edff;color:#321047;border:2px solid #d77aff;border-radius:20px;padding:20px 14px;margin:17px auto;width:min(100%,680px);min-height:100px;text-decoration:none;box-shadow:0 0 12px #c13cff66}.choice-icon{font-size:38px;text-align:center}.choice-text{font-size:clamp(19px,4.8vw,27px);font-weight:900;line-height:1.16}.choice-arrow{font-size:30px;font-weight:900;color:#5b087e;text-align:right}.field{margin:9px 0}.field label{display:block;color:#35134a;font-size:13px;font-weight:900;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #b994d1;border-radius:10px;background:#fff;color:#241033;font-size:16px;min-height:44px}.field textarea{min-height:90px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.radio-row{display:flex;gap:8px}.radio-option{flex:1;text-align:center;border:1px solid #b994d1;border-radius:10px;padding:11px;background:white;font-weight:900;color:#38144c}.radio-option:has(input:checked){background:#ead2ff;border:2px solid #9700d4}.radio-option input{width:auto;min-height:0;margin-right:5px;accent-color:#8500bd}.estimate{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#ead7fa;border-radius:12px;padding:11px;margin:10px 0;color:#35134a}.estimate strong{display:block;font-size:17px;margin-top:3px}.rules-list{list-style:none;margin:0;padding:0}.rules-list li{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #dfc9ee;color:#241033;font-size:13px;line-height:1.4;font-weight:600}.rules-list li:last-child{border:0}.num{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9a00db,#47006e);color:#fff;font-weight:900}.button-note{text-align:center;color:#6c557d;font-size:11px;line-height:1.5;margin:8px 0}.data-list{display:grid;gap:9px}.data-card{background:#fff;border:1px solid #dec4ee;border-radius:12px;padding:12px;color:#2a1040}.data-card h3{margin:0 0 5px;color:#4c0875;font-size:16px}.data-card p{margin:5px 0;line-height:1.5;font-size:13px;white-space:pre-wrap}.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:900;background:#d9f4df;color:#08622c}.pill.off{background:#ffe1e7;color:#8c1830}.table-wrap{overflow-x:auto}.standing{width:100%;border-collapse:collapse;background:#fff;color:#29103c;font-size:12px}.standing th,.standing td{padding:9px 7px;border-bottom:1px solid #eadcf2;text-align:center;white-space:nowrap}.standing th{background:#4b0870;color:#fff}.standing td:nth-child(2){text-align:left;font-weight:800}.group-title{margin:15px 0 7px;color:#4c0875;font-size:16px}.empty-state{text-align:center;padding:18px;color:#715d80;background:#fff;border-radius:12px;font-size:13px}.footer{text-align:center;color:#e6d2f4;font-size:11px;padding:18px 8px 28px;line-height:1.7}
-.auth-card{max-width:520px;margin:15px auto}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.auth-tab{padding:11px;border:1px solid #b994d1;border-radius:10px;background:#fff;color:#4c0875;font-weight:900}.auth-tab.active{background:#7800bd;color:#fff}.auth-message{padding:10px;border-radius:9px;background:#eee0fa;color:#4c0875;font-size:13px;line-height:1.5;margin:10px 0}.member-summary{background:#ead7fa;border-radius:12px;padding:12px;margin:10px 0;color:#35134a;overflow-wrap:anywhere}
-@media(max-width:540px){main{padding:10px}.panel{padding:11px}.schedule-type{padding:9px}.type-layout{grid-template-columns:62px minmax(0,1fr);gap:7px}.type-label{font-size:15px}.unit-grid{gap:6px}.unit-card{padding:8px}.unit-name{font-size:11px}.status{font-size:10px}.card-label{font-size:9px}.slot{font-size:10px;padding:6px}.form-grid{grid-template-columns:1fr}.choice-card{grid-template-columns:48px minmax(0,1fr) 18px;padding:16px 11px;min-height:90px}.choice-icon{font-size:30px}.choice-arrow{font-size:25px}}
-
-.brand-gamepad{display:flex;align-items:center;justify-content:center}
-.controller-svg{display:inline-block;width:42px;height:28px;vertical-align:middle;flex:0 0 auto;filter:drop-shadow(0 2px 3px #0005)}
-.brand-gamepad .controller-svg{width:54px;height:36px}
-.type-label .controller-svg{width:47px;height:31px}
-.choice-icon .controller-svg{width:54px;height:36px}
-.menu-item .controller-svg{width:31px;height:21px;margin-right:5px}
-.price-controller{width:34px;height:23px;margin-right:5px}
-.choice-icon{display:flex;align-items:center;justify-content:center}
-.intro-copy span{display:block;white-space:nowrap;font-size:clamp(9px,2.8vw,14px)}
-.price-list-compact{gap:5px}
-.price-list-compact .data-card{padding:7px 10px}
-.price-list-compact .data-card h3{font-size:14px;margin:0 0 2px}
-.price-list-compact .data-card p{font-size:11px;line-height:1.2;margin:2px 0}
-.price-list-compact + .button-note{margin:4px 0;font-size:10px;line-height:1.25}
-#pricePage .page-heading{margin:7px 0 8px}
-#pricePage .back-row{margin:0}
-#pricePage .back-btn{padding:4px 0}
-#pricePage .cta{margin:7px auto 5px;padding:10px 16px}
-@media(max-width:540px){.choice-icon .controller-svg{width:43px;height:29px}}
-
-
-/* TAMBAHAN: pembayaran dan live chat pelanggan */
-.payment-card{background:#fff;border:2px solid #d88aff;border-radius:16px;padding:13px;margin:12px 0;color:#321047}
-.payment-card h3{margin:0 0 8px;color:#570080;font-size:17px}
-.payment-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ead8f5;font-size:13px}
-.payment-row:last-child{border-bottom:0}
-.payment-row strong{text-align:right;overflow-wrap:anywhere}
-.booking-choice-box{width:100%;max-width:390px;background:var(--panel);color:var(--ink);border:2px solid #d88aff;border-radius:18px;padding:18px}
-.booking-choice-box h3{margin:0 0 8px;text-align:center;color:#4c0875}
-.booking-choice-box .choice-action{display:block;width:100%;margin:10px 0 4px;padding:13px;border:0;border-radius:12px;color:#fff;font-weight:900;background:linear-gradient(100deg,#7600b5,#bd35ff)}
-.booking-choice-box .choice-action.web{background:linear-gradient(100deg,#087a48,#16a36a)}
-.booking-choice-box .choice-note{text-align:center;color:#715d80;font-size:11px;line-height:1.45;margin:3px 0 12px}
-.chat-warning{background:#fff0c9;border:1px solid #e1b54b;color:#704700;border-radius:11px;padding:11px;font-size:13px;line-height:1.5;margin:10px 0}
-.chat-window{height:min(52vh,460px);overflow:auto;background:#f3e8fb;border:1px solid #d7b5ed;border-radius:13px;padding:10px;color:#2a1040}
-.chat-bubble{max-width:88%;padding:9px 11px;margin:8px 0;border-radius:12px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.chat-bubble.customer{margin-left:auto;background:#e2c7fa}
-.chat-bubble.admin{margin-right:auto;background:#fff;border:1px solid #dfc9ee}
-.chat-time{font-size:10px;color:#715d80;margin-top:4px}
-.chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:10px}
-.chat-compose input{min-width:0;padding:12px;border:1px solid #b994d1;border-radius:10px;background:#fff;color:#241033}
-.chat-compose button{border:0;border-radius:10px;padding:10px 14px;background:#7800bd;color:#fff;font-weight:900}
-.chat-status{font-size:12px;color:#715d80;line-height:1.5;margin:8px 0}
-
-
-/* Modal pilihan konfirmasi booking — tersembunyi sampai tombol Ajukan Booking Sekarang ditekan */
-.duration-modal{position:fixed!important;inset:0!important;z-index:2000;display:none!important;align-items:center;justify-content:center;padding:16px;background:rgba(12,0,22,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow-y:auto}
-.duration-modal.show{display:flex!important}
-.booking-choice-box{width:min(100%,560px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:22px 18px 18px;border:2px solid #d88aff;border-radius:22px;background:linear-gradient(160deg,#fffaff,#f0ddff);color:#2a1040;box-shadow:0 18px 60px #0009,0 0 24px #bd35ff66;text-align:center;animation:bookingModalIn .18s ease-out}
-.booking-choice-box h3{margin:0 0 7px;color:#4c0875;font-size:20px;line-height:1.25}
-.booking-choice-box>.button-note{font-size:12px;margin:0 0 15px;color:#715d80}
-.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
-.choice-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;min-height:154px;padding:15px 10px;border:0;border-radius:14px;color:#fff;text-align:center;box-shadow:0 4px 12px #7800bd33;cursor:pointer;pointer-events:auto;touch-action:manipulation}
-.choice-card.wa{background:linear-gradient(145deg,#7600b5,#bd35ff)}
-.choice-card.web{background:linear-gradient(145deg,#087a48,#16a36a)}
-.choice-card strong{font-size:14px;line-height:1.25;font-weight:900}
-.choice-card small{display:block;font-size:11px;line-height:1.45;font-weight:500;color:#fff;opacity:.96}
-.choice-card .choice-recommended{font-size:10px;font-weight:800;background:#ffffff2b;border:1px solid #ffffff66;border-radius:20px;padding:4px 9px}
-.choice-card:disabled{opacity:.6;cursor:wait}
-.choice-action.cancel{display:block;width:100%;margin:14px 0 0;padding:12px;border:0;border-radius:12px;background:#6c557d;color:#fff;font-weight:900;cursor:pointer}
-#onsiteChoiceMessage{min-height:18px;margin:8px 0 0;color:#4c0875;font-size:12px;font-weight:700}
-@keyframes bookingModalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:360px){.booking-choice-box{padding:18px 12px 14px}.choice-grid{gap:7px}.choice-card{padding:12px 7px;min-height:148px}.choice-card strong{font-size:12px}.choice-card small{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.booking-choice-box{animation:none}}
-
-/* Warna pilihan jenis booking: onsite ungu, rental hijau */
-#choicePage>a.choice-card:nth-of-type(1){background:linear-gradient(145deg,#7600b5,#bd35ff);border:2px solid #e5b5ff;color:#fff;box-shadow:0 5px 16px #8b20bd66}
-#choicePage>a.choice-card:nth-of-type(2){background:linear-gradient(145deg,#087a48,#16a36a);border:2px solid #8ce8b8;color:#fff;box-shadow:0 5px 16px #087a4855}
-#choicePage .choice-text,#choicePage .choice-icon,#choicePage .choice-arrow{color:#fff}
-
-
-.chat-compose{grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.chat-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.chat-tools button{border:0;border-radius:9px;padding:9px 12px;background:#6c4384;color:#fff;font-weight:800}
-.chat-emoji-panel{display:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:8px;background:#fff;border:1px solid #d7b5ed;border-radius:10px;margin-top:7px}
-.chat-emoji-panel.show{display:grid}
-.chat-emoji-panel button{padding:7px 2px;border:0;border-radius:7px;background:#f3e8fb;font-size:20px}
-.chat-image{display:block;max-width:min(100%,260px);max-height:260px;object-fit:contain;border-radius:9px;margin-top:6px;border:1px solid #d7b5ed}
-.chat-message-text{white-space:pre-wrap;overflow-wrap:anywhere}
-
+:root{--green:#176b49;--dark:#123d2d;--bg:#f3f7f4;--card:#fff;--muted:#68786e;--line:#dce7df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#20372b;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--dark),var(--green));color:white;padding:24px 18px 28px}
+.wrap{max-width:980px;margin:auto}header a{color:#e8fff0;text-decoration:none;font-size:13px}
+.brand{display:flex;align-items:center;gap:14px;margin-top:18px}.logo{width:64px;height:64px;border:1px solid #ffffff66;border-radius:14px;display:grid;place-items:center;font-size:11px;color:#d7f4e2;text-align:center}
+h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#e1f1e7;font-size:13px;line-height:1.5}
+main{padding:20px 14px 40px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+input,select{border:1px solid var(--line);border-radius:10px;padding:12px;background:white;font-size:14px;min-width:0}
+#search{flex:1;min-width:180px}.categories{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}
+.cat{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:9px 14px;color:var(--dark);cursor:pointer}
+.cat.active{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.product{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.product img{width:100%;height:130px;object-fit:cover;background:#edf3ee}
+.noimg{height:90px;display:grid;place-items:center;background:#e8f1ea;color:#64806e;font-size:12px}
+.info{padding:12px}.name{font-weight:bold;font-size:14px;line-height:1.4}.meta{font-size:11px;color:var(--muted);margin:5px 0}
+.price{font-size:16px;font-weight:bold;color:var(--green);margin-top:9px}
+.stock{font-size:11px;color:var(--muted);margin-top:5px}
+.notice{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--muted);font-size:13px;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 10px}
+a.back{display:inline-block;margin-top:14px;color:var(--green);text-decoration:none;font-weight:bold}
+@media(max-width:420px){h1{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
- <symbol id="taurus-controller" viewBox="0 0 160 100">
-  <defs>
-   <linearGradient id="padBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9b9c5"/></linearGradient>
-   <linearGradient id="padGrip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e9f0"/><stop offset="1" stop-color="#777784"/></linearGradient>
-  </defs>
-  <path d="M39 24 Q48 15 62 19 L98 19 Q112 15 121 24 Q132 34 139 68 Q143 87 131 89 Q119 91 105 69 L55 69 Q41 91 29 89 Q17 87 21 68 Q28 34 39 24Z" fill="url(#padBody)" stroke="#454552" stroke-width="4"/>
-  <path d="M45 28 Q53 22 64 25 L96 25 Q107 22 115 28 L125 60 L35 60Z" fill="#e5e5ec" opacity=".8"/>
-  <path d="M39 43 H59 M49 33 V53" stroke="#343441" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="111" cy="35" r="5.5" fill="#e64c5b"/><circle cx="124" cy="48" r="5.5" fill="#e7c84a"/><circle cx="98" cy="48" r="5.5" fill="#4e9be8"/><circle cx="111" cy="61" r="5.5" fill="#54b879"/>
-  <circle cx="67" cy="57" r="10" fill="#555563" stroke="#252530" stroke-width="3"/><circle cx="93" cy="57" r="10" fill="#555563" stroke="#252530" stroke-width="3"/>
-  <circle cx="67" cy="57" r="4" fill="#aeb0ba"/><circle cx="93" cy="57" r="4" fill="#aeb0ba"/>
-  <rect x="73" y="27" width="14" height="5" rx="2.5" fill="#777783"/><circle cx="80" cy="43" r="3" fill="#777783"/>
-  <path d="M29 68 Q34 78 43 76 M131 68 Q126 78 117 76" fill="none" stroke="url(#padGrip)" stroke-width="5" stroke-linecap="round"/>
- </symbol>
-</svg>
-<header class="site-header">
- <div class="header-row"><span class="brand-top">▶ PlayStation</span><span class="brand-gamepad"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span><button class="menu-toggle" type="button" aria-label="Buka menu" onclick="toggleMenu(true)">☰</button></div>
- <div class="brand-title">TAURUS <span>GAMING</span></div><p class="tagline">Rental PlayStation • Main Game Favoritmu di Sini!</p>
-</header>
-<div id="menuBackdrop" class="menu-backdrop" onclick="toggleMenu(false)"></div>
-<aside id="sideMenu" class="side-menu" aria-label="Pilihan akun dan booking">
- <div class="menu-head"><strong>MENU AKUN</strong><button class="menu-close" onclick="toggleMenu(false)" aria-label="Tutup menu">×</button></div>
- <p style="color:#ead5f8;font-size:13px;line-height:1.5;margin:0 0 14px">Pilih cara masuk atau lanjutkan booking tanpa login.</p>
- <button class="menu-item" onclick="openAdminPage()">🔐 Login sebagai Admin</button>
- <button class="menu-item" id="menuMemberLabel" onclick="openMemberArea()">👤 Login sebagai Member</button>
- <button class="menu-item" onclick="menuGo('homePage')"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> Kembali ke Halaman Booking</button>
-</aside>
-<main>
-<div id="storeClosedNotice" class="notice hidden"><strong>ADMIN TAURUS GAMING SEDANG OFFLINE</strong><span class="notice-message">SILAHKAN DATANG LANGSUNG KE TAURUS GAMING JIKA BOOKINGANMU SLOW RESPON</span></div>
-<section id="homePage" class="page active">
- <div class="page-heading"><h2>Selamat Datang di Taurus Gaming</h2></div><div class="intro-copy"><span>Ini web buat lihat jadwal kosong dan bisa booking lewat sini juga,</span><span>jadi gak perlu nunggu lama dilokasi kalo mau main..</span></div>
- <section class="panel day-panel"><h3 class="panel-title">▦ JADWAL PS YANG KOSONG</h3><div class="day-buttons"><button class="day-btn active" id="todayBtn" onclick="chooseDay(0)">HARI INI</button><button class="day-btn" id="tomorrowBtn" onclick="chooseDay(1)">BESOK</button><button class="day-btn" id="dayAfterBtn" onclick="chooseDay(2)">LUSA</button></div><div class="date-caption" id="selectedDateText">Memuat tanggal...</div></section>
- <div id="ps3Section" class="hidden"><h3 class="section-title">JADWAL PS3</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span>PS3</div><div id="ps3Grid" class="unit-grid"></div></div></section></div>
- <div id="ps4Section" class="hidden"><h3 class="section-title">JADWAL PS4</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span>PS4</div><div id="ps4Grid" class="unit-grid"></div></div></section></div>
- <button class="cta schedule-booking-cta" onclick="showPage('pricePage')">Klik disini kalo mau mulai booking online (baru)</button>
- <div id="customerChatResume" class="payment-card hidden"><strong>💬 Booking sebelumnya</strong><p class="small muted">Buka kembali pesanan dan percakapanmu dengan admin (riwayat masih akan tersimpan sampai 1 jam sejak booking terakhirmu).</p><button class="cta" style="margin-bottom:0" onclick="resumeCustomerChat()">KLIK INI KALO MAU MELANJUTKAN BOOKINGANMU YANG SEBELUMNYA / LIHAT JAWABAN KONFIRMASI DARI ADMIN</button></div>
- <button id="homeMoreMenuToggle" class="cta schedule-booking-cta" type="button" aria-expanded="false" onclick="toggleHomeMoreMenu()">Klik ini untuk lihat menu Taurus yang lain</button>
- <p class="small muted" style="font-size:10px;text-align:center;margin:-8px 4px 12px">Informasi • Tournament • Keluhan • Snacks • Rules • Lokasi • WhatsApp Admin</p>
- <nav id="homeMoreMenu" class="nav-grid hidden">
-  <a class="nav-tile" href="#keluhan" onclick="showPage('complaintPage');return false"><span class="ico">📝</span><span class="nav-copy">Sampaikan <strong>Keluhan Pelanggan</strong> langsung ke admin</span><span class="nav-arrow">›</span></a>
-  <a class="nav-tile" href="#turnamen" onclick="showPage('tournamentPage');return false"><span class="ico">🏆</span><span class="nav-copy">Klik ini kalau mau tahu <strong>info turnamen PS Taurus</strong></span><span class="nav-arrow">›</span></a>
-  <a class="nav-tile" href="#jajan" onclick="showPage('snackPage');return false"><span class="ico">🥤</span><span class="nav-copy">Klik ini kalau mau tahu <strong>daftar menu jajan Taurus</strong></span><span class="nav-arrow">›</span></a>
-  <a class="nav-tile" href="#aturan" onclick="showPage('rulesPage');return false"><span class="ico">📋</span><span class="nav-copy">Klik ini kalau mau tahu <strong>aturan main game di Taurus Gaming</strong></span><span class="nav-arrow">›</span></a>
-  <a class="nav-tile" href="https://maps.google.com/?q=KP+Salakopi+Haurwangi+Cianjur" target="_blank" rel="noopener"><span class="ico">📍</span><span class="nav-copy">Klik ini kalau mau tahu <strong>lokasi/alamat Taurus Gaming</strong></span><span class="nav-arrow">›</span></a>
-  <a class="nav-tile" href="https://wa.me/6283113359440" target="_blank" rel="noopener"><span class="ico">🟢</span><span class="nav-copy">Klik nomor ini jika mau <strong>tanya langsung admin lewat WA 083113359440</strong></span><span class="nav-arrow">›</span></a>
- </nav>
-</section>
-<section id="pricePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>💰 DAFTAR HARGA MAIN PS TAURUS GAMING</h2><p>Harga mengikuti pengaturan terbaru dari Admin Taurus Gaming.</p></div><div id="customerPriceList" class="data-list price-list-compact"><div class="empty-state">Memuat daftar harga...</div></div><p class="button-note">Tarif tambahan dihitung sesuai durasi bermain. Harga akan diperbarui otomatis jika Admin mengubahnya.</p><button class="cta" onclick="showPage('choicePage')">Lanjut Booking</button></section>
-<section id="schedulePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>▦ Info Ketersediaan PS</h2></div><div class="panel day-panel"><div class="day-buttons"><button class="day-btn" id="todayBtn2" onclick="chooseDay(0)">HARI INI</button><button class="day-btn" id="tomorrowBtn2" onclick="chooseDay(1)">BESOK</button><button class="day-btn" id="dayAfterBtn2" onclick="chooseDay(2)">LUSA</button></div><div class="date-caption" id="selectedDateText2"></div></div><div id="ps3Section2" class="hidden"><h3 class="section-title">JADWAL PS3</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> PS3</div><div id="ps3Grid2" class="unit-grid"></div></div></section></div><div id="ps4Section2" class="hidden"><h3 class="section-title">JADWAL PS4</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> PS4</div><div id="ps4Grid2" class="unit-grid"></div></div></section></div><button class="cta" onclick="showPage('choicePage')">Lanjut Booking</button></section>
-<section id="choicePage" class="page">
-<div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali</button></div><div class="page-heading"><h2>▣ Pilih Jenis Booking</h2><p>Pilih layanan yang sesuai dengan kebutuhanmu.</p></div><a href="#" class="choice-card" onclick="showPage('onsitePage');return false"><span class="choice-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span><span class="choice-text">Booking buat main PS di Taurus</span><span class="choice-arrow">›</span></a><a href="#" class="choice-card" onclick="showPage('rentalPage');return false"><span class="choice-icon">🚚</span><span class="choice-text">Sewa PS dan main di rumah</span><span class="choice-arrow">›</span></a></section>
-<section id="onsitePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('choicePage')">‹ Kembali</button></div><div class="page-heading"><h2><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> Booking Main PS di Tempat</h2><p>Isi data booking sesuai rencana bermain kamu.</p></div><section class="payment-card" id="customerPaymentCard">
-<h3>💳 Informasi Pembayaran DP</h3>
-<div id="customerPaymentInfo" class="small muted">Memuat informasi rekening/e-wallet...</div>
-</section>
-<section class="panel"><div class="panel day-panel" style="margin:0 0 12px"><h3 class="panel-title">📅 PILIH HARI BOOKING</h3><div class="day-buttons"><button type="button" class="day-btn active" id="onsiteTodayBtn" onclick="chooseDay(0)">HARI INI</button><button type="button" class="day-btn" id="onsiteTomorrowBtn" onclick="chooseDay(1)">BESOK</button><button type="button" class="day-btn" id="onsiteDayAfterBtn" onclick="chooseDay(2)">LUSA</button></div><div class="date-caption" id="onsiteSelectedDateText"></div></div><div class="field"><label for="onsiteName">Nama Pelanggan *</label><input id="onsiteName" maxlength="80" placeholder="Masukkan nama kamu"></div><div class="field"><label>Jenis PS *</label><div class="radio-row"><label class="radio-option"><input type="radio" name="onsiteType" value="PS3" checked onchange="updateEstimate()"> PS3</label><label class="radio-option"><input type="radio" name="onsiteType" value="PS4" onchange="updateEstimate()"> PS4</label></div></div><div class="form-grid"><div class="field"><label for="onsiteStart">Jam Mulai Main *</label><input id="onsiteStart" inputmode="numeric" maxlength="5" placeholder="HH:MM"></div><div class="field"><label for="onsiteEnd">Jam Selesai Main *</label><input id="onsiteEnd" inputmode="numeric" maxlength="5" placeholder="HH:MM"></div></div><div class="estimate"><div>Durasi Main<strong id="onsiteDurationText">Pilih durasi</strong></div><div>Estimasi Harga<strong id="onsitePriceText">-</strong></div></div><button type="button" class="cta" onclick="submitOnsite()">Ajukan Booking Sekarang</button><p class="button-note">Setelah data lengkap, pilih konfirmasi melalui WhatsApp atau Live Chat website.</p></section><section class="panel"><h3 class="panel-title">Ketentuan & Aturan Booking</h3><ol class="rules-list"><li><span class="num">1</span><span>DP sebesar 50% dari total biaya bermain (opsional).</span></li><li><span class="num">2</span><span>Tanpa DP tetap boleh mengajukan booking, tetapi tidak menjamin unit tersedia saat tiba.</span></li><li><span class="num">3</span><span>Pelanggan yang membayar DP mendapat prioritas bermain.</span></li><li><span class="num">4</span><span>Jika batal bermain, uang DP yang dikembalikan hanya 50%.</span></li><li><span class="num">5</span><span>Datang minimal 5 menit sebelum waktu main.</span></li></ol></section></section>
-<section id="rentalPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('choicePage')">‹ Kembali</button></div><div class="page-heading"><h2>🚚 Booking Sewa / Rental PS</h2><p>Isi data penyewaan sesuai kebutuhan kamu.</p></div><section class="panel"><div class="field"><label for="rentalName">Nama Penyewa *</label><input id="rentalName" maxlength="80" placeholder="Masukkan nama kamu"></div><div class="field"><label for="rentalAddress">Alamat Lengkap *</label><input id="rentalAddress" maxlength="250" placeholder="Masukkan alamat lengkap"></div><div class="field"><label for="pickupTime">Jam Pengambilan PS *</label><input id="pickupTime" value="09:00" inputmode="numeric" maxlength="5"></div><div class="field"><label for="returnTime">Jam Kembali ke Taurus Gaming *</label><input id="returnTime" value="17:00" inputmode="numeric" maxlength="5"></div><button class="cta" onclick="submitRental()">Ajukan Sewa via WhatsApp</button></section><section class="panel"><h3 class="panel-title">Ketentuan & Aturan Sewa</h3><ol class="rules-list"><li><span class="num">1</span><span>Siapkan KTP / SIM / Kartu Pelajar saat pengambilan PS.</span></li><li><span class="num">2</span><span>DP sebesar 50% dari total sewa.</span></li><li><span class="num">3</span><span>Kerusakan dan kehilangan unit akibat kelalaian penyewa menjadi tanggung jawab penyewa (sesuai KTP yang dijaminkan).</span></li><li><span class="num">4</span><span>Pengantaran PS yang terlambat dari jam kesepakatan akan dihitung normal per jam.</span></li><li><span class="num">5</span><span>Tanpa DP tidak menjamin unit tersedia saat pelanggan tiba.</span></li><li><span class="num">6</span><span>Penyewa yang sudah membayar DP mendapat prioritas.</span></li><li><span class="num">7</span><span>Jika batal sewa, uang DP yang dikembalikan hanya 50%.</span></li></ol></section></section>
-<section id="snackPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>🥤 Daftar Menu Jajan Taurus</h2><p>Lihat menu yang tersedia dan pesan melalui WhatsApp admin.</p></div><div id="snackList" class="data-list"><div class="empty-state">Memuat daftar jajanan...</div></div><section class="panel"><h3 class="panel-title">Tulis Pesanan Kamu</h3><div class="field"><label for="snackOrderName">Nama pemesan (opsional)</label><input id="snackOrderName" maxlength="80" placeholder="Nama kamu"></div><div class="field"><label for="snackOrderText">Pesanan *</label><textarea id="snackOrderText" maxlength="1000" placeholder="Contoh: 2 Pop Ice cokelat, 1 mi goreng, 1 air mineral"></textarea></div><button class="cta" onclick="sendSnackOrder()">PESAN VIA WHATSAPP</button><p class="button-note">Pesanan langsung dikirim ke WhatsApp admin, tidak masuk dashboard admin.</p></section></section>
-<section id="tournamentPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>🏆 Info Turnamen PS Taurus</h2></div><div id="tournamentInfo" class="data-list"><div class="empty-state">Memuat informasi turnamen...</div></div><div id="tournamentStandingArea" class="panel hidden"><h3 class="panel-title">🏆 LIVE STANDING TURNAMEN</h3><div id="standingContent"></div></div><section class="panel"><h3 class="panel-title">Pendaftaran Turnamen</h3><div class="field"><label for="tournamentRegName">Nama peserta / tim *</label><input id="tournamentRegName" maxlength="100" placeholder="Nama peserta"></div><div class="field"><label for="tournamentRegContact">Nomor WhatsApp peserta *</label><input id="tournamentRegContact" maxlength="30" inputmode="tel" placeholder="Nomor yang bisa dihubungi"></div><button class="cta" onclick="sendTournamentRegistration()">DAFTAR VIA WHATSAPP</button><p class="button-note">Pendaftaran dikirim langsung ke WhatsApp admin.</p></section></section>
-<section id="rulesPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>📋 Aturan Main Game di Taurus Gaming</h2></div><div class="info-unavailable">Patuhi arahan admin dan jaga fasilitas Taurus Gaming. Untuk pertanyaan lebih lanjut, hubungi WhatsApp admin.</div></section>
-<section id="memberAuthPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>👤 Member Taurus Gaming</h2><p>Daftar atau masuk untuk mengakses dashboard member.</p></div><section class="panel auth-card"><div class="auth-tabs"><button id="loginTab" class="auth-tab active" onclick="setAuthMode('login')">LOGIN</button><button id="registerTab" class="auth-tab" onclick="setAuthMode('register')">DAFTAR</button></div><div id="registerNameField" class="field hidden"><label for="memberName">Nama Member *</label><input id="memberName" maxlength="80" autocomplete="name" placeholder="Nama kamu"></div><div id="registerPhoneField" class="field hidden"><label for="memberPhone">Nomor WhatsApp (opsional)</label><input id="memberPhone" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></div><div class="field"><label for="memberEmail">Email *</label><input id="memberEmail" type="email" autocomplete="email" placeholder="Email aktif"></div><div class="field"><label for="memberPassword">Password *</label><input id="memberPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Minimal 8 karakter"></div><button id="memberAuthSubmit" class="cta" onclick="submitMemberAuth()">MASUK</button><div id="memberAuthMessage" class="auth-message hidden" role="status"></div><p class="button-note">Akun member hanya untuk fitur pelanggan. Akun ini tidak memberikan akses ke halaman admin.</p></section></section>
-<section id="memberDashboardPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>⭐ Dashboard Member</h2><p>Selamat datang di Member Taurus Gaming.</p></div><section class="panel auth-card"><h3 class="panel-title">Profil Member</h3><div id="memberSummary" class="member-summary">Memuat data member...</div><p class="small muted">Kamu tetap bisa melihat jadwal dan melakukan booking tanpa login. Dashboard ini merupakan area akun pelanggan.</p><button class="cta" onclick="showPage('schedulePage')">LIHAT JADWAL PS</button><button class="cta" onclick="memberLogout()">LOGOUT MEMBER</button></section></section>
-<section id="complaintPage" class="page">
-<div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div>
-<div class="page-heading"><h2>📝 Keluhan Pelanggan</h2><p>Sampaikan keluhan atau kendala yang kamu alami. Pesan akan diteruskan ke admin Taurus Gaming.</p></div>
-<section class="panel">
- <div class="field"><label for="complaintName">Nama kamu *</label><input id="complaintName" maxlength="80" placeholder="Masukkan nama"></div>
- <div class="field"><label for="complaintBody">Keluhan *</label><textarea id="complaintBody" maxlength="2000" placeholder="Ceritakan keluhan atau kendala yang kamu alami..."></textarea></div>
- <button id="sendComplaintButton" class="cta" onclick="sendCustomerComplaint()">KIRIM KELUHAN KE ADMIN</button>
- <p id="complaintStatus" class="chat-status" role="status" aria-live="polite"></p>
- <p class="button-note">Keluhan dikirim ke kotak Live Chat admin dengan penanda KELUHAN PELANGGAN.</p>
-</section>
-</section>
-<section id="chatPage" class="page">
-<div class="back-row"><button class="back-btn" onclick="leaveCustomerChat()">‹ Kembali</button></div>
-<div class="page-heading"><h2>💬 Live Chat Admin</h2><p>Konfirmasi booking melalui chat Taurus Gaming.</p></div>
-<div class="chat-warning"><strong>PERHATIAN</strong><br>Jangan keluar dari chat ini sampai admin membalas konfirmasi bookinganmu.</div>
-<div class="panel">
-<div id="customerChatStatus" class="chat-status">Menghubungkan ke admin...</div>
-<div id="customerChatMessages" class="chat-window" aria-live="polite">Memuat percakapan...</div>
-<div class="chat-tools">
- <button type="button" onclick="toggleChatEmojiPanel('customerChatEmojiPanel')">😊 EMOJI</button>
- <button type="button" onclick="document.getElementById('customerChatImageInput').click()">📷 KIRIM FOTO</button>
- <input id="customerChatImageInput" type="file" accept="image/*" hidden onchange="sendCustomerChatImage(this)">
-</div>
-<div id="customerChatEmojiPanel" class="chat-emoji-panel"><button type="button" onclick="insertChatEmoji('customerChatInput','😀','customerChatEmojiPanel')">😀</button><button type="button" onclick="insertChatEmoji('customerChatInput','😂','customerChatEmojiPanel')">😂</button><button type="button" onclick="insertChatEmoji('customerChatInput','🥰','customerChatEmojiPanel')">🥰</button><button type="button" onclick="insertChatEmoji('customerChatInput','😍','customerChatEmojiPanel')">😍</button><button type="button" onclick="insertChatEmoji('customerChatInput','😊','customerChatEmojiPanel')">😊</button><button type="button" onclick="insertChatEmoji('customerChatInput','😉','customerChatEmojiPanel')">😉</button><button type="button" onclick="insertChatEmoji('customerChatInput','😎','customerChatEmojiPanel')">😎</button><button type="button" onclick="insertChatEmoji('customerChatInput','😭','customerChatEmojiPanel')">😭</button><button type="button" onclick="insertChatEmoji('customerChatInput','🙏','customerChatEmojiPanel')">🙏</button><button type="button" onclick="insertChatEmoji('customerChatInput','👍','customerChatEmojiPanel')">👍</button><button type="button" onclick="insertChatEmoji('customerChatInput','👎','customerChatEmojiPanel')">👎</button><button type="button" onclick="insertChatEmoji('customerChatInput','❤️','customerChatEmojiPanel')">❤️</button><button type="button" onclick="insertChatEmoji('customerChatInput','🔥','customerChatEmojiPanel')">🔥</button><button type="button" onclick="insertChatEmoji('customerChatInput','🎮','customerChatEmojiPanel')">🎮</button><button type="button" onclick="insertChatEmoji('customerChatInput','✨','customerChatEmojiPanel')">✨</button><button type="button" onclick="insertChatEmoji('customerChatInput','💬','customerChatEmojiPanel')">💬</button></div>
-
-<div class="chat-compose">
-<input id="customerChatInput" maxlength="2000" placeholder="Tulis pesan..." autocomplete="off">
-<button type="button" onclick="sendCustomerChatMessage()">KIRIM</button>
-</div>
-<p id="customerChatUploadStatus" class="chat-status" role="status"></p>
-<p class="button-note">Riwayat chat dapat dilanjutkan dari perangkat dan browser yang sama maksimal 1 jam sejak booking web diajukan.</p>
-</div>
-</section>
-<div class="footer">TAURUS GAMING • Rental PlayStation • Main Game Favoritmu di Sini!<br>KP. Salakopi RT.03 RW.12, Desa/Kec. Haurwangi, Cianjur<br>#Gumilar</div>
+<header><div class="wrap">
+<a href="index.html">← Kembali ke halaman utama</a>
+<div class="brand"><div class="logo">LOGO<br>MASJID</div><div>
+<h1>WARUNG PAHALA</h1><p>Masjid Miftahul Jannah<br>Daftar produk dan informasi warung</p>
+</div></div></div></header>
+<main class="wrap">
+<div class="notice">Selamat datang di Warung Pahala. Produk dan harga yang tampil mengikuti data yang dikelola oleh admin masjid.</div>
+<div class="toolbar"><input id="search" placeholder="Cari nama produk..." autocomplete="off"><select id="sort"><option value="name">Urutkan nama</option><option value="price_low">Harga terendah</option><option value="price_high">Harga tertinggi</option></select></div>
+<div class="categories" id="categories"><button class="cat active" data-id="all">Semua</button></div>
+<div id="status" class="notice">Memuat produk...</div>
+<div id="products" class="grid"></div>
 </main>
-<div id="onsiteChoiceModal" class="duration-modal" hidden role="dialog" aria-modal="true" aria-labelledby="onsiteChoiceTitle" aria-hidden="true" onclick="if(event.target===this)closeOnsiteChoice()">
- <div class="booking-choice-box" role="document">
-  <h3 id="onsiteChoiceTitle">PILIH CARA KONFIRMASI BOOKING</h3>
-  <p class="button-note">Pilih salah satu metode konfirmasi berikut.</p>
-  <div class="choice-grid">
-   <button type="button" class="choice-card wa" onclick="confirmOnsiteViaWA()">
-    <strong>BOOKING VIA WHATSAPP</strong>
-    <span class="choice-recommended">DIANJURKAN</span>
-    <small>Konfirmasi booking langsung melalui WhatsApp Admin Taurus Gaming.</small>
-   </button>
-   <button type="button" class="choice-card web" onclick="confirmOnsiteViaWeb()">
-    <strong>BOOKING VIA WEB</strong>
-    <small>Konfirmasi melalui Live Chat di website tanpa perlu memberikan nomor WhatsApp.</small>
-   </button>
-  </div>
-  <button type="button" class="choice-action cancel" onclick="closeOnsiteChoice()">BATAL</button>
-  <p id="onsiteChoiceMessage" class="chat-status" role="status" aria-live="polite"></p>
- </div>
-</div>
+<footer><div class="wrap">WARUNG PAHALA · MASJID MIFTAHUL JANNAH<br><a class="back" href="index.html">Kembali ke halaman utama</a></div></footer>
 <script>
-"use strict";
-const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
-const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
-const WHATSAPP_NUMBER="6283113359440";
-const CUSTOMER_MEMBER_CALLBACK="https://taurusgaming208.github.io/Taurus-Gaming/Jadwal-admin.html?member-confirmed=1";
-/* Admin memakai halaman lama index.html; halaman pelanggan ini tetap Jadwal-admin.html. */
-const ADMIN_PAGE_URL="https://taurusgaming208.github.io/Taurus-Gaming/index.html";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);
-let units=[],blocks=[],sessions=[],prices=[],selectedOffset=0,selectedDate="",scheduleRequestId=0,storeIsOpen=true,snackItems=[],activeTournament=null,memberSession=null,authMode="login",realtimeChannel=null;
-let pendingOnsiteBooking=null,pendingOnsiteSavedBooking=null,pendingCustomerChatToken=null,customerChatPoll=null,customerChatToken=null,customerChatName="Pelanggan";
-const CUSTOMER_CHAT_TOKEN_KEY="taurus_customer_chat_token_v1";
-const CUSTOMER_CHAT_ACTIVITY_KEY="taurus_customer_chat_activity_v1";
-const CUSTOMER_CHAT_NAME_KEY="taurus_customer_chat_name_v1";
-let customerPaymentSettings=null;
-
-const DEFAULT_PRICES={PS3:{60:5000,180:14000,240:4500},PS4:{60:8000,120:15000,180:22000,240:7500}};
-function toggleMenu(open){$("sideMenu").classList.toggle("open",open);$("menuBackdrop").classList.toggle("open",open);document.body.style.overflow=open?"hidden":""}
-function toggleHomeMoreMenu(){
- const menu=$("homeMoreMenu"),button=$("homeMoreMenuToggle");
- if(!menu||!button)return;
- const opening=menu.classList.contains("hidden");
- menu.classList.toggle("hidden",!opening);
- button.setAttribute("aria-expanded",String(opening));
- button.textContent=opening?"Tutup menu Taurus Gaming":"Klik ini untuk lihat menu Taurus Gaming yang lainnya";
-}
-function menuGo(id){toggleMenu(false);showPage(id)}
-function openAdminPage(){toggleMenu(false);window.location.href=ADMIN_PAGE_URL}
-function jakartaParts(date=new Date()){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);const out={};parts.forEach(p=>out[p.type]=p.value);return out}
-function dateOffset(offset){const p=jakartaParts();const d=new Date(Date.UTC(+p.year,+p.month-1,+p.day+offset));return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
-function jakartaToday(){return dateOffset(0)}function valid24HourTime(t){return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(t))}function minutes(t){const a=String(t).slice(0,5).split(":").map(Number);return a[0]*60+a[1]}function hhmm(n){return String(Math.floor(n/60)).padStart(2,"0")+"."+String(n%60).padStart(2,"0")}
-function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function formatDate(d){const [y,m,day]=d.split("-").map(Number);return new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(Date.UTC(y,m-1,day,5)))}function money(n){return "Rp"+Math.round(Number(n)||0).toLocaleString("id-ID")}
-function unitTitle(u){const raw=String(u.unit_name||"").trim();const m=raw.match(/^(PS[34])[- _]?(\d+)$/i);return m?m[1].toUpperCase()+" Nomor "+m[2]:raw}
-function showPage(id){
- if(!$(id)||!$(id).classList.contains("page"))return;
- const current=history.state?.page||document.querySelector(".page.active")?.id||"homePage";
- if(current===id)return;
- const nextIndex=Number.isInteger(history.state?.index)?history.state.index+1:1;
- history.pushState({page:id,index:nextIndex},"","#"+id);
- renderPage(id);
-}
-function goBack(fallbackPage="homePage"){
- if(history.state?.page&&Number.isInteger(history.state?.index)&&history.state.index>0){history.back();return}
- showPage(fallbackPage);
-}
-function renderPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- const target=$(id);if(!target)return;target.classList.add("active");
- window.scrollTo({top:0,behavior:"smooth"});
- if(customerChatPoll){clearInterval(customerChatPoll);customerChatPoll=null}
- if(id==="onsitePage"){updateEstimate();loadCustomerPaymentSettings()}
- updateCustomerChatResume();
- if(id==="schedulePage")renderScheduleCopy();
- if(id==="snackPage")loadSnacks();
- if(id==="tournamentPage")loadTournament();
- if(id==="memberDashboardPage")renderMemberDashboard();
- if(id==="chatPage"){
-  loadCustomerChatMessages();
-  customerChatPoll=setInterval(()=>{if(!document.hidden&&$("chatPage").classList.contains("active"))loadCustomerChatMessages()},5000);
- }
-}
-const initialCandidate=location.hash.slice(1);
-const initialPage=$(initialCandidate)?.classList.contains("page")?initialCandidate:"homePage";
-history.replaceState({page:initialPage,index:0},"",location.pathname+location.search+(initialPage!=="homePage"?"#"+initialPage:""));
-renderPage(initialPage);
-window.addEventListener("popstate",event=>{
- const page=event.state?.page;
- renderPage($(page)?.classList.contains("page")?page:"homePage");
-});
-function chooseDay(offset){selectedOffset=offset;selectedDate=dateOffset(offset);[["todayBtn","todayBtn2","onsiteTodayBtn"],["tomorrowBtn","tomorrowBtn2","onsiteTomorrowBtn"],["dayAfterBtn","dayAfterBtn2","onsiteDayAfterBtn"]].forEach((ids,index)=>ids.forEach(id=>$(id)?.classList.toggle("active",offset===index)));if($("selectedDateText"))$("selectedDateText").textContent=formatDate(selectedDate);if($("selectedDateText2"))$("selectedDateText2").textContent=formatDate(selectedDate);if($("onsiteSelectedDateText"))$("onsiteSelectedDateText").textContent=formatDate(selectedDate);refreshSchedule()}
-function priceConfig(type){const p={...DEFAULT_PRICES[type]};prices.filter(x=>String(x.console_type).toUpperCase()===type).forEach(x=>{const d=+x.duration_minutes,v=+x.price;if(Number.isFinite(v)&&(d===60||d===120||d===180||d===240))p[d]=v});return p}
-function getPrice(type,duration){const p=priceConfig(type),m=+duration;if(!Number.isFinite(m)||m<=0)return 0;let total=0;if(type==="PS3"){if(m<180)total=m*p[60]/60;else total=p[180]+(m-180)*p[240]/60}else{if(m<120)total=m*p[60]/60;else if(m<180)total=p[120]+(m-120)*p[60]/60;else if(m===180)total=p[180];else total=p[180]+(m-180)*p[240]/60}return Math.floor(total/100+0.5)*100}
-function durationText(min){const h=Math.floor(min/60),m=min%60;return h&&m?`${h} jam ${m} menit`:h?`${h} jam`:`${m} menit`}
-function getSessionStartMinutes(s){const p=jakartaParts(new Date(s.started_at));return +p.hour*60+(+p.minute)}function sessionJakartaDate(s){const p=jakartaParts(new Date(s.started_at));return `${p.year}-${p.month}-${p.day}`}
-function makeCard(unit,dateBlocks,activeSession,date){const closing=1050,now=jakartaParts(),isToday=date===jakartaToday(),repair=String(unit.status||"").toLowerCase()==="perbaikan",playing=!!activeSession&&sessionJakartaDate(activeSession)===date,opening=isToday?Math.max(450,+now.hour*60+(+now.minute)):450;let occupied=(dateBlocks||[]).filter(b=>["booked","perbaikan"].includes(b.status)).map(b=>({start:minutes(b.start_time),end:minutes(b.end_time),kind:b.status==="perbaikan"?"repair":"booking"}));if(repair)occupied=[{start:opening,end:closing,kind:"repair"}];if(playing){const st=getSessionStartMinutes(activeSession),dur=+activeSession.duration_minutes||0;occupied.push({start:Math.max(450,st),end:Math.min(closing,dur?st+dur:closing),kind:"playing"})}occupied=occupied.filter(x=>x.end>opening&&x.start<closing).map(x=>({...x,start:Math.max(opening,x.start),end:Math.min(closing,x.end)})).sort((a,b)=>a.start-b.start);const current=occupied.find(x=>x.start<=opening&&x.end>opening),next=occupied.find(x=>x.start>opening);let status=repair||current?.kind==="repair"?'<div class="status repair">● Sedang perbaikan</div>':current?.kind==="playing"?'<div class="status busy">● Sedang dimainkan</div>':current?.kind==="booking"?`<div class="status busy">● Sedang di-booking sampai jam ${hhmm(current.end)}</div>`:`<div class="status free">● Sedang kosong sampai jam ${next?hhmm(next.start):"17.30"}</div>`;const booked=(dateBlocks||[]).filter(b=>b.status==="booked").slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));const repairs=(dateBlocks||[]).filter(b=>b.status==="perbaikan").slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));const slotText=b=>`${safe(String(b.start_time).slice(0,5).replace(":","."))} s/d ${safe(String(b.end_time).slice(0,5).replace(":","."))} (${durationText(minutes(b.end_time)-minutes(b.start_time))})`;const bookedHtml=[...booked.map(b=>`<div class="slot booked">${slotText(b)}</div>`),...repairs.map(b=>`<div class="slot booked">PERBAIKAN: ${safe(String(b.start_time).slice(0,5).replace(":","."))} s/d ${safe(String(b.end_time).slice(0,5).replace(":","."))}</div>`)].join("")||'<div class="slot empty">Belum ada yang booking</div>';let gaps=[],cursor=opening;occupied.forEach(o=>{if(o.start>cursor)gaps.push([cursor,o.start]);cursor=Math.max(cursor,o.end)});if(cursor<closing)gaps.push([cursor,closing]);const freeHtml=gaps.length?gaps.map(g=>`<div class="slot free">${hhmm(g[0])} s/d ${hhmm(g[1])} (${durationText(g[1]-g[0])})</div>`).join(""):'<div class="slot empty">Tidak ada jam kosong</div>';return `<article class="unit-card"><div class="unit-name">${safe(unitTitle(unit))}</div>${status}<div class="card-label">▦ JAM YANG SUDAH DIBOOKING ORANG</div>${bookedHtml}<div class="card-label">▦ JAM KOSONG YANG BISA KAMU BOOKING</div>${freeHtml}</article>`}
-async function loadStoreStatus(){const {data,error}=await db.from("taurus_store_status").select("is_open").eq("id",1).maybeSingle();if(!error){storeIsOpen=data?!!data.is_open:true;$("storeClosedNotice").classList.toggle("hidden",storeIsOpen)}}
-async function refreshSchedule(){if(!selectedDate)return;const rid=++scheduleRequestId,day=selectedDate;try{const [b,s,u]=await Promise.all([db.from("taurus_public_schedule").select("*").eq("booking_date",day).in("status",["booked","perbaikan"]).order("start_time"),db.from("ps_sessions").select("*").eq("status","berjalan"),db.from("ps_units").select("*").order("id")]);if(rid!==scheduleRequestId||day!==selectedDate)return;if(b.error||s.error||u.error){console.warn("Jadwal belum dapat dimuat",b.error?.message||s.error?.message||u.error?.message);return}blocks=b.data||[];sessions=s.data||[];units=u.data||[];const ps3=units.filter(x=>String(x.console_type).toUpperCase()==="PS3"),ps4=units.filter(x=>String(x.console_type).toUpperCase()==="PS4");const fill=(arr,grid)=>$(grid).innerHTML=arr.map(x=>makeCard(x,blocks.filter(b=>+b.unit_id===+x.id),sessions.find(s=>+s.unit_id===+x.id),day)).join("");fill(ps3,"ps3Grid");fill(ps4,"ps4Grid");$("ps3Section").classList.toggle("hidden",!ps3.length);$("ps4Section").classList.toggle("hidden",!ps4.length);if($("ps3Grid2")){fill(ps3,"ps3Grid2");fill(ps4,"ps4Grid2");$("ps3Section2").classList.toggle("hidden",!ps3.length);$("ps4Section2").classList.toggle("hidden",!ps4.length)}await loadStoreStatus()}catch(e){console.warn("Refresh jadwal gagal",e)}}
-function renderScheduleCopy(){if($("selectedDateText2"))$("selectedDateText2").textContent=formatDate(selectedDate);refreshSchedule()}
-function renderCustomerPriceList(){const box=$("customerPriceList");if(!box)return;const p3=priceConfig("PS3"),p4=priceConfig("PS4");const controllerIcon='<svg class="controller-svg price-controller" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg>';box.innerHTML=`<article class="data-card"><h3>${controllerIcon} Harga PS3</h3><p>1 jam: <strong>${money(p3[60])}</strong></p><p>3 jam: <strong>${money(p3[180])}</strong></p><p>Tambahan setelah 3 jam: <strong>${money(p3[240])} / jam</strong></p></article><article class="data-card"><h3>${controllerIcon} Harga PS4</h3><p>1 jam: <strong>${money(p4[60])}</strong></p><p>2 jam: <strong>${money(p4[120])}</strong></p><p>3 jam: <strong>${money(p4[180])}</strong></p><p>Tambahan setelah 3 jam: <strong>${money(p4[240])} / jam</strong></p></article>`}
-async function loadPrices(){const {data,error}=await db.from("ps_prices").select("*");if(!error&&data){prices=data;updateEstimate();renderCustomerPriceList()}else console.warn("Gagal memuat harga dari Supabase:",error?.message)}
-function getOnsiteDuration(){const a=$("onsiteStart").value,b=$("onsiteEnd").value;if(!valid24HourTime(a)||!valid24HourTime(b))return 0;return minutes(b)-minutes(a)}function updateEstimate(){const type=document.querySelector('input[name="onsiteType"]:checked')?.value||"PS3",d=getOnsiteDuration();$("onsiteDurationText").textContent=d>0?durationText(d):"Isi jam mulai & selesai";$("onsitePriceText").textContent=d>0?money(getPrice(type,d)):"-"}
-function checkOnsiteAvailability(type,start,duration){const a=minutes(start),z=a+duration;if(a<450||z>1050)return{ok:false,message:"Jam main harus berada dalam jadwal 07.30–17.30."};const candidates=units.filter(u=>String(u.console_type).toUpperCase()===type&&String(u.status||"").toLowerCase()!=="perbaikan");for(const u of candidates){const session=sessions.find(s=>+s.unit_id===+u.id&&sessionJakartaDate(s)===selectedDate);if(session){const ss=getSessionStartMinutes(session),se=ss+(+session.duration_minutes||1440);if(a<se&&z>ss)continue}const busy=blocks.filter(b=>+b.unit_id===+u.id&&["booked","perbaikan"].includes(b.status)).some(b=>a<minutes(b.end_time)&&z>minutes(b.start_time));if(!busy)return{ok:true,unit:u}}return{ok:false,message:"Belum ada unit "+type+" yang tersedia pada jam tersebut. Silakan pilih waktu lain."}}
-async function submitOnsite(){
- const name=$("onsiteName").value.trim(),
-       type=document.querySelector('input[name="onsiteType"]:checked')?.value,
-       start=$("onsiteStart").value,
-       end=$("onsiteEnd").value;
- if(!name||!start||!end){alert("Lengkapi nama dan jam main.");return}
- if(!valid24HourTime(start)||!valid24HourTime(end)){alert("Format jam harus HH:MM.");return}
- const duration=minutes(end)-minutes(start);
- if(duration<=0){alert("Jam selesai harus setelah jam mulai.");return}
- const now=jakartaParts();
- if(selectedDate===jakartaToday()&&minutes(start)<=+now.hour*60+(+now.minute)){alert("Jam mulai harus setelah waktu sekarang.");return}
- const av=checkOnsiteAvailability(type,start,duration);
- if(!av.ok){alert(av.message);return}
- pendingOnsiteBooking={
-  unit_id:av.unit.id,booking_date:selectedDate,console_type:type,
-  start_time:start,end_time:end,duration_minutes:duration,
-  estimated_price:getPrice(type,duration),customer_name:name,status:"Pending"
- };
- pendingOnsiteSavedBooking=null;
- pendingCustomerChatToken=null;
- $("onsiteChoiceMessage").textContent="";
- const modal=$("onsiteChoiceModal");
- modal.hidden=false;
- modal.classList.add("show");
- modal.setAttribute("aria-hidden","false");
- document.body.style.overflow="hidden";
- const firstChoice=modal.querySelector(".choice-card.wa");
- if(firstChoice)firstChoice.focus({preventScroll:true});
-}
-function closeOnsiteChoice(){
- const modal=$("onsiteChoiceModal");
- modal.classList.remove("show");
- modal.hidden=true;
- modal.setAttribute("aria-hidden","true");
- document.body.style.overflow="";
- pendingOnsiteBooking=null;
- pendingOnsiteSavedBooking=null;
- pendingCustomerChatToken=null;
-}
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape"&&$("onsiteChoiceModal")?.classList.contains("show"))closeOnsiteChoice();
-});
-async function savePendingOnsiteBooking(){
- if(pendingOnsiteSavedBooking)return pendingOnsiteSavedBooking;
- if(!pendingOnsiteBooking)throw new Error("Data booking tidak ditemukan. Isi formulir kembali.");
- const b={...pendingOnsiteBooking};
- const {data,error}=await db.rpc("taurus_customer_create_booking",{
-  p_customer_name:b.customer_name,
-  p_booking_date:b.booking_date,
-  p_unit_id:Number(b.unit_id),
-  p_console_type:String(b.console_type||"").toUpperCase(),
-  p_start_time:String(b.start_time).length===5?b.start_time+":00":b.start_time,
-  p_end_time:String(b.end_time).length===5?b.end_time+":00":b.end_time,
-  p_duration_minutes:Number(b.duration_minutes),
-  p_estimated_price:Number(b.estimated_price)
- });
- if(error)throw error;
- const bookingId=typeof data==="number"?data:Number(data);
- if(!Number.isFinite(bookingId)||bookingId<=0)throw new Error("Booking belum mendapat ID dari Supabase.");
- pendingOnsiteSavedBooking={id:bookingId,...b};
- refreshSchedule();
- return pendingOnsiteSavedBooking;
-}
-async function confirmOnsiteViaWA(){
- if(!pendingOnsiteBooking)return;
- const button=$("onsiteChoiceModal").querySelector(".choice-card.wa");
- if(button?.disabled)return;
- if(button)button.disabled=true;
- const waWindow=window.open("about:blank","_blank");
- $("onsiteChoiceMessage").textContent="Menyimpan pengajuan booking...";
+const SUPABASE_URL = "https://gmyivyiovgmrwktbsvfe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IlKZNNNr-Wg8rkxSMnLPww_-6wt6fGR";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let products=[], categories=[], selectedCategory="all";
+const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){
+ const status=document.getElementById("status");
  try{
-  const b=await savePendingOnsiteBooking();
-  const msg=`Halo Admin Taurus Gaming, saya ingin konfirmasi booking main di tempat.%0A%0ANama: ${encodeURIComponent(b.customer_name)}%0AJenis PS: ${encodeURIComponent(b.console_type)}%0ATanggal: ${encodeURIComponent(b.booking_date)}%0AJam: ${encodeURIComponent(b.start_time)} - ${encodeURIComponent(b.end_time)}%0ADurasi: ${encodeURIComponent(durationText(b.duration_minutes))}%0AEstimasi: ${encodeURIComponent(money(b.estimated_price))}%0AID Booking: ${encodeURIComponent(b.id)}%0A%0AMohon konfirmasi. Terima kasih.`;
-  const appUrl="whatsapp://send?phone="+WHATSAPP_NUMBER+"&text="+msg;
-  const webUrl="https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg;
-  closeOnsiteChoice();
-  $("onsiteName").value="";
-  // Utamakan aplikasi WhatsApp; bila skema aplikasi tidak tersedia, buka tautan resmi WhatsApp Web.
-  if(waWindow)waWindow.location.href=appUrl;
-  else window.location.href=appUrl;
- }catch(e){
-  if(waWindow)waWindow.close();
-  $("onsiteChoiceMessage").textContent="Gagal menyimpan booking: "+e.message;
-  if(button)button.disabled=false;
- }
+  const [p,c]=await Promise.all([
+   db.from("products").select("id,product_code,product_name,category_id,description,unit,selling_price,current_stock,minimum_stock,image_url,is_active").eq("is_active",true).order("product_name"),
+   db.from("categories").select("id,category_name").order("category_name")
+  ]);
+  if(p.error) throw p.error;
+  if(c.error) throw c.error;
+  products=p.data||[];categories=c.data||[];
+  renderCategories();renderProducts();
+ }catch(e){status.textContent="Produk belum dapat dimuat. Periksa koneksi internet serta izin baca (RLS) tabel products dan categories di Supabase.";console.error(e)}
 }
-function makeCustomerChatToken(){
- if(window.crypto?.randomUUID)return window.crypto.randomUUID()+window.crypto.randomUUID();
- const bytes=new Uint8Array(48);window.crypto.getRandomValues(bytes);
- return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+function renderCategories(){
+ const el=document.getElementById("categories");
+ el.innerHTML='<button class="cat active" data-id="all">Semua</button>'+categories.map(c=>`<button class="cat" data-id="${esc(c.id)}">${esc(c.category_name)}</button>`).join("");
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.id;el.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
 }
-async function confirmOnsiteViaWeb(){
- if(!pendingOnsiteBooking)return;
- const button=$("onsiteChoiceModal").querySelector(".choice-card.web");
- if(button?.disabled)return;
- if(button)button.disabled=true;
- const messageBox=$("onsiteChoiceMessage");
- messageBox.textContent="Menyimpan booking...";
-
- // Tahap 1: simpan booking melalui RPC SECURITY DEFINER.
- // Dipisahkan dari proses chat agar sumber error tidak tertukar.
- let b;
- try{
-  b=await savePendingOnsiteBooking();
- }catch(e){
-  messageBox.textContent="Gagal menyimpan booking: "+(e?.message||String(e));
-  if(button)button.disabled=false;
-  return;
- }
-
- // Tahap 2: buat sesi dan kirim pesan awal chat.
- try{
-  if(!pendingCustomerChatToken)pendingCustomerChatToken=makeCustomerChatToken();
-  customerChatToken=pendingCustomerChatToken;
-  customerChatName=b.customer_name;
-  localStorage.setItem(CUSTOMER_CHAT_TOKEN_KEY,customerChatToken);
-  localStorage.setItem(CUSTOMER_CHAT_ACTIVITY_KEY,String(Date.now()));
-  localStorage.setItem(CUSTOMER_CHAT_NAME_KEY,customerChatName);
-  updateCustomerChatResume();
-  const firstMessage=`Saya mengajukan booking melalui web. ID Booking: ${b.id}. Jenis: ${b.console_type}. Tanggal: ${b.booking_date}. Jam: ${b.start_time}-${b.end_time}. Durasi: ${durationText(b.duration_minutes)}. Estimasi biaya: ${money(b.estimated_price)}. Mohon konfirmasi ketersediaan dan booking saya.`;
-  const {error}=await db.rpc("taurus_chat_send_customer",{p_token:customerChatToken,p_name:customerChatName,p_body:firstMessage});
-  if(error)throw error;
-  closeOnsiteChoice();
-  $("onsiteName").value="";
-  showPage("chatPage");
- }catch(e){
-  messageBox.textContent="Booking berhasil tersimpan (ID "+b.id+"), tetapi chat gagal dibuka: "+(e?.message||String(e));
-  if(button)button.disabled=false;
- }
+function renderProducts(){
+ const term=document.getElementById("search").value.toLowerCase().trim();
+ const sort=document.getElementById("sort").value;
+ let rows=products.filter(p=>(selectedCategory==="all"||String(p.category_id)===selectedCategory)&&String(p.product_name||"").toLowerCase().includes(term));
+ if(sort==="price_low")rows.sort((a,b)=>Number(a.selling_price)-Number(b.selling_price));
+ if(sort==="price_high")rows.sort((a,b)=>Number(b.selling_price)-Number(a.selling_price));
+ const status=document.getElementById("status"),box=document.getElementById("products");
+ status.hidden=rows.length>0;
+ status.textContent=products.length?"Belum ada produk pada kategori/pencarian ini.":"Belum ada produk yang dipublikasikan oleh admin.";
+ box.innerHTML=rows.map(p=>`<article class="product">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" loading="lazy">`:`<div class="noimg">Foto produk belum tersedia</div>`}<div class="info"><div class="name">${esc(p.product_name)}</div><div class="meta">${esc(p.product_code||"")} ${p.unit?"· "+esc(p.unit):""}</div>${p.description?`<div class="meta">${esc(p.description)}</div>`:""}<div class="price">${rupiah(p.selling_price)}</div><div class="stock">${Number(p.current_stock)>0?"Stok tersedia":"Stok habis"}</div></div></article>`).join("");
 }
-function clearSavedCustomerChat(){
- localStorage.removeItem(CUSTOMER_CHAT_TOKEN_KEY);
- localStorage.removeItem(CUSTOMER_CHAT_ACTIVITY_KEY);
- localStorage.removeItem(CUSTOMER_CHAT_NAME_KEY);
- customerChatToken=null;
- customerChatName="Pelanggan";
-}
-function getSavedCustomerChat(){
- const token=localStorage.getItem(CUSTOMER_CHAT_TOKEN_KEY);
- const startedAt=Number(localStorage.getItem(CUSTOMER_CHAT_ACTIVITY_KEY)||0);
- const name=localStorage.getItem(CUSTOMER_CHAT_NAME_KEY)||"Pelanggan";
- if(!token)return null;
- // Batas satu jam dihitung sejak booking web dibuat, bukan diperpanjang oleh polling/chat.
- if(!startedAt||Date.now()-startedAt>=60*60*1000){
-  clearSavedCustomerChat();
-  return null;
- }
- return {token,startedAt,name};
-}
-function updateCustomerChatResume(){
- const el=$("customerChatResume");
- if(!el)return;
- el.classList.toggle("hidden",!getSavedCustomerChat());
-}
-function resumeCustomerChat(){
- const saved=getSavedCustomerChat();
- if(!saved){updateCustomerChatResume();alert("Sesi chat sudah berakhir. Silakan ajukan booking via web untuk memulai chat baru.");return}
- customerChatToken=saved.token;
- customerChatName=saved.name||"Pelanggan";
- showPage("chatPage");
-}
-const CHAT_IMAGE_PREFIX='[[TAURUS_IMAGE]]';
-const CHAT_IMAGE_BUCKET='taurus-chat-images';
-function chatImageMarkup(body){
- const value=String(body??'');
- if(!value.startsWith(CHAT_IMAGE_PREFIX))return `<span class="chat-message-text">${safe(value)}</span>`;
- const url=value.slice(CHAT_IMAGE_PREFIX.length).trim();
- const allowed=`${SUPABASE_URL}/storage/v1/object/public/${CHAT_IMAGE_BUCKET}/`;
- if(!url.startsWith(allowed))return '<span class="chat-status">Foto tidak dapat ditampilkan karena alamat tidak valid.</span>';
- return `<a href="${safe(url)}" target="_blank" rel="noopener"><img class="chat-image" src="${safe(url)}" alt="Foto dari percakapan" loading="lazy"></a>`;
-}
-function toggleChatEmojiPanel(id){$(id)?.classList.toggle('show')}
-function insertChatEmoji(inputId,emoji,panelId){
- const input=$(inputId);if(!input)return;
- const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
- input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
- const pos=start+emoji.length;input.focus();input.setSelectionRange(pos,pos);$(panelId)?.classList.remove('show');
-}
-async function compressChatImage(file){
- if(!file||!file.type?.startsWith('image/'))throw new Error('Pilih file gambar yang valid.');
- const MAX=950*1024;
- let bitmap;
- try{bitmap=await createImageBitmap(file)}catch(e){throw new Error('Foto tidak dapat dibuka oleh browser. Pilih foto JPG, PNG, atau WEBP.');}
- let width=bitmap.width,height=bitmap.height;
- if(!width||!height){bitmap.close?.();throw new Error('Ukuran foto tidak valid.');}
- const canvas=document.createElement('canvas');
- for(let resize=0;resize<9;resize++){
-  const scale=Math.min(1,1600/Math.max(width,height))*Math.pow(.82,resize);
-  canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
-  const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  for(let quality=.84;quality>=.42;quality-=.07){
-   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
-   if(blob&&blob.size<=MAX){bitmap.close?.();return blob;}
-  }
- }
- bitmap.close?.();throw new Error('Foto masih lebih dari 1 MB setelah dikompres. Coba pilih foto lain.');
-}
-async function uploadChatImage(file,sender){
- const blob=await compressChatImage(file);
- const random=window.crypto?.randomUUID?.()||Math.random().toString(36).slice(2);
- const path=`${sender}/${Date.now()}_${random}.jpg`;
- const {error}=await db.storage.from(CHAT_IMAGE_BUCKET).upload(path,blob,{contentType:'image/jpeg',cacheControl:'3600',upsert:false});
- if(error)throw error;
- const {data}=db.storage.from(CHAT_IMAGE_BUCKET).getPublicUrl(path);
- if(!data?.publicUrl)throw new Error('URL foto tidak berhasil dibuat.');
- return data.publicUrl;
-}
-async function sendCustomerComplaint(){
- const name=$('complaintName').value.trim(),body=$('complaintBody').value.trim();
- const status=$('complaintStatus'),button=$('sendComplaintButton');
- if(!name||!body){alert('Isi nama dan keluhan terlebih dahulu.');return;}
- button.disabled=true;status.textContent='Mengirim keluhan ke admin...';
- try{
-  const token=makeCustomerChatToken();
-  const message='⚠️ KELUHAN PELANGGAN\nNama: '+name+'\n\nIsi keluhan:\n'+body;
-  const {error}=await db.rpc('taurus_chat_send_customer',{p_token:token,p_name:name,p_body:message});
-  if(error)throw error;
-  $('complaintBody').value='';
-  status.textContent='Keluhan berhasil dikirim ke admin Taurus Gaming. Terima kasih sudah memberi tahu kami.';
- }catch(e){status.textContent='Keluhan belum berhasil dikirim: '+(e?.message||String(e));}
- finally{button.disabled=false;}
-}
-async function loadCustomerChatMessages(){
- const root=$('customerChatMessages'),status=$('customerChatStatus');
- if(!root||!status)return;
- const saved=getSavedCustomerChat();
- if(!saved){customerChatToken=null;updateCustomerChatResume();status.textContent='Sesi booking sudah berakhir (maksimal 1 jam). Silakan ajukan booking web kembali jika ingin memulai sesi baru.';root.textContent='Sesi chat berakhir.';return;}
- customerChatToken=saved.token;customerChatName=saved.name||'Pelanggan';
- const {data,error}=await db.rpc('taurus_chat_read_customer',{p_token:customerChatToken});
- if(error){status.textContent='Chat belum dapat dimuat: '+error.message;return;}
- if(!data?.length){
-  clearSavedCustomerChat();updateCustomerChatResume();
-  status.textContent='Sesi chat sudah berakhir atau tidak ditemukan. Ajukan booking via web untuk memulai chat baru.';root.textContent='Sesi chat berakhir.';return;
- }
- status.textContent='Chat aktif. Sesi booking berlaku maksimal 1 jam sejak pengajuan booking web.';
- root.innerHTML=(data||[]).map(m=>{const sender=m.sender==='admin'?'admin':'customer',label=sender==='admin'?'Admin':'Kamu';return `<div class="chat-bubble ${sender}"><strong>${label}</strong><br>${chatImageMarkup(m.body)}<div class="chat-time">${new Date(m.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}</div></div>`;}).join('')||'<div class="empty-state">Pesan booking terkirim. Tunggu balasan admin di sini.</div>';
- root.scrollTop=root.scrollHeight;
-}
-async function sendCustomerChatMessage(){
- const input=$('customerChatInput'),body=input.value.trim();if(!body)return;
- const activeSession=getSavedCustomerChat();
- if(!activeSession){customerChatToken=null;updateCustomerChatResume();alert('Sesi booking sudah berakhir. Ajukan booking web kembali untuk memulai sesi baru.');return;}
- customerChatToken=activeSession.token;
- const button=document.querySelector('.chat-compose button');button.disabled=true;
- try{const {error}=await db.rpc('taurus_chat_send_customer',{p_token:customerChatToken,p_name:customerChatName,p_body:body});if(error)throw error;input.value='';updateCustomerChatResume();await loadCustomerChatMessages();}
- catch(e){alert('Pesan belum terkirim: '+e.message)}finally{button.disabled=false;}
-}
-async function sendCustomerChatImage(input){
- const file=input.files?.[0];if(!file)return;
- const status=$('customerChatUploadStatus');
- const activeSession=getSavedCustomerChat();
- if(!activeSession){customerChatToken=null;updateCustomerChatResume();alert('Sesi booking sudah berakhir. Ajukan booking web kembali untuk memulai sesi baru.');input.value='';return;}
- customerChatToken=activeSession.token;
- status.textContent='Mengompres dan mengunggah foto...';input.disabled=true;
- try{
-  const url=await uploadChatImage(file,'customer');
-  const {error}=await db.rpc('taurus_chat_send_customer',{p_token:customerChatToken,p_name:customerChatName,p_body:CHAT_IMAGE_PREFIX+url});
-  if(error)throw error;
-  updateCustomerChatResume();status.textContent='Foto berhasil dikirim.';await loadCustomerChatMessages();
- }catch(e){status.textContent='Foto gagal dikirim: '+(e.message||e);}
- finally{input.disabled=false;input.value='';}
-}
-
-
-function leaveCustomerChat(){
- if(customerChatPoll){clearInterval(customerChatPoll);customerChatPoll=null}
- // Tombol kembali dari Live Chat selalu menuju halaman utama agar menu riwayat terlihat lagi.
- history.replaceState({page:"homePage",index:0},"",location.pathname+location.search);
- renderPage("homePage");
-}
-async function loadCustomerPaymentSettings(){
- const box=$("customerPaymentInfo");if(!box)return;
- box.textContent="Memuat informasi rekening/e-wallet...";
- const {data,error}=await db.from("taurus_payment_settings").select("provider_name,account_number,account_holder,is_visible").eq("id",1).eq("is_visible",true).maybeSingle();
- if(error){box.textContent="Informasi pembayaran belum tersedia.";console.warn("Pengaturan pembayaran:",error.message);return}
- customerPaymentSettings=data;
- if(!data){box.textContent="Admin belum menampilkan rekening/e-wallet untuk pembayaran.";return}
- box.innerHTML=`<div class="payment-row"><span>Bank / E-wallet</span><strong>${safe(data.provider_name)}</strong></div><div class="payment-row"><span>Nomor rekening</span><strong>${safe(data.account_number)}</strong></div><div class="payment-row"><span>Atas nama</span><strong>${safe(data.account_holder)}</strong></div><p class="button-note">Pastikan nama dan nomor tujuan sesuai sebelum melakukan transfer DP.</p>`;
-}
-
-function submitRental(){if(!storeIsOpen){alert("Taurus Gaming sedang tutup. Booking online belum tersedia.");return}const name=$("rentalName").value.trim(),address=$("rentalAddress").value.trim(),pickup=$("pickupTime").value,back=$("returnTime").value;if(!name||!address||!valid24HourTime(pickup)||!valid24HourTime(back)){alert("Lengkapi nama, alamat, dan waktu dengan format HH:MM.");return}const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking sewa/rental PS.%0A%0ANama: ${encodeURIComponent(name)}%0AAlamat: ${encodeURIComponent(address)}%0AJam pengambilan: ${encodeURIComponent(pickup)}%0AJam kembali: ${encodeURIComponent(back)}%0A%0AMohon konfirmasi ketersediaan unit, biaya sewa, dan DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
-async function loadSnacks(){const box=$("snackList");const {data,error}=await db.from("taurus_snack_menu").select("id,name,category,description,price,is_available,display_order").eq("is_active",true).order("display_order").order("name");if(error){box.innerHTML='<div class="empty-state">Menu jajanan belum dapat dimuat. Silakan coba beberapa saat lagi.</div>';console.warn(error);return}snackItems=data||[];if(!snackItems.length){box.innerHTML='<div class="empty-state">Belum ada menu jajanan yang ditampilkan.</div>';return}box.innerHTML=snackItems.map(x=>`<article class="data-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${safe(x.name)}</h3><span class="pill ${x.is_available?'':'off'}">${x.is_available?'READY':'HABIS'}</span></div><p>${safe(x.category||'')}${x.description?' • '+safe(x.description):''}</p><strong>${money(x.price)}</strong></article>`).join("")}
-function sendSnackOrder(){const order=$("snackOrderText").value.trim(),name=$("snackOrderName").value.trim();if(!order){alert("Tulis pesanan kamu terlebih dahulu.");return}const msg=`Halo Admin Taurus Gaming, saya mau pesan jajanan.%0A${name?'Nama: '+encodeURIComponent(name)+'%0A':''}Pesanan: ${encodeURIComponent(order)}%0A%0AMohon konfirmasi pesanannya. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
-async function loadTournament(){const info=$("tournamentInfo"),area=$("tournamentStandingArea");info.innerHTML='<div class="empty-state">Memuat informasi turnamen...</div>';area.classList.add("hidden");const {data,error}=await db.from("taurus_tournaments").select("*").eq("is_active",true).order("created_at",{ascending:false}).limit(1).maybeSingle();if(error){info.innerHTML='<div class="empty-state">Informasi turnamen belum dapat dimuat.</div>';console.warn(error);return}if(!data){info.innerHTML='<div class="empty-state">Saat ini belum ada informasi turnamen.</div>';return}activeTournament=data;info.innerHTML=`<article class="data-card"><h3>${safe(data.title)}</h3>${data.description?`<p>${safe(data.description)}</p>`:''}${data.rules?`<p><strong>Syarat & Ketentuan</strong><br>${safe(data.rules)}</p>`:''}${data.schedule_info?`<p><strong>Jadwal</strong><br>${safe(data.schedule_info)}</p>`:''}${data.registration_info?`<p><strong>Pendaftaran</strong><br>${safe(data.registration_info)}</p>`:''}${Number(data.registration_fee)>0?`<p><strong>Biaya pendaftaran:</strong> ${money(data.registration_fee)}</p>`:''}<span class="pill ${data.registration_open?'':'off'}">${data.registration_open?'PENDAFTARAN DIBUKA':'PENDAFTARAN DITUTUP'}</span></article>`;if(data.live_standing_enabled)await loadStanding(data.id)}
-async function loadStanding(tournamentId){const area=$("tournamentStandingArea"),box=$("standingContent");area.classList.remove("hidden");box.innerHTML='<div class="empty-state">Memuat live standing...</div>';const {data,error}=await db.from("taurus_tournament_participants").select("id,participant_name,group_name,points,goal_difference,display_order").eq("tournament_id",tournamentId).order("group_name").order("points",{ascending:false}).order("goal_difference",{ascending:false}).order("display_order");if(error){box.innerHTML='<div class="empty-state">Live standing belum dapat dimuat.</div>';console.warn(error);return}if(!data?.length){box.innerHTML='<div class="empty-state">Standing belum diisi oleh admin.</div>';return}const groups=[...new Set(data.map(x=>x.group_name||'A'))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));box.innerHTML=groups.map(g=>{const rows=data.filter(x=>(x.group_name||'A')===g).sort((a,b)=>(+b.points)-(+a.points)||(+b.goal_difference)-(+a.goal_difference)||(+a.display_order)-(+b.display_order));return `<h4 class="group-title">GRUP ${safe(g)}</h4><div class="table-wrap"><table class="standing"><thead><tr><th>Pos</th><th>Peserta</th><th>Poin</th><th>Selisih Gol</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${i+1}</td><td>${safe(x.participant_name)}</td><td>${Number(x.points)||0}</td><td>${Number(x.goal_difference)>0?'+':''}${Number(x.goal_difference)||0}</td></tr>`).join('')}</tbody></table></div>`}).join('')}
-function sendTournamentRegistration(){if(!activeTournament){alert("Informasi turnamen belum tersedia.");return}if(!activeTournament.registration_open){alert("Pendaftaran turnamen sedang ditutup.");return}const name=$("tournamentRegName").value.trim(),phone=$("tournamentRegContact").value.trim();if(!name||!phone){alert("Isi nama peserta dan nomor WhatsApp.");return}const msg=`Halo Admin Taurus Gaming, saya ingin mendaftar turnamen.%0ATurnamen: ${encodeURIComponent(activeTournament.title)}%0ANama peserta/tim: ${encodeURIComponent(name)}%0ANomor WhatsApp: ${encodeURIComponent(phone)}%0A%0AMohon informasi selanjutnya. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
-function setupRealtime(){try{if(realtimeChannel)db.removeChannel(realtimeChannel);realtimeChannel=db.channel("taurus-customer-live").on("postgres_changes",{event:"*",schema:"public",table:"ps_units"},refreshSchedule).on("postgres_changes",{event:"*",schema:"public",table:"ps_schedule_blocks"},refreshSchedule).on("postgres_changes",{event:"*",schema:"public",table:"taurus_booking_requests"},refreshSchedule).on("postgres_changes",{event:"*",schema:"public",table:"ps_sessions"},refreshSchedule).on("postgres_changes",{event:"*",schema:"public",table:"taurus_store_status"},loadStoreStatus).on("postgres_changes",{event:"*",schema:"public",table:"ps_prices"},loadPrices).on("postgres_changes",{event:"*",schema:"public",table:"taurus_snack_menu"},()=>{if($("snackPage").classList.contains("active"))loadSnacks()}).on("postgres_changes",{event:"*",schema:"public",table:"taurus_tournaments"},()=>{if($("tournamentPage").classList.contains("active"))loadTournament()}).on("postgres_changes",{event:"*",schema:"public",table:"taurus_tournament_participants"},()=>{if($("tournamentPage").classList.contains("active")&&activeTournament?.live_standing_enabled)loadStanding(activeTournament.id)}).on("postgres_changes",{event:"*",schema:"public",table:"taurus_payment_settings"},()=>{if($("onsitePage").classList.contains("active"))loadCustomerPaymentSettings()}).subscribe()}catch(e){console.warn("Realtime tidak aktif",e)}}
-
-/* MEMBER AUTH: Supabase Auth + tabel public.taurus_member_profiles yang sudah dibuat. */
-function setAuthMode(mode){authMode=mode==="register"?"register":"login";$ ("loginTab").classList.toggle("active",authMode==="login");$("registerTab").classList.toggle("active",authMode==="register");$("registerNameField").classList.toggle("hidden",authMode!=="register");$("registerPhoneField").classList.toggle("hidden",authMode!=="register");$("memberAuthSubmit").textContent=authMode==="login"?"MASUK":"BUAT AKUN MEMBER";$("memberPassword").autocomplete=authMode==="login"?"current-password":"new-password";$("memberAuthMessage").classList.add("hidden");}
-function authMessage(message){$("memberAuthMessage").textContent=message;$("memberAuthMessage").classList.remove("hidden")}
-async function saveMemberProfile(user,fullName="",phone=""){
- if(!user?.id)return {ok:false,message:"Sesi member belum tersedia."};
- const name=String(fullName||user.user_metadata?.full_name||"Member Taurus").trim();
- const phoneValue=String(phone||user.user_metadata?.phone||"").trim();
- const payload={id:user.id,full_name:name,email:user.email||"",phone:phoneValue,updated_at:new Date().toISOString()};
- const {error}=await db.from("taurus_member_profiles").upsert(payload,{onConflict:"id"});
- if(error){console.warn("Profil member belum tersimpan:",error.message);return {ok:false,message:error.message}}
- return {ok:true};
-}
-async function submitMemberAuth(){
- const email=$("memberEmail").value.trim(),password=$("memberPassword").value;
- if(!email||!password){authMessage("Masukkan email dan password.");return}
- if(password.length<8){authMessage("Password minimal 8 karakter.");return}
- const button=$("memberAuthSubmit");button.disabled=true;button.textContent="MEMPROSES...";
- try{
-  if(authMode==="register"){
-   const name=$("memberName").value.trim(),phone=$("memberPhone").value.trim();
-   if(!name){authMessage("Masukkan nama member.");return}
-   const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:CUSTOMER_MEMBER_CALLBACK,data:{full_name:name,phone,account_type:"member"}}});
-   if(error)throw error;
-   if(data.session&&data.user){memberSession=data.session;const saved=await saveMemberProfile(data.user,name,phone);updateMemberMenu();renderMemberDashboard();showPage("memberDashboardPage");authMessage(saved.ok?"Pendaftaran berhasil. Selamat datang!":"Akun berhasil dibuat, tetapi profil belum tersimpan: "+saved.message)}
-   else{authMessage("Pendaftaran berhasil dikirim. Periksa email untuk verifikasi. Setelah verifikasi, login untuk menyimpan dan melengkapi profil Member.")}
-  }else{
-   const {data,error}=await db.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   memberSession=data.session;
-   const saved=await saveMemberProfile(data.user);
-   updateMemberMenu();renderMemberDashboard();showPage("memberDashboardPage");
-   if(!saved.ok)authMessage("Login berhasil, tetapi profil belum tersinkron: "+saved.message);
-  }
- }catch(e){console.error(e);authMessage(e.message||"Tidak dapat memproses akun. Coba lagi.")}
- finally{button.disabled=false;button.textContent=authMode==="login"?"MASUK":"BUAT AKUN MEMBER"}
-}
-function updateMemberMenu(){const label=$("menuMemberLabel");if(label)label.textContent=memberSession?.user?"👤 Dashboard Member":"👤 Login sebagai Member"}
-function openMemberArea(){toggleMenu(false);if(memberSession?.user){renderMemberDashboard();showPage("memberDashboardPage")}else{setAuthMode("login");showPage("memberAuthPage")}}
-async function renderMemberDashboard(){
- const user=memberSession?.user;if(!user){showPage("memberAuthPage");return}
- let profile=null;const {data,error}=await db.from("taurus_member_profiles").select("full_name,phone,email").eq("id",user.id).maybeSingle();
- if(error)console.warn("Profil member belum dapat dibaca:",error.message);else profile=data;
- const name=profile?.full_name||user.user_metadata?.full_name||"Member Taurus";
- const phone=profile?.phone||user.user_metadata?.phone||"Belum diisi";
- $("memberSummary").innerHTML=`<strong>Nama:</strong> ${safe(name)}<br><strong>Email:</strong> ${safe(profile?.email||user.email||"")}<br><strong>WhatsApp:</strong> ${safe(phone)}<br><strong>Status:</strong> <span class="pill">MEMBER AKTIF</span>`;
-}
-async function memberLogout(){const {error}=await db.auth.signOut();if(error){alert("Logout gagal: "+error.message);return}memberSession=null;updateMemberMenu();toggleMenu(false);showPage("homePage");alert("Kamu berhasil logout dari akun member.")}
-db.auth.onAuthStateChange((event,session)=>{memberSession=session;updateMemberMenu();if(event==="SIGNED_IN"&&session?.user){setTimeout(async()=>{await saveMemberProfile(session.user);const params=new URLSearchParams(location.search);if(params.get("member-confirmed")==="1"){history.replaceState({},document.title,location.pathname);renderMemberDashboard();showPage("memberDashboardPage");authMessage("Email Member berhasil diverifikasi. Selamat datang di dashboard Member Taurus Gaming.");}},0)}if(event==="SIGNED_OUT"&&$("memberDashboardPage")?.classList.contains("active"))showPage("homePage")});
-async function initializeMember(){const {data,error}=await db.auth.getSession();if(error)console.warn("Sesi member tidak dapat diperiksa:",error.message);memberSession=data?.session||null;updateMemberMenu();if(memberSession?.user){await saveMemberProfile(memberSession.user);const params=new URLSearchParams(location.search);if(params.get("member-confirmed")==="1"){history.replaceState({},document.title,location.pathname);renderMemberDashboard();showPage("memberDashboardPage");}}}
-["pickupTime","returnTime","onsiteStart","onsiteEnd"].forEach(id=>{const el=$(id);el.addEventListener("input",()=>{let d=el.value.replace(/\D/g,"").slice(0,4);if(d.length>2)d=d.slice(0,2)+":"+d.slice(2);el.value=d;if(id.startsWith("onsite"))updateEstimate()});el.addEventListener("blur",()=>{if(el.value&&!valid24HourTime(el.value))alert("Gunakan format 24 jam HH:MM, contoh 09:30.")})});
-$("customerChatInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendCustomerChatMessage()}});
-selectedDate=dateOffset(0);$("selectedDateText").textContent=formatDate(selectedDate);$("selectedDateText2").textContent=formatDate(selectedDate);if($("onsiteSelectedDateText"))$("onsiteSelectedDateText").textContent=formatDate(selectedDate);
-(async()=>{await Promise.all([initializeMember(),loadPrices(),loadStoreStatus(),refreshSchedule()]);setupRealtime();setInterval(refreshSchedule,20000);setInterval(loadPrices,60000);if(document.visibilityState==="visible")loadSnacks()})();
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){updateCustomerChatResume();refreshSchedule();loadStoreStatus()}});
-setInterval(updateCustomerChatResume,10000);
+document.getElementById("search").addEventListener("input",renderProducts);
+document.getElementById("sort").addEventListener("change",renderProducts);
+load();
 </script>
-</body>
-</html>
+</body></html>
