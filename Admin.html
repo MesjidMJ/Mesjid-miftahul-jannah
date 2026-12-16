@@ -54,7 +54,6 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button class="active" data-page="dashboardPage" onclick="showPage('dashboardPage',this)">🏠 Dashboard</button>
 <button data-page="productsPage" onclick="showPage('productsPage',this)">📦 Produk & Stok</button>
 <button data-page="categoriesPage" onclick="showPage('categoriesPage',this)">🏷️ Kategori</button>
-<button data-page="suppliersPage" onclick="showPage('suppliersPage',this)">🚚 Pemasok</button>
 <button data-page="accountsPage" onclick="showPage('accountsPage',this)">🏦 Rekening</button>
 <button data-page="donationsPage" onclick="showPage('donationsPage',this)">🤲 Infaq</button>
 <button data-page="mosqueIncomePage" onclick="showPage('mosqueIncomePage',this)">➕ Pemasukan Masjid</button>
@@ -87,7 +86,6 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </section>
 
 <section id="categoriesPage" class="page panel hidden"><h2>Kategori Produk</h2><label>Nama kategori</label><input id="cat_name" placeholder="Contoh: Minuman"><button onclick="saveCategory()">SIMPAN KATEGORI</button><div id="categoriesMsg" class="msg hidden"></div><div id="categoriesTable"></div></section>
-<section id="suppliersPage" class="page panel hidden"><h2>Pemasok</h2><div class="formgrid"><div><label>Nama pemasok *</label><input id="s_name"></div><div><label>Nomor telepon</label><input id="s_phone"></div><div class="field full"><label>Alamat</label><textarea id="s_address"></textarea></div><div class="field full"><label>Catatan</label><textarea id="s_notes"></textarea></div></div><button onclick="saveSupplier()">SIMPAN PEMASOK</button><div id="suppliersMsg" class="msg hidden"></div><div id="suppliersTable"></div></section>
 
 <section id="accountsPage" class="page panel hidden"><h2>Rekening Keuangan</h2><p class="small">Pastikan rekening Warung dan Infaq tidak tertukar. Saldo dihitung dari transaksi rekening.</p><div id="accountsTable"></div></section>
 
@@ -167,7 +165,6 @@ async function loadInitial(){await refreshDashboard();await loadAccounts();await
 async function loadPage(id){
  if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
  if(id==="categoriesPage"){if(!requireRole("warung"))return;await loadCategoriesTable()}
- if(id==="suppliersPage"){if(!requireRole("warung"))return;await loadSuppliers()}
  if(id==="accountsPage"){if(!requireRole("finance"))return;await loadAccountsTable()}
  if(id==="donationsPage"){if(!requireRole("finance"))return;await loadDonations()}
  if(id==="mosqueIncomePage"){if(!requireRole("finance"))return;await loadMosqueIncome()}
@@ -185,7 +182,20 @@ async function refreshDashboard(){
  const rows=b.data||[],war=rows.filter(x=>x.account_type==="warung").reduce((s,x)=>s+Number(x.current_balance||0),0),inf=rows.filter(x=>x.account_type==="mosque_infaq").reduce((s,x)=>s+Number(x.current_balance||0),0);
  $("statWarung").textContent=money(war);$("statInfaq").textContent=money(inf);$("dashMsg").textContent="Saldo rekening ditampilkan terpisah dari view v_account_balances.";
 }
-async function loadAccounts(){const {data,error}=await db.from("financial_accounts").select("id,account_code,account_name,account_type,is_active").eq("is_active",true).order("account_code");if(error){accounts=[];return}accounts=data||[];const sel=$("d_account");if(sel)sel.innerHTML=accounts.filter(a=>a.account_type==="mosque_infaq").map(a=>`<option value="${a.id}">${esc(a.account_code)} · ${esc(a.account_name)}</option>`).join("")||'<option value="">Rekening infaq belum tersedia</option>'}
+async function loadAccounts(){
+ const {data,error}=await db.from("financial_accounts").select("id,account_code,account_name,account_type,is_active").eq("is_active",true).order("account_code");
+ if(error){accounts=[];console.error("Gagal memuat financial_accounts:",error)}else{accounts=data||[]}
+ const {data:donationData,error:donationError}=await db.from("donation_accounts").select("id,account_name,bank_name,account_number,is_active").eq("is_active",true).order("account_name");
+ const sel=$("d_account");
+ if(!sel)return;
+ if(donationError){
+  sel.innerHTML='<option value="">Gagal memuat rekening Infaq</option>';
+  console.error("Gagal memuat donation_accounts:",donationError);
+  return;
+ }
+ const infaqAccounts=donationData||[];
+ sel.innerHTML=infaqAccounts.map(a=>`<option value="${a.id}">${esc(a.account_name)} · ${esc(a.bank_name||"")}</option>`).join("")||'<option value="">Rekening Infaq belum tersedia</option>';
+}
 async function loadAccountsTable(){const [a,b]=await Promise.all([db.from("financial_accounts").select("*").order("account_code"),db.from("v_account_balances").select("*").order("account_code")]);if(a.error){$("accountsTable").textContent=a.error.message;return}const balances=new Map((b.data||[]).map(x=>[x.account_id,x.current_balance]));$("accountsTable").innerHTML=table(["Kode","Nama rekening","Bank","Jenis","Saldo awal","Saldo sekarang","Aktif"],(a.data||[]).map(x=>[x.account_code,x.account_name,x.bank_name,x.account_type,money(x.opening_balance),money(balances.get(x.id)),x.is_active?"Ya":"Tidak"]))}
 function table(headers,rows){if(!rows.length)return'<p class="small">Belum ada data.</p>';return'<div class="tablewrap"><table><thead><tr>'+headers.map(h=>`<th>${esc(h)}</th>`).join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join("")+'</tr>').join("")+'</tbody></table></div>'}
 async function loadCategories(){const {data,error}=await db.from("categories").select("id,category_name").order("category_name");if(!error)categories=data||[];const s=$("p_category");if(s)s.innerHTML='<option value="">Tanpa kategori</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.category_name)}</option>`).join("")}
@@ -274,8 +284,6 @@ async function saveProduct(){
 }
 async function loadCategoriesTable(){await loadCategories();$("categoriesTable").innerHTML=table(["Nama kategori","ID"],categories.map(c=>[c.category_name,c.id]))}
 async function saveCategory(){if(!requireRole("warung"))return;const n=$("cat_name").value.trim();if(!n)return alert("Nama kategori wajib diisi.");const {error}=await db.from("categories").insert({category_name:n});if(error)return msg("categoriesMsg","Gagal: "+error.message,true);$("cat_name").value="";msg("categoriesMsg","Kategori disimpan.");await loadCategoriesTable()}
-async function loadSuppliers(){const {data,error}=await db.from("suppliers").select("*").order("supplier_name");if(error){$("suppliersTable").textContent=error.message;return}$("suppliersTable").innerHTML=table(["Nama","Telepon","Alamat","Catatan"],(data||[]).map(x=>[x.supplier_name,x.phone,x.address,x.notes]))}
-async function saveSupplier(){if(!requireRole("warung"))return;const n=$("s_name").value.trim();if(!n)return alert("Nama pemasok wajib diisi.");const {error}=await db.from("suppliers").insert({supplier_name:n,phone:$("s_phone").value.trim()||null,address:$("s_address").value.trim()||null,notes:$("s_notes").value.trim()||null});if(error)return msg("suppliersMsg","Gagal: "+error.message,true);msg("suppliersMsg","Pemasok disimpan.");await loadSuppliers()}
 async function loadDonations(){const {data,error}=await db.from("donations").select("*").order("donation_date",{ascending:false}).limit(100);if(error){$("donationsTable").textContent=error.message;return}$("donationsTable").innerHTML=table(["Nomor","Tanggal","Pemberi","Jenis","Jumlah","Metode","Status"],(data||[]).map(x=>[x.donation_number,x.donation_date,x.donor_name,x.donation_type,money(x.amount),x.payment_method,x.verification_status]))}
 async function saveDonation(){if(!requireRole("finance"))return;const amount=Number($("d_amount").value);if(!(amount>0))return alert("Jumlah infaq harus lebih dari nol.");const account=$("d_account").value;if(!account)return alert("Rekening infaq belum dipilih.");const date=$("d_date").value?new Date($("d_date").value).toISOString():new Date().toISOString();const {error}=await db.from("donations").insert({donation_number:"INF-"+Date.now(),donation_date:date,donor_name:$("d_donor").value.trim()||null,donation_type:$("d_type").value,amount,payment_method:$("d_method").value.trim()||null,account_id:account,notes:$("d_notes").value.trim()||null,verification_status:"verified",created_by:currentUser.id});if(error)return msg("donationsMsg","Gagal menyimpan: "+error.message,true);msg("donationsMsg","Infaq berhasil dicatat.");$("d_amount").value="";$("d_donor").value="";$("d_notes").value="";await loadDonations();await refreshDashboard()}
 async function loadMosqueIncome(){const {data,error}=await db.from("mosque_income").select("*").order("income_date",{ascending:false}).limit(100);if(error){$("mosqueIncomeTable").textContent=error.message;return}$("mosqueIncomeTable").innerHTML=table(["Nomor","Tanggal","Sumber","Deskripsi","Jumlah","Jenis"],(data||[]).map(x=>[x.income_number,x.income_date,x.source,x.description,money(x.amount),x.source_type]))}
