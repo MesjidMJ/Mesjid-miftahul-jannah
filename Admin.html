@@ -329,7 +329,38 @@ async function saveReport(){
 async function uploadArchive(){if(!requireRole("finance"))return;const file=$("a_file").files[0],title=$("a_title").value.trim();if(!file||!title)return alert("Judul dan file wajib diisi.");const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=`${currentUser.id}/${Date.now()}_${safe}`;const {error:upErr}=await db.storage.from("financial-documents").upload(path,file,{upsert:false});if(upErr)return msg("archiveMsg","Upload gagal: "+upErr.message,true);const {data}=db.storage.from("financial-documents").getPublicUrl(path);const {error}=await db.from("document_archive").insert({title,description:$("a_desc").value.trim()||null,file_url:data.publicUrl,document_category:$("a_cat").value.trim()||null,document_date:$("a_date").value||null,is_public:$("a_public").value==="true",uploaded_by:currentUser.id});if(error)return msg("archiveMsg","File terunggah, tetapi metadata gagal disimpan: "+error.message,true);msg("archiveMsg","Dokumen berhasil diunggah dan dicatat. Catatan: bucket privat tidak menyediakan URL publik; akses file perlu kebijakan signed URL.");await loadArchive()}
 async function loadArchive(){const {data,error}=await db.from("document_archive").select("*").order("created_at",{ascending:false}).limit(100);if(error){$("archiveTable").textContent=error.message;return}$("archiveTable").innerHTML=table(["Judul","Kategori","Tanggal","Publik","Lokasi file"],(data||[]).map(x=>[x.title,x.document_category,x.document_date,x.is_public?"Ya":"Tidak",x.file_url]))}
 async function loadProfile(){const {data,error}=await db.from("mosque_profile").select("*").limit(1).maybeSingle();if(error){msg("profileMsg","Gagal membaca profil: "+error.message,true);return}if(!data)return;$("m_name").value=data.mosque_name||"";$("m_desc").value=data.description||"";$("m_address").value=data.address||"";$("m_amir").value=data.amir_name||"";$("m_wakil").value=data.wakil_amir_name||"";$("m_phone").value=data.phone||""}
-async function saveProfile(){if(!roleIs("super_admin","bendahara","admin_keuangan"))return alert("Tidak memiliki izin.");const {data:old}=await db.from("mosque_profile").select("id").limit(1).maybeSingle();const payload={mosque_name:$("m_name").value.trim()||"Masjid Miftahul Jannah",description:$("m_desc").value.trim()||null,address:$("m_address").value.trim()||null,amir_name:$("m_amir").value.trim()||null,wakil_amir_name:$("m_wakil").value.trim()||null,phone:$("m_phone").value.trim()||null,updated_at:new Date().toISOString()};const q=old?db.from("mosque_profile").update(payload).eq("id",old.id):db.from("mosque_profile").insert(payload);const {error}=await q;if(error)return msg("profileMsg","Gagal menyimpan: "+error.message,true);msg("profileMsg","Profil masjid berhasil disimpan.")}
+async function saveProfile(){
+ if(!roleIs("super_admin","bendahara","admin_keuangan")){
+  return alert("Tidak memiliki izin.");
+ }
+ const {data:old,error:readError}=await db
+  .from("mosque_profile")
+  .select("id")
+  .limit(1)
+  .maybeSingle();
+ if(readError){
+  return msg("profileMsg","GAGAL MEMBACA PROFIL: "+JSON.stringify(readError),true);
+ }
+ const payload={
+  mosque_name:$("m_name").value.trim()||"Masjid Miftahul Jannah",
+  description:$("m_desc").value.trim()||null,
+  address:$("m_address").value.trim()||null,
+  amir_name:$("m_amir").value.trim()||null,
+  wakil_amir_name:$("m_wakil").value.trim()||null,
+  phone:$("m_phone").value.trim()||null,
+  updated_at:new Date().toISOString()
+ };
+ let result;
+ if(old){
+  result=await db.from("mosque_profile").update(payload).eq("id",old.id);
+ }else{
+  result=await db.from("mosque_profile").insert(payload);
+ }
+ if(result.error){
+  return msg("profileMsg","DETAIL ERROR: "+JSON.stringify(result.error),true);
+ }
+ msg("profileMsg","Profil masjid berhasil disimpan.");
+}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;currentAdmin=null}});
 (async()=>{const {data,error}=await db.auth.getSession();if(error)return;if(data.session)await verifyAdmin(data.session.user)})();
 </script>
