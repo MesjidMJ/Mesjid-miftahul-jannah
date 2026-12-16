@@ -99,7 +99,24 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 
 <section id="warungExpensePage" class="page panel hidden"><h2>Biaya Operasional Warung</h2><div class="formgrid"><div><label>Tanggal</label><input id="we_date" type="date"></div><div><label>Kategori</label><input id="we_cat"></div><div class="field full"><label>Deskripsi *</label><textarea id="we_desc"></textarea></div><div><label>Jumlah (Rp) *</label><input id="we_amount" type="number" min="1"></div><div class="field full"><label>Catatan</label><textarea id="we_notes"></textarea></div></div><button onclick="saveWarungExpense()">SIMPAN BIAYA WARUNG</button><div id="warungExpenseMsg" class="msg hidden"></div><div id="warungExpenseTable"></div></section>
 
-<section id="reportsPage" class="page panel hidden"><h2>Laporan Bulanan</h2><div class="formgrid"><div><label>Tahun</label><input id="r_year" type="number" min="2000" max="2100"></div><div><label>Bulan</label><select id="r_month"><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div><div><label>Jenis laporan</label><select id="r_type"><option value="mosque_infaq">Keuangan Infaq Masjid</option><option value="warung">Warung Pahala</option></select></div><div><label>Judul</label><input id="r_title"></div><div class="field full"><label>Ringkasan</label><textarea id="r_summary"></textarea></div><div><label>Total pemasukan</label><input id="r_income" type="number" min="0" value="0"></div><div><label>Total pengeluaran</label><input id="r_expense" type="number" min="0" value="0"></div><div><label>Saldo akhir</label><input id="r_balance" type="number" value="0"></div><div><label>Status publikasi</label><select id="r_publish"><option value="false">Draft / belum dipublikasikan</option><option value="true">Publikasikan</option></select></div></div><button onclick="saveReport()">SIMPAN LAPORAN</button><div id="reportsMsg" class="msg hidden"></div><div id="reportsTable"></div></section>
+<section id="reportsPage" class="page panel hidden">
+<h2>Laporan Bulanan</h2>
+<p class="small">Buat laporan Infaq Masjid atau Warung Pahala. Simpan sebagai draft terlebih dahulu, lalu publikasikan jika sudah diperiksa. Angka pemasukan, pengeluaran, dan saldo diisi berdasarkan rekap yang sudah diverifikasi.</p>
+<input type="hidden" id="r_id">
+<div class="formgrid">
+<div><label>Tahun *</label><input id="r_year" type="number" min="2000" max="2100"></div>
+<div><label>Bulan *</label><select id="r_month"><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div>
+<div><label>Jenis laporan *</label><select id="r_type"><option value="mosque_infaq">Keuangan Infaq Masjid</option><option value="warung">Warung Pahala</option></select></div>
+<div><label>Judul laporan *</label><input id="r_title" placeholder="Contoh: Laporan Infaq Desember 2026"></div>
+<div class="field full"><label>Ringkasan laporan</label><textarea id="r_summary" placeholder="Tuliskan ringkasan pemasukan, pengeluaran, dan kegiatan bulan ini."></textarea></div>
+<div><label>Total pemasukan (Rp)</label><input id="r_income" type="number" min="0" step="1" value="0"></div>
+<div><label>Total pengeluaran (Rp)</label><input id="r_expense" type="number" min="0" step="1" value="0"></div>
+<div><label>Saldo akhir (Rp)</label><input id="r_balance" type="number" step="1" value="0"></div>
+<div><label>Status publikasi</label><select id="r_publish"><option value="false">Draft / belum dipublikasikan</option><option value="true">Publikasikan ke website</option></select></div>
+</div>
+<div class="toolbar"><button id="saveReportBtn" onclick="saveReport()">SIMPAN LAPORAN</button><button class="secondary" onclick="resetReportForm()">KOSONGKAN FORM</button><button class="secondary" onclick="loadReports()">MUAT ULANG DAFTAR</button></div>
+<div id="reportsMsg" class="msg hidden"></div><div id="reportsTable"></div>
+</section>
 
 <section id="archivePage" class="page panel hidden"><h2>Arsip Dokumen</h2><p class="small">Unggah dokumen ke bucket <b>financial-documents</b> yang privat. URL file disimpan di arsip. Kebijakan Storage dan RLS harus mengizinkan admin yang berwenang.</p><div class="formgrid"><div><label>Judul dokumen *</label><input id="a_title"></div><div><label>Kategori dokumen</label><input id="a_cat" placeholder="Laporan bulanan / kuitansi"></div><div><label>Tanggal dokumen</label><input id="a_date" type="date"></div><div><label>File *</label><input id="a_file" type="file" accept=".pdf,image/*"></div><div class="field full"><label>Deskripsi</label><textarea id="a_desc"></textarea></div><div><label>Tampilkan untuk publik?</label><select id="a_public"><option value="false">Tidak</option><option value="true">Ya</option></select></div></div><button onclick="uploadArchive()">UNGGAH & SIMPAN ARSIP</button><div id="archiveMsg" class="msg hidden"></div><div id="archiveTable"></div></section>
 
@@ -143,7 +160,7 @@ async function verifyAdmin(user){
 async function logout(){await db.auth.signOut();currentUser=null;currentAdmin=null;$("app").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginPanel").classList.remove("hidden")}
 function roleIs(...roles){return roles.includes(currentAdmin?.role)}
 function canWarung(){return roleIs("super_admin","operator_warung","admin_warung")}
-function canFinance(){return roleIs("super_admin","bendahara","admin_keuangan")}
+function canFinance(){return roleIs("super_admin","treasurer","bendahara","admin_keuangan")}
 function requireRole(kind){if(roleIs("super_admin"))return true;if(kind==="warung"&&canWarung())return true;if(kind==="finance"&&canFinance())return true;alert("Akun kamu tidak memiliki izin untuk menu ini.");return false}
 function showPage(id,button){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");loadPage(id)}
 async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1)}
@@ -156,7 +173,7 @@ async function loadPage(id){
  if(id==="mosqueIncomePage"){if(!requireRole("finance"))return;await loadMosqueIncome()}
  if(id==="mosqueExpensePage"){if(!requireRole("finance"))return;await loadMosqueExpenses()}
  if(id==="warungExpensePage"){if(!requireRole("warung"))return;await loadWarungExpenses()}
- if(id==="reportsPage"){if(!requireRole("finance")&&!canWarung())return;await loadReports()}
+ if(id==="reportsPage"){if(!requireRole("finance"))return;await loadReports()}
  if(id==="archivePage"){if(!requireRole("finance"))return;await loadArchive()}
  if(id==="profilePage"){if(!roleIs("super_admin","bendahara","admin_keuangan"))return alert("Menu profil hanya untuk Super Admin/Bendahara.");await loadProfile()}
 }
@@ -194,8 +211,48 @@ async function loadMosqueExpenses(){const {data,error}=await db.from("mosque_exp
 async function saveMosqueExpense(){if(!requireRole("finance"))return;const desc=$("me_desc").value.trim(),amount=Number($("me_amount").value);if(!desc||!(amount>0))return alert("Isi deskripsi dan jumlah pengeluaran.");const {error}=await db.from("mosque_expenses").insert({expense_number:"MSK-OUT-"+Date.now(),expense_date:$("me_date").value||today(),category:$("me_cat").value.trim()||null,description:desc,amount,created_by:currentUser.id});if(error)return msg("mosqueExpenseMsg","Gagal: "+error.message,true);msg("mosqueExpenseMsg","Pengeluaran masjid tersimpan.");await loadMosqueExpenses();await refreshDashboard()}
 async function loadWarungExpenses(){const {data,error}=await db.from("warung_expenses").select("*").order("expense_date",{ascending:false}).limit(100);if(error){$("warungExpenseTable").textContent=error.message;return}$("warungExpenseTable").innerHTML=table(["Nomor","Tanggal","Kategori","Deskripsi","Jumlah"],(data||[]).map(x=>[x.expense_number,x.expense_date,x.category,x.description,money(x.amount)]))}
 async function saveWarungExpense(){if(!requireRole("warung"))return;const desc=$("we_desc").value.trim(),amount=Number($("we_amount").value);if(!desc||!(amount>0))return alert("Isi deskripsi dan jumlah biaya.");const {error}=await db.from("warung_expenses").insert({expense_number:"WRG-OUT-"+Date.now(),expense_date:$("we_date").value||today(),category:$("we_cat").value.trim()||null,description:desc,amount,notes:$("we_notes").value.trim()||null,created_by:currentUser.id});if(error)return msg("warungExpenseMsg","Gagal: "+error.message,true);msg("warungExpenseMsg","Biaya warung tersimpan.");await loadWarungExpenses();await refreshDashboard()}
-async function loadReports(){const {data,error}=await db.from("monthly_reports").select("*").order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(100);if(error){$("reportsTable").textContent=error.message;return}$("reportsTable").innerHTML=table(["Periode","Jenis","Judul","Pemasukan","Pengeluaran","Saldo akhir","Publik"],(data||[]).map(x=>[x.report_month+"/"+x.report_year,x.report_type,x.title,money(x.total_income),money(x.total_expense),money(x.closing_balance),x.is_published?"Ya":"Tidak"]))}
-async function saveReport(){const year=Number($("r_year").value),month=Number($("r_month").value),title=$("r_title").value.trim();if(!title||!year)return alert("Isi judul dan tahun laporan.");const {error}=await db.from("monthly_reports").insert({report_year:year,report_month:month,report_type:$("r_type").value,title,summary:$("r_summary").value.trim()||null,total_income:Number($("r_income").value)||0,total_expense:Number($("r_expense").value)||0,closing_balance:Number($("r_balance").value)||0,is_published:$("r_publish").value==="true",published_at:$("r_publish").value==="true"?new Date().toISOString():null,created_by:currentUser.id});if(error)return msg("reportsMsg","Gagal: "+error.message,true);msg("reportsMsg","Laporan disimpan.");await loadReports()}
+let reportRows=[];
+const reportTypeLabel=t=>t==="warung"?"Warung Pahala":t==="mosque_infaq"?"Keuangan Infaq Masjid":t||"-";
+async function loadReports(){
+ const {data,error}=await db.from("monthly_reports").select("*").order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(100);
+ if(error){$("reportsTable").textContent="Gagal memuat laporan: "+error.message;return}
+ reportRows=data||[];
+ if(!reportRows.length){$("reportsTable").innerHTML='<p class="small">Belum ada laporan. Isi formulir di atas untuk membuat laporan pertama.</p>';return}
+ $("reportsTable").innerHTML='<div class="tablewrap"><table><thead><tr><th>Periode</th><th>Jenis</th><th>Judul</th><th>Pemasukan</th><th>Pengeluaran</th><th>Saldo akhir</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+
+ reportRows.map(x=>'<tr><td>'+esc(String(x.report_month).padStart(2,"0")+"/"+x.report_year)+'</td><td>'+esc(reportTypeLabel(x.report_type))+'</td><td>'+esc(x.title)+'</td><td>'+money(x.total_income)+'</td><td>'+money(x.total_expense)+'</td><td>'+money(x.closing_balance)+'</td><td>'+(x.is_published?"Sudah publik":"Draft")+'</td><td><button class="secondary" onclick="editReport(\''+esc(x.id)+'\')">EDIT</button></td></tr>').join("")+
+ '</tbody></table></div>';
+}
+function resetReportForm(){
+ $("r_id").value="";
+ $("r_title").value="";$("r_summary").value="";
+ $("r_income").value="0";$("r_expense").value="0";$("r_balance").value="0";
+ $("r_publish").value="false";
+ $("saveReportBtn").textContent="SIMPAN LAPORAN BARU";
+}
+function editReport(id){
+ const x=reportRows.find(r=>String(r.id)===String(id));if(!x)return;
+ $("r_id").value=x.id;$("r_year").value=x.report_year;$("r_month").value=String(x.report_month);
+ $("r_type").value=x.report_type;$("r_title").value=x.title||"";$("r_summary").value=x.summary||"";
+ $("r_income").value=x.total_income??0;$("r_expense").value=x.total_expense??0;$("r_balance").value=x.closing_balance??0;
+ $("r_publish").value=String(!!x.is_published);$("saveReportBtn").textContent="SIMPAN PERUBAHAN LAPORAN";
+ $("reportsMsg").classList.add("hidden");
+ window.scrollTo({top:$("reportsPage").offsetTop-70,behavior:"smooth"});
+}
+async function saveReport(){
+ if(!requireRole("finance"))return;
+ const year=Number($("r_year").value),month=Number($("r_month").value),title=$("r_title").value.trim();
+ const income=Number($("r_income").value),expense=Number($("r_expense").value),balance=Number($("r_balance").value);
+ if(!Number.isInteger(year)||year<2000||year>2100||!Number.isInteger(month)||month<1||month>12||!title)return alert("Periksa tahun, bulan, dan judul laporan.");
+ if([income,expense,balance].some(n=>!Number.isFinite(n)))return alert("Angka keuangan tidak valid.");
+ const publish=$("r_publish").value==="true";
+ const payload={report_year:year,report_month:month,report_type:$("r_type").value,title,summary:$("r_summary").value.trim()||null,total_income:income,total_expense:expense,closing_balance:balance,is_published:publish,published_at:publish?new Date().toISOString():null,created_by:currentUser.id};
+ const id=$("r_id").value;
+ const query=id?db.from("monthly_reports").update(payload).eq("id",id):db.from("monthly_reports").insert(payload);
+ const {error}=await query;
+ if(error)return msg("reportsMsg","Gagal menyimpan laporan: "+error.message,true);
+ msg("reportsMsg",publish?"Laporan berhasil disimpan dan dipublikasikan.":"Laporan berhasil disimpan sebagai draft.");
+ resetReportForm();await loadReports();
+}
 async function uploadArchive(){if(!requireRole("finance"))return;const file=$("a_file").files[0],title=$("a_title").value.trim();if(!file||!title)return alert("Judul dan file wajib diisi.");const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=`${currentUser.id}/${Date.now()}_${safe}`;const {error:upErr}=await db.storage.from("financial-documents").upload(path,file,{upsert:false});if(upErr)return msg("archiveMsg","Upload gagal: "+upErr.message,true);const {data}=db.storage.from("financial-documents").getPublicUrl(path);const {error}=await db.from("document_archive").insert({title,description:$("a_desc").value.trim()||null,file_url:data.publicUrl,document_category:$("a_cat").value.trim()||null,document_date:$("a_date").value||null,is_public:$("a_public").value==="true",uploaded_by:currentUser.id});if(error)return msg("archiveMsg","File terunggah, tetapi metadata gagal disimpan: "+error.message,true);msg("archiveMsg","Dokumen berhasil diunggah dan dicatat. Catatan: bucket privat tidak menyediakan URL publik; akses file perlu kebijakan signed URL.");await loadArchive()}
 async function loadArchive(){const {data,error}=await db.from("document_archive").select("*").order("created_at",{ascending:false}).limit(100);if(error){$("archiveTable").textContent=error.message;return}$("archiveTable").innerHTML=table(["Judul","Kategori","Tanggal","Publik","Lokasi file"],(data||[]).map(x=>[x.title,x.document_category,x.document_date,x.is_public?"Ya":"Tidak",x.file_url]))}
 async function loadProfile(){const {data,error}=await db.from("mosque_profile").select("*").limit(1).maybeSingle();if(error){msg("profileMsg","Gagal membaca profil: "+error.message,true);return}if(!data)return;$("m_name").value=data.mosque_name||"";$("m_desc").value=data.description||"";$("m_address").value=data.address||"";$("m_amir").value=data.amir_name||"";$("m_wakil").value=data.wakil_amir_name||"";$("m_phone").value=data.phone||""}
