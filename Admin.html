@@ -81,13 +81,12 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div id="dashMsg" class="small"></div>
 </div>
 <div id="masjidDashboard" class="hidden">
-<h3>ADMIN BENDAHARA MASJID</h3>
 <h3>RINGKASAN SALDO BENDAHARA MASJID</h3>
 <div class="stats" style="margin-top:13px">
 <div class="stat"><span id="mosqueSelectedLabel">Saldo Bulan Ini</span><strong id="statMosqueBefore">—</strong></div>
 <div class="stat"><span>Saldo Akhir Saat Ini</span><strong id="statInfaq">—</strong></div>
 </div>
-<div class="toolbar"><label for="mosqueMonth" style="margin:0">Pilih periode bulan:</label><input id="mosqueMonth" type="month" style="max-width:190px"><button class="secondary" onclick="refreshDashboard()">PERBARUI</button></div>
+<div class="toolbar"><label for="mosqueMonth" style="margin:0">Pilih periode bulan:</label><input id="mosqueMonth" type="month" style="max-width:190px" onchange="refreshDashboard()"></div>
 <div id="mosqueDashMsg" class="small">Saldo rekening Masjid ditampilkan terpisah dari saldo Warung.</div>
 </div>
 </div>
@@ -284,7 +283,7 @@ function canWarung(){return roleIs("super_admin","operator_warung","admin_warung
 function canFinance(){return roleIs("super_admin","treasurer","bendahara","admin_keuangan")}
 function requireRole(kind){return true}
 function showPage(id,button){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");loadPage(id)}
-async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth"))$("mosqueMonth").value=new Date().toISOString().slice(0,7)}
+async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){$("mosqueMonth").value=new Date().toISOString().slice(0,7);await refreshDashboard()}}
 async function loadPage(id){
  if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
  if(id==="categoriesPage"){if(!requireRole("warung"))return;await loadCategoriesTable()}
@@ -623,6 +622,7 @@ async function saveProfile(){
  }
  msg("profileMsg","Profil masjid berhasil disimpan.");
 }
+document.addEventListener("DOMContentLoaded",()=>{const period=$("mosqueMonth");if(period)period.addEventListener("change",refreshDashboard)});
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;currentAdmin=null}});
 (async()=>{const {data,error}=await db.auth.getSession();if(error)return;if(data.session)await verifyAdmin(data.session.user)})();
 </script>
