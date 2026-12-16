@@ -81,12 +81,14 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div id="dashMsg" class="small"></div>
 </div>
 <div id="masjidDashboard" class="hidden">
-<h3>Ringkasan Infaq Masjid</h3>
+<h3>ADMIN BENDAHARA MASJID</h3>
+<h3>RINGKASAN SALDO BENDAHARA MASJID</h3>
 <div class="stats" style="margin-top:13px">
-<div class="stat"><span>Saldo akhir Infaq Masjid</span><strong id="statInfaq">—</strong></div>
-<div class="stat"><span>Saldo akhir Warung Pahala</span><strong id="statWarungMasjid">—</strong></div>
+<div class="stat"><span>Saldo Bulan Lalu</span><strong id="statMosqueBefore">—</strong></div>
+<div class="stat"><span>Saldo Akhir Saat Ini</span><strong id="statInfaq">—</strong></div>
 </div>
-<div class="small" style="margin-top:10px">Saldo kedua rekening ditampilkan terpisah. Transfer Warung ke Infaq dicatat sebagai transaksi tersendiri.</div>
+<div class="toolbar"><label for="mosqueMonth" style="margin:0">Pilih periode bulan:</label><input id="mosqueMonth" type="month" style="max-width:190px"><button class="secondary" onclick="refreshDashboard()">PERBARUI</button></div>
+<div id="mosqueDashMsg" class="small">Saldo rekening Masjid ditampilkan terpisah dari saldo Warung.</div>
 </div>
 </div>
 <nav id="nav" class="hidden">
@@ -94,11 +96,11 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button class="active" data-page="dashboardPage" onclick="showPage('dashboardPage',this)">🏠 Dashboard</button>
 <button data-page="productsPage" onclick="showPage('productsPage',this)">📦 Periksa Stok Warung</button>
 <button data-page="categoriesPage" onclick="showPage('categoriesPage',this)">🏷️ Kategori</button>
-<button data-page="accountsPage" onclick="showPage('accountsPage',this)">🏦 Rekening Warung</button>
+<button data-page="accountsPage" onclick="showPage('accountsPage',this)">🏦 Daftar Nomor Rekening</button>
 <button data-page="warungExpensePage" onclick="showPage('warungExpensePage',this)">🍱 Konsumsi Jamaah & Penghuni Bulan Ini</button>
-<button data-page="reportsPage" onclick="showPage('reportsPage',this)">📊 Laporan Bulanan Warung</button>
+<button data-page="reportsPage" onclick="showPage('reportsPage',this)">📊 Buat Laporan Bendahara Masjid Bulan Ini</button>
 <button data-page="archivePage" onclick="showPage('archivePage',this)">🗂️ Arsip Dokumen</button>
-<button data-page="morePage" onclick="showPage('morePage',this)">☰ Menu Lainnya</button>
+
 </nav>
 
 <section id="dashboardPage" class="page panel"><h2>Ringkasan</h2><p>Gunakan menu di atas untuk mengelola data. Saldo Warung dan Infaq ditampilkan terpisah sesuai rekening masing-masing.</p><p class="small">Pencatatan laba warung tidak otomatis memindahkan uang ke rekening infaq.</p><button onclick="refreshDashboard()">MUAT ULANG DASHBOARD</button></section>
@@ -171,7 +173,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 
 <section id="archivePage" class="page panel hidden"><h2>Arsip Dokumen</h2><p class="small">Unggah dokumen ke bucket <b>financial-documents</b> yang privat. URL file disimpan di arsip. Kebijakan Storage dan RLS harus mengizinkan admin yang berwenang.</p><div class="formgrid"><div><label>Judul dokumen *</label><input id="a_title"></div><div><label>Kategori dokumen</label><input id="a_cat" placeholder="Laporan bulanan / kuitansi"></div><div><label>Tanggal dokumen</label><input id="a_date" type="date"></div><div><label>File *</label><input id="a_file" type="file" accept=".pdf,image/*"></div><div class="field full"><label>Deskripsi</label><textarea id="a_desc"></textarea></div><div><label>Tampilkan untuk publik?</label><select id="a_public"><option value="false">Tidak</option><option value="true">Ya</option></select></div></div><button onclick="uploadArchive()">UNGGAH & SIMPAN ARSIP</button><div id="archiveMsg" class="msg hidden"></div><div id="archiveTable"></div></section>
 
-<section id="morePage" class="page panel hidden"><h2>Menu Lainnya</h2><button class="secondary" onclick="showPage('profilePage')">🕌 Profil Masjid</button></section>
+
 <section id="profilePage" class="page panel hidden"><h2>Profil Masjid</h2><p class="small">Perubahan profil disimpan ke Supabase dan dapat ditampilkan pada website publik.</p><label>Nama masjid</label><input id="m_name"><label>Deskripsi</label><textarea id="m_desc"></textarea><label>Alamat</label><textarea id="m_address"></textarea><div class="formgrid"><div><label>Nama Amir</label><input id="m_amir"></div><div><label>Nama Wakil Amir</label><input id="m_wakil"></div><div><label>Nomor telepon</label><input id="m_phone"></div></div><button onclick="saveProfile()">SIMPAN PROFIL</button><div id="profileMsg" class="msg hidden"></div></section>
 </section>
 </main>
@@ -215,9 +217,19 @@ function chooseAdminView(view){
  $("welcome").textContent=view==="warung"?"Selamat datang, Admin Warung":"Selamat datang, Admin Infaq Masjid";
  $("roleLabel").textContent="Hak akses akun: "+(currentAdmin?.role||"admin");
  $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG":"ANDA SEDANG MASUK SEBAGAI ADMIN MASJID";$("switchDashboardBtn").classList.remove("hidden");
- configureWarungNavigation(view);$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Laporan Bulanan Masjid";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";showPage("dashboardPage");refreshDashboard();
+ configureWarungNavigation(view);$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Laporan Bendahara Masjid Bulan Ini";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";showPage("dashboardPage");refreshDashboard();
 }
-function configureWarungNavigation(view){document.querySelectorAll("#nav button").forEach(b=>{const id=b.dataset.page;const warung=["dashboardPage","productsPage","categoriesPage","accountsPage","warungExpensePage","reportsPage","archivePage","morePage"].includes(id);b.classList.toggle("hidden",view==="warung"?!warung:["productsPage","categoriesPage","warungExpensePage"].includes(id));if(view==="masjid"&&["donationsPage","mosqueIncomePage","mosqueExpensePage"].includes(id))b.classList.remove("hidden");});}
+function configureWarungNavigation(view){
+ document.querySelectorAll("#nav button").forEach(b=>{
+  const id=b.dataset.page;
+  const warung=["productsPage","categoriesPage","warungExpensePage","reportsPage","archivePage"].includes(id);
+  const masjid=["accountsPage","donationsPage","mosqueIncomePage","mosqueExpensePage","reportsPage"].includes(id);
+  b.classList.toggle("hidden",view==="warung"?!(["productsPage","categoriesPage","accountsPage","warungExpensePage","reportsPage","archivePage"].includes(id)):!masjid);
+  if(id==="accountsPage")b.textContent=view==="warung"?"🏦 Rekening Warung":"🏦 Daftar Nomor Rekening";
+  if(id==="reportsPage")b.textContent=view==="warung"?"📊 Laporan Bulanan Warung":"📊 Buat Laporan Bendahara Masjid Bulan Ini";
+ });
+}
+
 function backToAdminChoice(){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden")}
 async function logout(){await db.auth.signOut();currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden")}
 const ANNOUNCEMENT_KEY="public_announcements";
@@ -254,7 +266,7 @@ function canWarung(){return roleIs("super_admin","operator_warung","admin_warung
 function canFinance(){return roleIs("super_admin","treasurer","bendahara","admin_keuangan")}
 function requireRole(kind){return true}
 function showPage(id,button){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");loadPage(id)}
-async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7)}
+async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth"))$("mosqueMonth").value=new Date().toISOString().slice(0,7)}
 async function loadPage(id){
  if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
  if(id==="categoriesPage"){if(!requireRole("warung"))return;await loadCategoriesTable()}
@@ -273,7 +285,7 @@ async function refreshDashboard(){
  $("statProducts").textContent=p.error?"—":active.length;$("statLow").textContent=p.error?"—":low.length;$("statEmpty").textContent=p.error?"—":empty.length;
  if(b.error){["statWarung","statInfaq","statWarungMasjid","statWarungBefore"].forEach(id=>{if($(id))$(id).textContent="—"});if($("dashMsg"))$("dashMsg").textContent="Saldo belum dapat dibaca: "+b.error.message;return}
  const rows=b.data||[],war=rows.filter(x=>x.account_type==="warung").reduce((s,x)=>s+Number(x.current_balance||0),0),inf=rows.filter(x=>x.account_type==="mosque_infaq").reduce((s,x)=>s+Number(x.current_balance||0),0);
- $("statWarung").textContent=money(war);$("statInfaq").textContent=money(inf);$("statWarungMasjid").textContent=money(war);
+ $("statWarung").textContent=money(war);$("statInfaq").textContent=money(inf);if($("statWarungMasjid"))$("statWarungMasjid").textContent=money(war);if($("statMosqueBefore"))$("statMosqueBefore").textContent="Pilih periode";
  // Saldo sebelum bulan pilihan dihitung dari saldo sekarang dikurangi transaksi setelah batas bulan.
  const month=$("warungMonth").value;
  if(month){const boundary=month+"-01";const [sales,expenses]=await Promise.all([db.from("sale_payments").select("amount,paid_at").gte("paid_at",boundary+"T00:00:00"),db.from("warung_expenses").select("amount,expense_date").gte("expense_date",boundary)]);
@@ -296,7 +308,7 @@ async function loadAccounts(){
  sel.innerHTML=infaqAccounts.map(a=>`<option value="${a.id}">${esc(a.account_name)} · ${esc(a.bank_name||"")}</option>`).join("")||'<option value="">Rekening Infaq belum tersedia</option>';
 }
 async function loadAccountsTable(){
- const [a,b]=await Promise.all([db.from("financial_accounts").select("id,account_code,account_name,bank_name,account_number,account_holder,account_type,opening_balance,is_active").order("account_code"),db.from("v_account_balances").select("account_id,current_balance").order("account_id")]);
+ let aq=db.from("financial_accounts").select("id,account_code,account_name,bank_name,account_number,account_holder,account_type,opening_balance,is_active").order("account_code");if(window.adminView==="warung")aq=aq.eq("account_type","warung");else if(window.adminView==="masjid")aq=aq.eq("account_type","mosque_infaq");const [a,b]=await Promise.all([aq,db.from("v_account_balances").select("account_id,current_balance").order("account_id")]);
  if(a.error){$("accountsTable").textContent="Gagal memuat rekening: "+a.error.message;return}
  const balances=new Map((b.data||[]).map(x=>[x.account_id,x.current_balance]));
  const rows=a.data||[];
