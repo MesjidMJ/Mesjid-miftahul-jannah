@@ -10,9 +10,9 @@
 :root{--bg:#f3f6f4;--panel:#fff;--ink:#18352d;--muted:#65756e;--line:#dce6df;--green:#176b4b;--green2:#e7f3ec;--red:#b42332;--gold:#9a6a12}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
 header{background:#12352d;color:#fff;padding:14px 16px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;position:sticky;top:0;z-index:5;width:100%}
-header h1{font-size:17px;line-height:1.35;margin:0;width:100%;white-space:normal;overflow-wrap:anywhere}
-#headerActions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;width:100%}
-#adminModeLabel{display:block;width:100%;font-size:13px!important;line-height:1.45;margin:0!important;overflow-wrap:anywhere}
+header h1{font-size:19px;line-height:1.35;margin:0;width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#headerActions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:100%}
+#adminModeLabel{display:block;width:100%;font-size:13px!important;line-height:1.45;margin:0!important;text-align:center;overflow-wrap:anywhere}
 #headerActions button{margin:0}main{max-width:1100px;margin:auto;padding:16px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #163b2b0a}
 h2{font-size:20px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}
@@ -27,12 +27,12 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.toolbar button{margin:0}
 .tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:580px;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f5f8f6}
 .msg{padding:10px;border-radius:8px;background:#f2f6f3;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.msg.error{background:#fff0f0;color:#9b1c2a}.msg.ok{background:#eaf7ee;color:#176b4b}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.field.full{grid-column:1/-1}.actions{display:flex;gap:6px;flex-wrap:wrap}
+.announcement-item{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#fbfdfb}.announcement-item h3{margin-bottom:6px}.announcement-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.field.full{grid-column:1/-1}.actions{display:flex;gap:6px;flex-wrap:wrap}
 @media(min-width:700px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}nav{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header><h1>MASJID MIFTAHUL JANNAH · ADMIN</h1><div id="headerActions" class="hidden"><span id="adminModeLabel">ADMIN</span><button id="switchDashboardBtn" class="secondary hidden" onclick="backToAdminChoice()">← KEMBALI</button><button id="logoutBtn" class="secondary" onclick="logout()">LOGOUT</button></div></header>
+<header><h1>MASJID MIFTAHUL JANNAH · ADMIN</h1><div id="headerActions" class="hidden"><span id="adminModeLabel"></span><button id="switchDashboardBtn" class="secondary hidden" onclick="backToAdminChoice()">← KEMBALI</button><button id="logoutBtn" class="secondary" onclick="logout()">LOGOUT</button></div></header>
 <main>
 <section id="loginPanel" class="panel" style="max-width:440px;margin:35px auto">
 <h2>Login Admin</h2><p class="small">Masuk menggunakan akun admin yang sudah terdaftar di Supabase.</p>
@@ -50,6 +50,21 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button style="min-height:90px;font-size:17px" onclick="chooseAdminView('masjid')">🕌 ADMIN MASJID<br><small>Dashboard Infaq Masjid</small></button>
 </div>
 </section>
+<section id="announcementAdmin" class="panel">
+<h2>📢 Pengumuman & Kegiatan Masjid</h2>
+<p class="small">Buat informasi kajian dan kegiatan masjid. Pengumuman yang dipublikasikan disiapkan untuk ditampilkan di halaman pelanggan.</p>
+<input type="hidden" id="ann_id">
+<div class="formgrid">
+<div class="field full"><label>Judul kegiatan *</label><input id="ann_title" placeholder="Contoh: Kajian Islam Mingguan"></div>
+<div><label>Tanggal kegiatan *</label><input id="ann_date" type="date"></div>
+<div><label>Waktu kegiatan</label><input id="ann_time" type="time"></div>
+<div class="field full"><label>Informasi / keterangan kegiatan</label><textarea id="ann_desc" placeholder="Tuliskan tema kajian, pemateri, atau informasi lainnya"></textarea></div>
+<div><label>Status</label><select id="ann_published"><option value="true">Publikasikan</option><option value="false">Simpan sebagai draft</option></select></div>
+</div>
+<div class="toolbar"><button onclick="saveAnnouncement()">SIMPAN PENGUMUMAN</button><button class="secondary" onclick="resetAnnouncementForm()">BATAL / KOSONGKAN</button></div>
+<div id="announcementMsg" class="msg hidden"></div><h3>Daftar Pengumuman</h3><div id="announcementsList"><p class="small">Memuat pengumuman...</p></div>
+</section>
+<div class="panel" style="text-align:center"><button class="secondary" onclick="logout()">LOGOUT</button></div>
 <div id="adminWorkspace" class="hidden">
 <div class="panel">
 <h2 id="welcome">Selamat datang</h2><div class="small" id="roleLabel"></div>
@@ -189,13 +204,13 @@ async function verifyAdmin(user){
   return;
  }
  currentUser=user;currentAdmin=data;
- $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("adminChoice").classList.remove("hidden");$("adminWorkspace").classList.add("hidden");$("headerActions").classList.remove("hidden");$("switchDashboardBtn").classList.add("hidden");
- await loadInitial();
+ $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("adminChoice").classList.remove("hidden");$("adminWorkspace").classList.add("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");
+ await loadInitial();$("ann_date").value=today();await loadAnnouncements();
 }
 function chooseAdminView(view){
  if(view!=="warung"&&view!=="masjid")return;
  window.adminView=view;
- $("adminChoice").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");
+ $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
  $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
  $("welcome").textContent=view==="warung"?"Selamat datang, Admin Warung":"Selamat datang, Admin Infaq Masjid";
  $("roleLabel").textContent="Hak akses akun: "+(currentAdmin?.role||"admin");
@@ -203,8 +218,37 @@ function chooseAdminView(view){
  configureWarungNavigation(view);$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Laporan Bulanan Masjid";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";showPage("dashboardPage");refreshDashboard();
 }
 function configureWarungNavigation(view){document.querySelectorAll("#nav button").forEach(b=>{const id=b.dataset.page;const warung=["dashboardPage","productsPage","categoriesPage","accountsPage","warungExpensePage","reportsPage","archivePage","morePage"].includes(id);b.classList.toggle("hidden",view==="warung"?!warung:["productsPage","categoriesPage","warungExpensePage"].includes(id));if(view==="masjid"&&["donationsPage","mosqueIncomePage","mosqueExpensePage"].includes(id))b.classList.remove("hidden");});}
-function backToAdminChoice(){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("adminModeLabel").textContent="PILIH DASHBOARD ADMIN";$("switchDashboardBtn").classList.add("hidden")}
+function backToAdminChoice(){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden")}
 async function logout(){await db.auth.signOut();currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden")}
+const ANNOUNCEMENT_KEY="public_announcements";
+let announcements=[];
+function resetAnnouncementForm(){["ann_id","ann_title","ann_date","ann_time","ann_desc"].forEach(id=>$(id).value="");$("ann_published").value="true";hideMsg("announcementMsg")}
+async function loadAnnouncements(){
+ const {data,error}=await db.from("site_settings").select("setting_value").eq("setting_key",ANNOUNCEMENT_KEY).maybeSingle();
+ if(error){$("announcementsList").innerHTML='<p class="small">Belum bisa memuat pengumuman: '+esc(error.message)+"</p>";return}
+ const raw=data?.setting_value;announcements=Array.isArray(raw)?raw:(Array.isArray(raw?.items)?raw.items:[]);renderAnnouncements();
+}
+function renderAnnouncements(){
+ if(!announcements.length){$("announcementsList").innerHTML='<p class="small">Belum ada pengumuman.</p>';return}
+ $("announcementsList").innerHTML=announcements.map(a=>`<article class="announcement-item"><h3>${esc(a.title||"Tanpa judul")}</h3><div class="small">${esc(a.date||"Tanggal belum diatur")} ${a.time?"· "+esc(a.time):""} · ${a.published?"Dipublikasikan":"Draft"}</div><p>${esc(a.description||"")}</p><div class="announcement-actions"><button class="secondary" onclick="editAnnouncement('${esc(a.id)}')">EDIT</button><button class="danger" onclick="deleteAnnouncement('${esc(a.id)}')">HAPUS</button></div></article>`).join("");
+}
+function editAnnouncement(id){const a=announcements.find(x=>String(x.id)===String(id));if(!a)return;$("ann_id").value=a.id;$("ann_title").value=a.title||"";$("ann_date").value=a.date||"";$("ann_time").value=a.time||"";$("ann_desc").value=a.description||"";$("ann_published").value=String(a.published!==false);window.scrollTo({top:0,behavior:"smooth"})}
+async function persistAnnouncements(){
+ const payload={items:announcements,updated_at:new Date().toISOString()};
+ const {data:existing,error:readError}=await db.from("site_settings").select("setting_key").eq("setting_key",ANNOUNCEMENT_KEY).maybeSingle();
+ if(readError)throw readError;
+ let result;
+ if(existing)result=await db.from("site_settings").update({setting_value:payload,is_public:true,updated_at:new Date().toISOString()}).eq("setting_key",ANNOUNCEMENT_KEY);
+ else result=await db.from("site_settings").insert({setting_key:ANNOUNCEMENT_KEY,setting_value:payload,is_public:true,updated_at:new Date().toISOString()});
+ if(result.error)throw result.error;
+}
+async function saveAnnouncement(){
+ const title=$("ann_title").value.trim(),date=$("ann_date").value;if(!title||!date){msg("announcementMsg","Judul dan tanggal kegiatan wajib diisi.",true);return}
+ const id=$("ann_id").value||("ann-"+Date.now());const item={id,title,date,time:$("ann_time").value,description:$("ann_desc").value.trim(),published:$("ann_published").value==="true"};
+ const index=announcements.findIndex(x=>String(x.id)===String(id));if(index>=0)announcements[index]=item;else announcements.push(item);
+ try{await persistAnnouncements();renderAnnouncements();resetAnnouncementForm();msg("announcementMsg","Pengumuman berhasil disimpan.")}catch(e){msg("announcementMsg","Gagal menyimpan. Periksa izin tabel site_settings: "+e.message,true)}
+}
+async function deleteAnnouncement(id){if(!confirm("Hapus pengumuman ini?"))return;const old=[...announcements];announcements=announcements.filter(x=>String(x.id)!==String(id));try{await persistAnnouncements();renderAnnouncements();msg("announcementMsg","Pengumuman dihapus.")}catch(e){announcements=old;renderAnnouncements();msg("announcementMsg","Gagal menghapus: "+e.message,true)}}
 function roleIs(...roles){return roles.includes(currentAdmin?.role)}
 function canWarung(){return roleIs("super_admin","operator_warung","admin_warung")}
 function canFinance(){return roleIs("super_admin","treasurer","bendahara","admin_keuangan")}
