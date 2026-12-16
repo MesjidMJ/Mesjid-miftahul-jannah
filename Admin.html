@@ -136,7 +136,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 
 <section id="reportsPage" class="page panel hidden">
 <h2>Laporan Bulanan</h2>
-<p class="small">Pilih jenis laporan lalu klik HITUNG ULANG OTOMATIS. Pemasukan Warung dihitung dari pembayaran yang benar-benar diterima (sale_payments), bukan total penjualan yang belum lunas. Transfer internal Warung ke Infaq tidak dihitung dua kali pada laporan gabungan.</p>
+<p class="small">Pilih jenis laporan lalu klik HITUNG ULANG OTOMATIS. Pemasukan Warung dihitung dari pembayaran yang benar-benar diterima (ps_payments), bukan total penjualan yang belum lunas. Transfer internal Warung ke Infaq tidak dihitung dua kali pada laporan gabungan.</p>
 <input type="hidden" id="r_id">
 <div class="formgrid">
 <div><label>Tahun *</label><input id="r_year" type="number" min="2000" max="2100"></div>
@@ -229,7 +229,7 @@ async function refreshDashboard(){
  $("statWarung").textContent=money(war);$("statInfaq").textContent=money(inf);$("statWarungMasjid").textContent=money(war);
  // Saldo sebelum bulan pilihan dihitung dari saldo sekarang dikurangi transaksi setelah batas bulan.
  const month=$("warungMonth").value;
- if(month){const boundary=month+"-01";const [sales,expenses]=await Promise.all([db.from("sale_payments").select("amount,paid_at").gte("paid_at",boundary+"T00:00:00"),db.from("warung_expenses").select("amount,expense_date").gte("expense_date",boundary)]);
+ if(month){const boundary=month+"-01";const [sales,expenses]=await Promise.all([db.from("ps_payments").select("amount,paid_at").gte("paid_at",boundary+"T00:00:00"),db.from("warung_expenses").select("amount,expense_date").gte("expense_date",boundary)]);
   if(sales.error||expenses.error){$("statWarungBefore").textContent="—";$("dashMsg").textContent="Gagal menghitung saldo sebelum bulan: "+(sales.error?.message||expenses.error?.message)}
   else{const income=(sales.data||[]).reduce((a,x)=>a+Number(x.amount||0),0),cost=(expenses.data||[]).reduce((a,x)=>a+Number(x.amount||0),0);$("statWarungBefore").textContent=money(war-income+cost);$("dashMsg").textContent="Perkiraan saldo sebelum "+boundary+" berdasarkan saldo rekening dan transaksi setelah tanggal tersebut."}
  }else{$("statWarungBefore").textContent="Pilih bulan";$("dashMsg").textContent="Pilih bulan untuk melihat perkiraan saldo sebelum bulan tersebut."}
@@ -409,7 +409,7 @@ async function calculateMonthlyReport(){
   requests.push(db.from("mosque_expenses").select("amount,expense_date").gte("expense_date",from).lt("expense_date",to));
  }
  if(type==="warung"||type==="combined"){
-  requests.push(db.from("sale_payments").select("amount,paid_at").gte("paid_at",from+"T00:00:00").lt("paid_at",to+"T00:00:00"));
+  requests.push(db.from("ps_payments").select("amount,paid_at").gte("paid_at",from+"T00:00:00").lt("paid_at",to+"T00:00:00"));
   requests.push(db.from("warung_expenses").select("amount,expense_date").gte("expense_date",from).lt("expense_date",to));
  }
  const results=await Promise.all(requests);
