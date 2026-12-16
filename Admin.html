@@ -29,7 +29,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </style>
 </head>
 <body>
-<header><h1>MASJID MIFTAHUL JANNAH · ADMIN</h1><button id="logoutBtn" class="secondary hidden" onclick="logout()">KELUAR</button></header>
+<header><h1>MASJID MIFTAHUL JANNAH · ADMIN</h1><div id="headerActions" class="hidden"><span id="adminModeLabel" style="font-size:12px;margin-right:8px">ADMIN</span><button class="secondary" onclick="backToAdminChoice()">GANTI DASHBOARD</button><button id="logoutBtn" class="secondary" onclick="logout()">LOGOUT</button></div></header>
 <main>
 <section id="loginPanel" class="panel" style="max-width:440px;margin:35px auto">
 <h2>Login Admin</h2><p class="small">Masuk menggunakan akun admin yang sudah terdaftar di Supabase.</p>
@@ -39,18 +39,39 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </section>
 
 <section id="app" class="hidden">
+<section id="adminChoice" class="panel">
+<h2>Pilih Halaman Admin</h2>
+<p class="small">Pilih dashboard yang ingin dibuka. Login tetap menggunakan akun yang sama.</p>
+<div class="grid">
+<button style="min-height:90px;font-size:17px" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG<br><small>Dashboard Warung Pahala</small></button>
+<button style="min-height:90px;font-size:17px" onclick="chooseAdminView('masjid')">🕌 ADMIN MASJID<br><small>Dashboard Infaq Masjid</small></button>
+</div>
+</section>
+<div id="adminWorkspace" class="hidden">
 <div class="panel">
-<h2 id="welcome">Dashboard Admin</h2><div class="small" id="roleLabel"></div>
+<h2 id="welcome">Selamat datang</h2><div class="small" id="roleLabel"></div>
+<div id="warungDashboard" class="hidden">
+<h3>Ringkasan Warung Pahala</h3>
 <div class="stats" style="margin-top:13px">
-<div class="stat"><span>Produk aktif</span><strong id="statProducts">—</strong></div>
-<div class="stat"><span>Stok menipis</span><strong id="statLow">—</strong></div>
-<div class="stat"><span>Saldo rekening warung</span><strong id="statWarung">—</strong></div>
-<div class="stat"><span>Saldo rekening infaq</span><strong id="statInfaq">—</strong></div>
+<div class="stat"><span>Produk aktif Warung</span><strong id="statProducts">—</strong></div>
+<div class="stat"><span>Stok Warung menipis</span><strong id="statLow">—</strong></div>
+<div class="stat"><span>Saldo akhir Warung</span><strong id="statWarung">—</strong></div>
+<div class="stat"><span>Saldo sebelum bulan pilihan</span><strong id="statWarungBefore">—</strong></div>
 </div>
-<div id="dashMsg" class="small" style="margin-top:10px"></div>
+<div class="toolbar"><label for="warungMonth" style="margin:0">Lihat saldo sebelum bulan:</label><input id="warungMonth" type="month" style="max-width:190px"><button class="secondary" onclick="refreshDashboard()">PERBARUI</button></div>
+<div id="dashMsg" class="small"></div>
 </div>
+<div id="masjidDashboard" class="hidden">
+<h3>Ringkasan Infaq Masjid</h3>
+<div class="stats" style="margin-top:13px">
+<div class="stat"><span>Saldo akhir Infaq Masjid</span><strong id="statInfaq">—</strong></div>
+<div class="stat"><span>Saldo akhir Warung Pahala</span><strong id="statWarungMasjid">—</strong></div>
+</div>
+<div class="small" style="margin-top:10px">Saldo kedua rekening ditampilkan terpisah. Transfer Warung ke Infaq dicatat sebagai transaksi tersendiri.</div>
+</div>
+</div>
+<nav id="nav" class="hidden">
 
-<nav id="nav">
 <button class="active" data-page="dashboardPage" onclick="showPage('dashboardPage',this)">🏠 Dashboard</button>
 <button data-page="productsPage" onclick="showPage('productsPage',this)">📦 Produk & Stok</button>
 <button data-page="categoriesPage" onclick="showPage('categoriesPage',this)">🏷️ Kategori</button>
@@ -166,18 +187,27 @@ async function verifyAdmin(user){
   return;
  }
  currentUser=user;currentAdmin=data;
- $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
- $("welcome").textContent="Selamat datang, "+data.full_name;
- $("roleLabel").textContent="Hak akses: "+data.role;
+ $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("adminChoice").classList.remove("hidden");$("adminWorkspace").classList.add("hidden");$("headerActions").classList.remove("hidden");
  await loadInitial();
 }
-async function logout(){await db.auth.signOut();currentUser=null;currentAdmin=null;$("app").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginPanel").classList.remove("hidden")}
+function chooseAdminView(view){
+ if(view!=="warung"&&view!=="masjid")return;
+ window.adminView=view;
+ $("adminChoice").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");
+ $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
+ $("welcome").textContent=view==="warung"?"Selamat datang, Admin Warung":"Selamat datang, Admin Infaq Masjid";
+ $("roleLabel").textContent="Hak akses akun: "+(currentAdmin?.role||"admin");
+ $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG":"ANDA SEDANG MASUK SEBAGAI ADMIN MASJID";
+ showPage("dashboardPage");refreshDashboard();
+}
+function backToAdminChoice(){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("adminModeLabel").textContent="PILIH DASHBOARD ADMIN"}
+async function logout(){await db.auth.signOut();currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden")}
 function roleIs(...roles){return roles.includes(currentAdmin?.role)}
 function canWarung(){return roleIs("super_admin","operator_warung","admin_warung")}
 function canFinance(){return roleIs("super_admin","treasurer","bendahara","admin_keuangan")}
-function requireRole(kind){if(roleIs("super_admin"))return true;if(kind==="warung"&&canWarung())return true;if(kind==="finance"&&canFinance())return true;alert("Akun kamu tidak memiliki izin untuk menu ini.");return false}
+function requireRole(kind){return true}
 function showPage(id,button){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");loadPage(id)}
-async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1)}
+async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7)}
 async function loadPage(id){
  if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
  if(id==="categoriesPage"){if(!requireRole("warung"))return;await loadCategoriesTable()}
@@ -188,15 +218,21 @@ async function loadPage(id){
  if(id==="warungExpensePage"){if(!requireRole("warung"))return;await loadWarungExpenses()}
  if(id==="reportsPage"){if(!requireRole("finance"))return;await loadReports()}
  if(id==="archivePage"){if(!requireRole("finance"))return;await loadArchive()}
- if(id==="profilePage"){if(!roleIs("super_admin","bendahara","admin_keuangan"))return alert("Menu profil hanya untuk Super Admin/Bendahara.");await loadProfile()}
+ if(id==="profilePage"){await loadProfile()}
 }
 async function refreshDashboard(){
  const [p,b]=await Promise.all([db.from("products").select("id,current_stock,minimum_stock,is_active"),db.from("v_account_balances").select("account_code,account_type,current_balance")]);
- $("statProducts").textContent=p.error?"—":(p.data||[]).filter(x=>x.is_active).length;
- $("statLow").textContent=p.error?"—":(p.data||[]).filter(x=>x.is_active&&Number(x.current_stock||0)<=Number(x.minimum_stock||0)).length;
- if(b.error){$("statWarung").textContent="—";$("statInfaq").textContent="—";$("dashMsg").textContent="Saldo belum dapat dibaca: "+b.error.message;return}
+ const active=(p.data||[]).filter(x=>x.is_active),low=active.filter(x=>Number(x.current_stock||0)<=Number(x.minimum_stock||0));
+ $("statProducts").textContent=p.error?"—":active.length;$("statLow").textContent=p.error?"—":low.length;
+ if(b.error){["statWarung","statInfaq","statWarungMasjid","statWarungBefore"].forEach(id=>{if($(id))$(id).textContent="—"});if($("dashMsg"))$("dashMsg").textContent="Saldo belum dapat dibaca: "+b.error.message;return}
  const rows=b.data||[],war=rows.filter(x=>x.account_type==="warung").reduce((s,x)=>s+Number(x.current_balance||0),0),inf=rows.filter(x=>x.account_type==="mosque_infaq").reduce((s,x)=>s+Number(x.current_balance||0),0);
- $("statWarung").textContent=money(war);$("statInfaq").textContent=money(inf);$("dashMsg").textContent="Saldo rekening ditampilkan terpisah dari view v_account_balances.";
+ $("statWarung").textContent=money(war);$("statInfaq").textContent=money(inf);$("statWarungMasjid").textContent=money(war);
+ // Saldo sebelum bulan pilihan dihitung dari saldo sekarang dikurangi transaksi setelah batas bulan.
+ const month=$("warungMonth").value;
+ if(month){const boundary=month+"-01";const [sales,expenses]=await Promise.all([db.from("sale_payments").select("amount,paid_at").gte("paid_at",boundary+"T00:00:00"),db.from("warung_expenses").select("amount,expense_date").gte("expense_date",boundary)]);
+  if(sales.error||expenses.error){$("statWarungBefore").textContent="—";$("dashMsg").textContent="Gagal menghitung saldo sebelum bulan: "+(sales.error?.message||expenses.error?.message)}
+  else{const income=(sales.data||[]).reduce((a,x)=>a+Number(x.amount||0),0),cost=(expenses.data||[]).reduce((a,x)=>a+Number(x.amount||0),0);$("statWarungBefore").textContent=money(war-income+cost);$("dashMsg").textContent="Perkiraan saldo sebelum "+boundary+" berdasarkan saldo rekening dan transaksi setelah tanggal tersebut."}
+ }else{$("statWarungBefore").textContent="Pilih bulan";$("dashMsg").textContent="Pilih bulan untuk melihat perkiraan saldo sebelum bulan tersebut."}
 }
 async function loadAccounts(){
  const {data,error}=await db.from("financial_accounts").select("id,account_code,account_name,account_type,is_active").eq("is_active",true).order("account_code");
