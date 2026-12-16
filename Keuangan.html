@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b49">
+<title>Infaq & Keuangan | Masjid Miftahul Jannah</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#176b49;--dark:#123d2d;--bg:#f3f7f4;--line:#dce7df;--muted:#68786e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#20372b;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--dark),var(--green));color:white;padding:23px 16px}
+.wrap{max-width:900px;margin:auto}header a{color:#e8fff0;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:16px 0 6px}header p{margin:0;color:#e1f1e7;font-size:13px}
+main{padding:20px 14px 40px}.section{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 12px;color:var(--dark)}.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.accounts,.reports,.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px}.item strong{display:block;margin-bottom:6px}
+.amount{font-size:18px;font-weight:bold;color:var(--green);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+button{background:var(--green);border:0;border-radius:9px;padding:9px 12px;color:white;cursor:pointer}
+a.download{display:inline-block;color:var(--green);font-weight:bold;margin-top:8px;text-decoration:none}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:480px){h1{font-size:21px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="index.html">← Kembali ke halaman utama</a><h1>INFAQ & KEUANGAN MASJID</h1><p>Transparansi pengelolaan keuangan Masjid Miftahul Jannah</p></div></header>
+<main class="wrap">
+<section class="section"><h2>Informasi Rekening Infaq</h2><div id="accounts" class="accounts"><div class="empty">Memuat rekening...</div></div></section>
+<section class="section"><h2>Ringkasan Laporan Bulanan</h2><p class="muted">Laporan yang ditampilkan adalah laporan yang sudah dipublikasikan oleh bendahara/admin.</p><div id="reports" class="reports"><div class="empty">Memuat laporan...</div></div></section>
+<section class="section"><h2>Riwayat Infaq Terverifikasi</h2><div id="donations"><div class="empty">Memuat data infaq...</div></div></section>
+<section class="section"><h2>Arsip Dokumen Keuangan</h2><div id="documents" class="docs"><div class="empty">Memuat arsip...</div></div></section>
+</main>
+<footer>MASJID MIFTAHUL JANNAH · <a href="index.html">Kembali ke halaman utama</a></footer>
+<script>
+const SUPABASE_URL = "https://gmyivyiovgmrwktbsvfe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IlKZNNNr-Wg8rkxSMnLPww_-6wt6fGR";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
+const date=s=>s?new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"-";
+async function loadAccounts(){
+ const el=document.getElementById("accounts");
+ const {data,error}=await db.from("donation_accounts").select("account_name,bank_name,account_number,account_holder,qris_image_url,is_active").eq("is_active",true);
+ if(error){el.innerHTML='<div class="empty">Informasi rekening belum dapat dimuat. Periksa izin baca RLS.</div>';console.error(error);return}
+ el.innerHTML=(data||[]).filter(x=>x).map(a=>`<div class="item"><strong>${esc(a.account_name||"Rekening Infaq")}</strong><div class="muted">${esc(a.bank_name||"")}</div><div>${esc(a.account_number||"")}</div><div class="muted">a.n. ${esc(a.account_holder||"-")}</div>${a.qris_image_url?`<a class="download" href="${esc(a.qris_image_url)}" target="_blank" rel="noopener">Lihat QRIS</a>`:""}</div>`).join("")||'<div class="empty">Belum ada rekening infaq aktif.</div>';
+}
+async function loadReports(){
+ const el=document.getElementById("reports");
+ const {data,error}=await db.from("monthly_reports").select("report_year,report_month,report_type,title,summary,total_income,total_expense,closing_balance,is_published,published_at").eq("is_published",true).order("report_year",{ascending:false}).order("report_month",{ascending:false});
+ if(error){el.innerHTML='<div class="empty">Laporan belum dapat dimuat. Periksa izin baca RLS.</div>';console.error(error);return}
+ el.innerHTML=(data||[]).map(r=>`<article class="item"><strong>${esc(r.title||("Laporan "+r.report_month+"/"+r.report_year))}</strong><div class="muted">${esc(r.report_type||"Laporan keuangan")} · ${esc(r.report_month)}/${esc(r.report_year)}</div>${r.summary?`<p class="muted">${esc(r.summary)}</p>`:""}<div class="muted">Pemasukan: ${rp(r.total_income)}</div><div class="muted">Pengeluaran: ${rp(r.total_expense)}</div><div class="amount">Saldo akhir: ${rp(r.closing_balance)}</div></article>`).join("")||'<div class="empty">Belum ada laporan yang dipublikasikan.</div>';
+}
+async function loadDonations(){
+ const el=document.getElementById("donations");
+ const {data,error}=await db.from("donations").select("donation_date,donor_name,donation_type,amount,verification_status").eq("verification_status","verified").order("donation_date",{ascending:false}).limit(30);
+ if(error){el.innerHTML='<div class="empty">Riwayat infaq belum dapat dimuat.</div>';console.error(error);return}
+ if(!data?.length){el.innerHTML='<div class="empty">Belum ada data infaq terverifikasi yang dapat ditampilkan.</div>';return}
+ el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th>Donatur</th><th>Jenis</th><th>Jumlah</th></tr></thead><tbody>'+data.map(d=>`<tr><td>${date(d.donation_date)}</td><td>${esc(d.donor_name||"Hamba Allah")}</td><td>${esc(d.donation_type||"Infaq")}</td><td>${rp(d.amount)}</td></tr>`).join("")+'</tbody></table></div>';
+}
+async function loadDocuments(){
+ const el=document.getElementById("documents");
+ const {data,error}=await db.from("document_archive").select("title,description,file_url,document_category,document_date,is_public").eq("is_public",true).order("document_date",{ascending:false}).limit(50);
+ if(error){el.innerHTML='<div class="empty">Arsip dokumen belum dapat dimuat.</div>';console.error(error);return}
+ el.innerHTML=(data||[]).map(d=>`<article class="item"><strong>${esc(d.title)}</strong><div class="muted">${esc(d.document_category||"Dokumen")} · ${date(d.document_date)}</div>${d.description?`<p class="muted">${esc(d.description)}</p>`:""}${d.file_url?`<a class="download" href="${esc(d.file_url)}" target="_blank" rel="noopener">Buka dokumen</a>`:""}</article>`).join("")||'<div class="empty">Belum ada dokumen publik.</div>';
+}
+Promise.all([loadAccounts(),loadReports(),loadDonations(),loadDocuments()]);
+</script>
+</body></html>
