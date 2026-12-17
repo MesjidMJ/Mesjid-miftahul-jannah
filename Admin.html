@@ -444,8 +444,8 @@ function chooseAdminView(view){
  refreshDashboard();
 }
 function configureWarungNavigation(view){
- const warungPages=["productsPage","categoriesPage","accountsPage","warungExpensePage","reportsPage","archivePage"];
- const mosquePages=["accountsPage","donationsPage","mosqueIncomePage","mosqueExpensePage","reportsPage","archivePage","profilePage"];
+ const warungPages=["dashboardPage","productsPage","categoriesPage","accountsPage","warungExpensePage","reportsPage","archivePage"];
+ const mosquePages=["dashboardPage","accountsPage","donationsPage","mosqueIncomePage","mosqueExpensePage","reportsPage","archivePage","profilePage"];
  const allowed=view==="warung"?warungPages:mosquePages;
  document.querySelectorAll("#nav button").forEach(b=>{
   const id=b.dataset.page;
@@ -694,8 +694,8 @@ async function saveCategory(){
  if(error)return msg("categoriesMsg","Gagal: "+error.message,true);
  $("cat_name").value="";msg("categoriesMsg","Kategori disimpan.");await loadCategoriesTable();
 }
-</script>
 
+/* CATAT INFAQ */
 async function loadDonations(){
  const {data,error}=await db.from("donations").select("*").order("donation_date",{ascending:false}).limit(100);
  if(error){$("donationsTable").textContent=error.message;return}
@@ -1141,5 +1141,3 @@ db.auth.onAuthStateChange((event,session)=>{
 </script>
 </body>
 </html>
-
- 
