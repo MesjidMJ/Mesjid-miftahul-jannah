@@ -1032,12 +1032,14 @@ async function buildMosquePdf(){
  ${expenseRows || '<tr><td colspan="4" style="text-align:center">Belum ada pengeluaran</td></tr>'}
  <tr class="total"><td colspan="2">TOTAL PENGELUARAN BULAN ${esc2(monthName).toUpperCase()}</td><td></td><td class="balance">${fmt(c.exp)}</td></tr>
  <tr class="total"><td colspan="2">TOTAL SALDO BULAN LALU + PEMASUKAN</td><td></td><td class="balance">${fmt(c.opening+c.inc)}</td></tr>
- <tr class="grand"><td colspan="3">B. TOTAL SISA SALDO AKHIR BLN. ${esc2(monthName).toUpperCase()}</td><td class="balance">${fmt(c.closing)}</td></tr>
  </tbody></table>
  <table class="abtable"><colgroup><col style="width:6%"><col style="width:55%"><col style="width:39%"></colgroup>
  <thead><tr><th>NO.</th><th>RINCIAN ABONEMEN BLN. ${esc2(monthName).toUpperCase()}</th><th>TERBILANG / NOMINAL</th></tr></thead>
  <tbody>${abRows || '<tr><td colspan="3" style="text-align:center">Belum ada rincian abonemen</td></tr>'}
  <tr class="total"><td colspan="2" style="text-align:center">TOTAL</td><td class="amount">${fmt(abTotal)}</td></tr></tbody></table>
+ <table class="closing-table"><colgroup><col style="width:74%"><col style="width:26%"></colgroup><tbody>
+ <tr class="grand"><td>B. TOTAL SISA SALDO AKHIR BLN. ${esc2(monthName).toUpperCase()}</td><td class="balance">${fmt(c.closing)}</td></tr>
+ </tbody></table>
  <div class="date">${todayText}</div>
  <section class="signatures">
  <div><div class="sign-role">AMIR MASJID MIFTAHUL JANNAH</div><img class="signature" src="${amirSignature}" alt="Tanda tangan Amir"><div class="sign-name">${finalAmirName}</div></div>
