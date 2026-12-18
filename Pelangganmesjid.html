@@ -1,88 +1,69 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#176b49">
-<title>Warung Pahala | Masjid Miftahul Jannah</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12352d">
+<title>Masjid Miftahul Jannah | Warung Pahala</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#176b49;--dark:#123d2d;--bg:#f3f7f4;--card:#fff;--muted:#68786e;--line:#dce7df}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#20372b;font-family:Arial,sans-serif}
-header{background:linear-gradient(135deg,var(--dark),var(--green));color:white;padding:24px 18px 28px}
-.wrap{max-width:980px;margin:auto}header a{color:#e8fff0;text-decoration:none;font-size:13px}
-.brand{display:flex;align-items:center;gap:14px;margin-top:18px}.logo{width:64px;height:64px;border:1px solid #ffffff66;border-radius:14px;display:grid;place-items:center;font-size:11px;color:#d7f4e2;text-align:center}
-h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#e1f1e7;font-size:13px;line-height:1.5}
-main{padding:20px 14px 40px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
-input,select{border:1px solid var(--line);border-radius:10px;padding:12px;background:white;font-size:14px;min-width:0}
-#search{flex:1;min-width:180px}.categories{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}
-.cat{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:9px 14px;color:var(--dark);cursor:pointer}
-.cat.active{background:var(--green);color:white;border-color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
-.product{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.product img{width:100%;height:130px;object-fit:cover;background:#edf3ee}
-.noimg{height:90px;display:grid;place-items:center;background:#e8f1ea;color:#64806e;font-size:12px}
-.info{padding:12px}.name{font-weight:bold;font-size:14px;line-height:1.4}.meta{font-size:11px;color:var(--muted);margin:5px 0}
-.price{font-size:16px;font-weight:bold;color:var(--green);margin-top:9px}
-.stock{font-size:11px;color:var(--muted);margin-top:5px}
-.notice{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--muted);font-size:13px;line-height:1.6}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 10px}
-a.back{display:inline-block;margin-top:14px;color:var(--green);text-decoration:none;font-weight:bold}
-@media(max-width:420px){h1{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-</head>
+:root{--green:#12352d;--green2:#176b4b;--mint:#e8f3ec;--gold:#c99b36;--bg:#f4f7f5;--ink:#19352d;--muted:#66766f;--line:#dce6df;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}header{background:linear-gradient(135deg,#12352d,#1c5b43);color:white;text-align:center;padding:22px 15px 25px}.logo{width:116px;height:90px;object-fit:contain;background:#fff;border-radius:15px;padding:6px;display:block;margin:0 auto 10px}header h1{font-size:21px;margin:5px 0;letter-spacing:.4px}header p{margin:5px 0 0;font-size:13px;opacity:.9}main{max-width:950px;margin:0 auto;padding:16px}.section-title{font-size:18px;margin:10px 0 12px}.home-grid,.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 14px;text-align:left;box-shadow:0 3px 12px #183b2d0a;cursor:pointer;color:var(--ink);width:100%;min-height:122px}.card:active{transform:scale(.99)}.card .symbol{font-size:26px;display:block;margin-bottom:9px}.card b{display:block;font-size:15px;line-height:1.35}.card small{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:6px;font-weight:normal}.wide{grid-column:1/-1}.info-block{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin:15px 0}.info-block h3{margin:0 0 9px;font-size:16px}.event{border-top:1px solid var(--line);padding:10px 0}.event:first-of-type{border-top:0}.event p{margin:5px 0;color:var(--muted);font-size:13px;line-height:1.5}.page{display:none}.page.active{display:block}.topline{display:flex;align-items:center;gap:10px;margin:2px 0 15px}.back{border:0;background:#e6eee9;color:var(--green);border-radius:9px;padding:10px 13px;font-weight:bold;cursor:pointer}.page h2{font-size:20px;margin:0}.muted{color:var(--muted);font-size:13px;line-height:1.5}.account{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin:11px 0}.account h3{font-size:15px;margin:0 0 5px}.account p{margin:5px 0;color:var(--muted);font-size:13px}.copyrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.account-number{font-size:17px;font-weight:bold;letter-spacing:.5px;overflow-wrap:anywhere}.copybtn,.primary{border:0;border-radius:9px;background:var(--green2);color:white;padding:10px 13px;font-weight:bold;cursor:pointer}.product-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.product-tools input,.product-tools select{min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:9px;background:white;font-size:14px}.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.product{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.product img{width:100%;height:125px;object-fit:cover;background:#edf2ee}.product-body{padding:11px}.product-name{font-weight:bold;font-size:14px;line-height:1.35;min-height:36px}.product-price{color:var(--green2);font-weight:bold;margin:7px 0}.product-stock{font-size:11px;color:var(--muted);margin-bottom:8px}.product button{width:100%}.cartline{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:7px}.qty button{border:0;border-radius:7px;background:#e8f0eb;padding:5px 9px}.notice{background:#fff8e8;border:1px solid #f0dfb7;padding:12px;border-radius:10px;color:#70551d;font-size:13px;line-height:1.5;margin:12px 0}.empty{text-align:center;padding:24px 10px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
+@media(min-width:700px){.home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product img{height:155px}}
+</style></head>
 <body>
-<header><div class="wrap">
-<a href="index.html">← Kembali ke halaman utama</a>
-<div class="brand"><div class="logo">LOGO<br>MASJID</div><div>
-<h1>WARUNG PAHALA</h1><p>Masjid Miftahul Jannah<br>Daftar produk dan informasi warung</p>
-</div></div></div></header>
-<main class="wrap">
-<div class="notice">Selamat datang di Warung Pahala. Produk dan harga yang tampil mengikuti data yang dikelola oleh admin masjid.</div>
-<div class="toolbar"><input id="search" placeholder="Cari nama produk..." autocomplete="off"><select id="sort"><option value="name">Urutkan nama</option><option value="price_low">Harga terendah</option><option value="price_high">Harga tertinggi</option></select></div>
-<div class="categories" id="categories"><button class="cat active" data-id="all">Semua</button></div>
-<div id="status" class="notice">Memuat produk...</div>
-<div id="products" class="grid"></div>
-</main>
-<footer><div class="wrap">WARUNG PAHALA · MASJID MIFTAHUL JANNAH<br><a class="back" href="index.html">Kembali ke halaman utama</a></div></footer>
+<header><img class="logo" src="data:image/png;base64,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" alt="Logo Masjid Miftahul Jannah"><h1>MASJID MIFTAHUL JANNAH</h1><p>Warung Pahala · Informasi dan layanan jamaah</p></header>
+<main>
+<section id="home" class="page active">
+ <h2 class="section-title">Selamat Datang</h2>
+ <div class="home-grid">
+  <button class="card" onclick="openPage('warung')"><span class="symbol">🛍️</span><b>Warung Pahala</b><small>Lihat daftar harga, pilih jajanan ke keranjang, dan lanjutkan pesanan melalui layanan warung.</small></button>
+  <button class="card" onclick="openPage('infaq')"><span class="symbol">🤲</span><b>Infaq Masjid</b><small>Lihat rekening resmi Masjid Miftahul Jannah dan salin nomor rekening tujuan dengan sekali klik.</small></button>
+ </div>
+ <section class="info-block"><h3>📢 Info Kegiatan Masjid</h3><div id="publicAnnouncements" class="muted">Memuat informasi kegiatan...</div></section>
+ <div class="home-grid">
+  <button class="card" onclick="openPage('reports')"><span class="symbol">📊</span><b>Lihat Laporan Keuangan Masjid MJ</b><small>Periksa laporan keuangan masjid yang telah dipublikasikan oleh admin.</small></button>
+  <button class="card" onclick="openPage('feedback')"><span class="symbol">💬</span><b>Kirim Masukan/Keluhan</b><small>Sampaikan saran, pertanyaan, atau keluhan kepada pengurus masjid.</small></button>
+ </div>
+ <section class="info-block"><h3>☎️ Kontak / Konsultasi Masjid</h3><div id="mosqueContact" class="muted">Memuat nomor kontak...</div></section>
+</section>
+<section id="warung" class="page">
+ <div class="topline"><button class="back" onclick="openPage('home')">← Kembali</button><h2>Warung Pahala</h2></div>
+ <p class="muted">Pilih layanan yang ingin digunakan.</p>
+ <div class="menu-grid">
+  <button class="card" onclick="openPage('products');loadProducts()"><span class="symbol">🧾</span><b>Cek/Cari Daftar Harga Warung Pahala</b><small>Lihat produk dan harga. Klik produk untuk memasukkannya ke keranjang belanja.</small></button>
+  <button class="card" onclick="openPage('cart');renderCart()"><span class="symbol">🛒</span><b>Lanjut Buat Pesanan</b><small>Periksa daftar jajanan yang sudah dimasukkan ke keranjang sebelum melanjutkan pesanan.</small></button>
+  <button class="card" onclick="openPage('weborder')"><span class="symbol">📱</span><b>Pesan Jajan Lewat Web</b><small>Buat pesanan melalui website. Pesanan web akan diarahkan ke menu pemeriksaan pelanggan Admin setelah integrasi pesanan diaktifkan.</small></button>
+  <button class="card" onclick="openPage('waorder')"><span class="symbol">💬</span><b>Pesan Jajan Lewat WhatsApp</b><small>Hubungi pengurus warung yang bertugas mengantar jajanan melalui WhatsApp.</small></button>
+ </div>
+ <section class="info-block"><h3>Nomor Rekening Warung Pahala</h3><div id="warungAccount">Memuat nomor rekening...</div></section>
+</section>
+<section id="infaq" class="page"><div class="topline"><button class="back" onclick="openPage('home')">← Kembali</button><h2>Infaq Masjid</h2></div><p class="muted">Berikut rekening Masjid Miftahul Jannah yang tercatat aktif di web admin. Klik tombol salin untuk menyalin nomor rekening.</p><div id="infaqAccounts">Memuat rekening infaq...</div></section>
+<section id="products" class="page"><div class="topline"><button class="back" onclick="openPage('warung')">← Kembali</button><h2>Daftar Produk & Harga</h2></div><div class="product-tools"><input id="productSearch" placeholder="Cari nama produk..." oninput="renderProducts()"><select id="categoryFilter" onchange="renderProducts()"><option value="">Semua kategori</option></select></div><div id="productsList" class="product-grid"><p class="muted">Memuat produk...</p></div></section>
+<section id="cart" class="page"><div class="topline"><button class="back" onclick="openPage('warung')">← Kembali</button><h2>Keranjang Pesanan</h2></div><div id="cartList"></div><div id="cartTotal"></div><div class="notice">Keranjang tersimpan di perangkat ini. Pengiriman pesanan melalui web akan diaktifkan setelah menu Periksa Pelanggan di Admin siap menerima pesanan.</div></section>
+<section id="weborder" class="page"><div class="topline"><button class="back" onclick="openPage('warung')">← Kembali</button><h2>Pesan Jajan Lewat Web</h2></div><div class="notice">Menu ini sudah disiapkan. Pengiriman pesanan belum diaktifkan karena menu <b>Periksa Pelanggan</b> di web Admin masih perlu dibuat agar pesanan pelanggan dapat diterima dan diperiksa dengan benar.</div><button class="primary" onclick="openPage('products');loadProducts()">Pilih Produk Dahulu</button></section>
+<section id="waorder" class="page"><div class="topline"><button class="back" onclick="openPage('warung')">← Kembali</button><h2>Pesan Jajan Lewat WhatsApp</h2></div><div class="notice">Nomor WhatsApp pengurus pengantar jajanan belum dipasang. Menu ini akan dihubungkan setelah nomor petugas diberikan.</div></section>
+<section id="reports" class="page"><div class="topline"><button class="back" onclick="openPage('home')">← Kembali</button><h2>Laporan Keuangan Masjid</h2></div><div id="publicReports" class="muted">Daftar laporan publik akan ditampilkan di sini setelah data laporan yang dipublikasikan dimuat.</div></section>
+<section id="feedback" class="page"><div class="topline"><button class="back" onclick="openPage('home')">← Kembali</button><h2>Masukan/Keluhan</h2></div><p class="muted">Silakan sampaikan masukan atau keluhan kepada pengurus melalui kontak masjid yang tersedia.</p><div id="feedbackContact" class="muted">Memuat kontak...</div></section>
+</main><footer>Masjid Miftahul Jannah · Warung Pahala</footer>
 <script>
-const SUPABASE_URL = "https://gmyivyiovgmrwktbsvfe.supabase.co";
-const SUPABASE_KEY = "sb_publishable_IlKZNNNr-Wg8rkxSMnLPww_-6wt6fGR";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let products=[], categories=[], selectedCategory="all";
-const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function load(){
- const status=document.getElementById("status");
- try{
-  const [p,c]=await Promise.all([
-   db.from("products").select("id,product_code,product_name,category_id,description,unit,selling_price,current_stock,minimum_stock,image_url,is_active").eq("is_active",true).order("product_name"),
-   db.from("categories").select("id,category_name").order("category_name")
-  ]);
-  if(p.error) throw p.error;
-  if(c.error) throw c.error;
-  products=p.data||[];categories=c.data||[];
-  renderCategories();renderProducts();
- }catch(e){status.textContent="Produk belum dapat dimuat. Periksa koneksi internet serta izin baca (RLS) tabel products dan categories di Supabase.";console.error(e)}
-}
-function renderCategories(){
- const el=document.getElementById("categories");
- el.innerHTML='<button class="cat active" data-id="all">Semua</button>'+categories.map(c=>`<button class="cat" data-id="${esc(c.id)}">${esc(c.category_name)}</button>`).join("");
- el.querySelectorAll("button").forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.id;el.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
-}
-function renderProducts(){
- const term=document.getElementById("search").value.toLowerCase().trim();
- const sort=document.getElementById("sort").value;
- let rows=products.filter(p=>(selectedCategory==="all"||String(p.category_id)===selectedCategory)&&String(p.product_name||"").toLowerCase().includes(term));
- if(sort==="price_low")rows.sort((a,b)=>Number(a.selling_price)-Number(b.selling_price));
- if(sort==="price_high")rows.sort((a,b)=>Number(b.selling_price)-Number(a.selling_price));
- const status=document.getElementById("status"),box=document.getElementById("products");
- status.hidden=rows.length>0;
- status.textContent=products.length?"Belum ada produk pada kategori/pencarian ini.":"Belum ada produk yang dipublikasikan oleh admin.";
- box.innerHTML=rows.map(p=>`<article class="product">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" loading="lazy">`:`<div class="noimg">Foto produk belum tersedia</div>`}<div class="info"><div class="name">${esc(p.product_name)}</div><div class="meta">${esc(p.product_code||"")} ${p.unit?"· "+esc(p.unit):""}</div>${p.description?`<div class="meta">${esc(p.description)}</div>`:""}<div class="price">${rupiah(p.selling_price)}</div><div class="stock">${Number(p.current_stock)>0?"Stok tersedia":"Stok habis"}</div></div></article>`).join("");
-}
-document.getElementById("search").addEventListener("input",renderProducts);
-document.getElementById("sort").addEventListener("change",renderProducts);
-load();
-</script>
-</body></html>
+const SUPABASE_URL='https://gmyivyiovgmrwktbsvfe.supabase.co';
+const SUPABASE_KEY='sb_publishable_IlKZNNNr-Wg8rkxSMnLPww_-6wt6fGR';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let products=[],categories=[],cart=JSON.parse(localStorage.getItem('wp_cart')||'[]');
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id)?.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+async function copyNumber(number,btn){if(!number)return;try{await navigator.clipboard.writeText(String(number));const old=btn.textContent;btn.textContent='TERSALIN ✓';setTimeout(()=>btn.textContent=old,1600)}catch(e){const t=document.createElement('textarea');t.value=number;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();btn.textContent='TERSALIN ✓';setTimeout(()=>btn.textContent='SALIN NOMOR',1600)}}
+function accountCard(a){return `<article class="account"><h3>${esc(a.account_name||'Rekening Masjid')}</h3><p>${esc(a.bank_name||'')}</p><p>Atas nama: ${esc(a.account_holder||'')}</p><div class="copyrow"><span class="account-number">${esc(a.account_number||'Nomor belum diisi')}</span>${a.account_number?`<button class="copybtn" onclick="copyNumber('${esc(a.account_number)}',this)">SALIN NOMOR</button>`:''}</div></article>`}
+async function loadAccounts(){const {data,error}=await db.from('financial_accounts').select('id,account_name,bank_name,account_number,account_holder,account_type,is_active').eq('is_active',true).order('account_code');if(error){$('infaqAccounts').textContent='Rekening infaq belum dapat dimuat.';$('warungAccount').textContent='Nomor rekening warung belum dapat dimuat.';return}const rows=data||[];const inf=rows.filter(a=>a.account_type==='mosque_infaq');const war=rows.filter(a=>a.account_type==='warung');$('infaqAccounts').innerHTML=inf.length?inf.map(accountCard).join(''):'<p class="muted">Belum ada rekening infaq aktif yang diatur di Admin.</p>';$('warungAccount').innerHTML=war.length?war.map(accountCard).join(''):'<p class="muted">Belum ada rekening warung aktif yang diatur di Admin.</p>'}
+async function loadProducts(){ $('productsList').innerHTML='<p class="muted">Memuat produk...</p>';const [p,c]=await Promise.all([db.from('products').select('id,product_code,product_name,category_id,description,unit,selling_price,current_stock,image_url,is_active').eq('is_active',true).order('product_name'),db.from('categories').select('id,category_name').order('category_name')]);if(p.error){$('productsList').textContent='Gagal memuat produk: '+p.error.message;return}products=p.data||[];categories=c.data||[];$('categoryFilter').innerHTML='<option value="">Semua kategori</option>'+categories.map(x=>`<option value="${esc(x.id)}">${esc(x.category_name)}</option>`).join('');renderProducts()}
+function renderProducts(){const q=$('productSearch').value.trim().toLowerCase(),cat=$('categoryFilter').value;const rows=products.filter(p=>(!cat||String(p.category_id)===cat)&&(!q||p.product_name.toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q)));$('productsList').innerHTML=rows.length?rows.map(p=>`<article class="product">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" loading="lazy">`:'<div style="height:125px;background:#edf2ee;display:grid;place-items:center;color:#83948a">Foto produk</div>'}<div class="product-body"><div class="product-name">${esc(p.product_name)}</div><div class="product-price">${money(p.selling_price)}</div><div class="product-stock">Stok tersedia: ${esc(p.current_stock)} ${esc(p.unit||'')}</div><button class="primary" ${Number(p.current_stock)<=0?'disabled':''} onclick="addCart('${esc(p.id)}')">+ MASUKKAN KERANJANG</button></div></article>`).join(''):'<p class="empty">Produk tidak ditemukan.</p>'}
+function saveCart(){localStorage.setItem('wp_cart',JSON.stringify(cart))}
+function addCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const item=cart.find(x=>String(x.id)===String(id));if(item){if(item.qty>=Number(p.current_stock||0))return alert('Jumlah melebihi stok tersedia.');item.qty++}else cart.push({id:p.id,name:p.product_name,price:Number(p.selling_price||0),qty:1,stock:Number(p.current_stock||0),unit:p.unit||'pcs'});saveCart();alert(p.product_name+' dimasukkan ke keranjang.')}
+function renderCart(){if(!cart.length){$('cartList').innerHTML='<div class="empty">Keranjang masih kosong.</div>';$('cartTotal').innerHTML='';return}let total=0;$('cartList').innerHTML=cart.map((x,i)=>{total+=x.price*x.qty;return `<div class="cartline"><div><b>${esc(x.name)}</b><div class="muted">${money(x.price)} / ${esc(x.unit)}</div><b>${money(x.price*x.qty)}</b></div><div class="qty"><button onclick="changeQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="changeQty(${i},1)">+</button></div></div>`}).join('');$('cartTotal').innerHTML=`<h3 style="text-align:right;margin:15px 0">Total sementara: ${money(total)}</h3>`}
+function changeQty(i,d){const x=cart[i];x.qty+=d;if(x.qty<=0)cart.splice(i,1);else if(x.qty>x.stock){x.qty=x.stock;alert('Jumlah sudah mencapai stok tersedia.')}saveCart();renderCart()}
+async function loadAnnouncements(){const {data,error}=await db.from('site_settings').select('setting_value,is_public').eq('setting_key','public_announcements').maybeSingle();if(error){$('publicAnnouncements').textContent='Informasi kegiatan belum dapat dimuat.';return}const items=data?.is_public?(data.setting_value?.items||[]).filter(x=>x.published!==false):[];$('publicAnnouncements').innerHTML=items.length?items.map(x=>`<article class="event"><b>${esc(x.title||'Kegiatan Masjid')}</b><p>${esc(x.date||'')}${x.time?' · '+esc(x.time):''}</p><p>${esc(x.description||'')}</p></article>`).join(''):'<p class="muted">Belum ada pengumuman kegiatan yang dipublikasikan.</p>'}
+async function loadProfile(){const {data,error}=await db.from('mosque_profile').select('mosque_name,phone').limit(1).maybeSingle();const phone=!error&&data?.phone?String(data.phone):'';const html=phone?`<p>Nomor kontak: <b>${esc(phone)}</b></p><button class="copybtn" onclick="copyNumber('${esc(phone)}',this)">SALIN NOMOR</button>`:'<p class="muted">Nomor kontak belum tersedia di profil Admin.</p>';$('mosqueContact').innerHTML=html;$('feedbackContact').innerHTML=html}
+async function loadReports(){const {data,error}=await db.from('monthly_reports').select('id,report_year,report_month,title,summary,closing_balance,published_at').eq('report_type','mosque').eq('is_published',true).order('report_year',{ascending:false}).order('report_month',{ascending:false});if(error){$('publicReports').textContent='Laporan belum dapat dimuat.';return}const rows=data||[];$('publicReports').innerHTML=rows.length?rows.map(r=>`<article class="account"><h3>${esc(r.title||('Laporan '+r.report_month+'/'+r.report_year))}</h3><p>${esc(r.summary||'')}</p><b>Saldo akhir: ${money(r.closing_balance)}</b></article>`).join(''):'<p class="muted">Belum ada laporan keuangan yang dipublikasikan.</p>'}
+loadAccounts();loadAnnouncements();loadProfile();loadReports();
+</script></body></html>
