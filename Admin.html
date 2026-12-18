@@ -228,6 +228,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </div>
 
 <div id="ledgerTablesPanel" class="hidden">
+<div class="toolbar"><button class="secondary" onclick="closeLedgerTables()">← KEMBALI KE PENCATATAN HARIAN</button></div>
 <div class="toolbar">
 <label style="margin:0">Pilih periode laporan:</label>
 <input id="ledgerPeriod" type="month" onchange="refreshLedger()" style="max-width:190px">
@@ -249,7 +250,6 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div id="ledgerPreview" class="msg">Pilih periode untuk menghitung laporan.</div>
 <div class="toolbar">
 <button onclick="buildMosquePdf()">BUAT / UNDUH PDF</button>
-<button class="secondary" onclick="refreshLedger()">MUAT ULANG DATA</button>
 </div>
 <div id="ledgerMsg" class="msg hidden"></div>
 </div>
@@ -762,14 +762,34 @@ function showDailyEntry(type){
 
 function toggleLedgerTables(){
  const panel=$("ledgerTablesPanel");
- panel.classList.toggle("hidden");
+ const opening=panel.classList.contains("hidden");
+ panel.classList.toggle("hidden",!opening);
 
- if(!panel.classList.contains("hidden")){
+ const ledger=$("mosqueLedger");
+ ledger.querySelector("h2")?.classList.toggle("hidden",opening);
+ ledger.querySelector("p.small")?.classList.toggle("hidden",opening);
+ ledger.querySelector(".ledger-choice-grid")?.classList.toggle("hidden",opening);
+ $("dailyIncomeForm").classList.add("hidden");
+ $("dailyExpenseForm").classList.add("hidden");
+ ledger.querySelector(".ledger-main-button")?.closest(".panel")?.classList.toggle("hidden",opening);
+
+ if(opening){
   $("ledgerPeriod").value=$("ledgerPeriod").value||today().slice(0,7);
   backToLedgerTableCards();
   refreshLedger();
   panel.scrollIntoView({behavior:"smooth",block:"start"});
  }
+}
+
+function closeLedgerTables(){
+ $("ledgerTablesPanel").classList.add("hidden");
+ const ledger=$("mosqueLedger");
+ ledger.querySelector("h2")?.classList.remove("hidden");
+ ledger.querySelector("p.small")?.classList.remove("hidden");
+ ledger.querySelector(".ledger-choice-grid")?.classList.remove("hidden");
+ ledger.querySelector(".ledger-main-button")?.closest(".panel")?.classList.remove("hidden");
+ $("dailyIncomeForm").classList.add("hidden");
+ $("dailyExpenseForm").classList.add("hidden");
 }
 
 function showLedgerTable(type){
