@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -33,7 +33,12 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .ledger-choice.income{background:#176b4b}
 .ledger-choice.expense{background:#b42332}
 .ledger-entry{margin-top:14px;background:#f8fbf9;box-shadow:none}
-.ledger-main-button{width:100%;min-height:54px;font-size:15px;margin:0}
+.ledger-main-button{width:100%;min-height:64px;font-size:15px;line-height:1.45;margin:0;white-space:normal}
+.ledger-table-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.ledger-table-card{min-height:130px;margin:0;padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;line-height:1.35;white-space:normal}
+.ledger-table-card.income{background:#176b4b}
+.ledger-table-card.expense{background:#b42332}
+.ledger-table-card small{font-size:12px;font-weight:normal;line-height:1.4}
 @media(max-width:480px){.ledger-choice-grid{gap:8px}.ledger-choice{font-size:13px;padding:13px 7px;min-height:115px}}
 @media(min-width:700px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}nav{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
@@ -219,16 +224,27 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </div>
 
 <div class="panel" style="text-align:center;margin-top:14px">
-<button class="ledger-main-button" onclick="toggleLedgerTables()">📊 LIHAT TABEL LAPORAN</button>
+<button class="ledger-main-button" onclick="toggleLedgerTables()">✏️ EDIT TABEL LAPORAN KEUANGAN BENDAHARA MASJID BULAN INI</button>
 </div>
 
 <div id="ledgerTablesPanel" class="hidden">
 <div class="toolbar">
-<label style="margin:0">Pilih periode:</label>
+<label style="margin:0">Pilih periode laporan:</label>
 <input id="ledgerPeriod" type="month" onchange="refreshLedger()" style="max-width:190px">
 </div>
+<h3>Pilih tabel yang ingin dibuka / diedit</h3>
+<div id="ledgerTableCards" class="ledger-table-cards">
+<button class="ledger-table-card income" onclick="showLedgerTable('income')">📥<br><b>TABEL PEMASUKAN</b><small>Lihat dan edit seluruh data pemasukan</small></button>
+<button class="ledger-table-card expense" onclick="showLedgerTable('expense')">📤<br><b>TABEL PENGELUARAN</b><small>Lihat dan edit seluruh data pengeluaran</small></button>
+</div>
+<div id="ledgerIncomePanel" class="hidden">
+<div class="toolbar"><button class="secondary" onclick="backToLedgerTableCards()">← KEMBALI KE PILIHAN TABEL</button></div>
 <h3>Daftar Pemasukan</h3><div id="ledgerIncomeList"></div>
-<h3 style="margin-top:20px">Daftar Pengeluaran</h3><div id="ledgerExpenseList"></div>
+</div>
+<div id="ledgerExpensePanel" class="hidden">
+<div class="toolbar"><button class="secondary" onclick="backToLedgerTableCards()">← KEMBALI KE PILIHAN TABEL</button></div>
+<h3>Daftar Pengeluaran</h3><div id="ledgerExpenseList"></div>
+</div>
 <hr><h2>Buat Laporan Akhir Bulan</h2>
 <div id="ledgerPreview" class="msg">Pilih periode untuk menghitung laporan.</div>
 <div class="toolbar">
@@ -750,9 +766,27 @@ function toggleLedgerTables(){
 
  if(!panel.classList.contains("hidden")){
   $("ledgerPeriod").value=$("ledgerPeriod").value||today().slice(0,7);
+  backToLedgerTableCards();
   refreshLedger();
   panel.scrollIntoView({behavior:"smooth",block:"start"});
  }
+}
+
+function showLedgerTable(type){
+ $("ledgerTableCards").classList.add("hidden");
+ $("ledgerIncomePanel").classList.toggle("hidden",type!=="income");
+ $("ledgerExpensePanel").classList.toggle("hidden",type!=="expense");
+ if(type==="income"||type==="expense"){
+  refreshLedger();
+  const target=type==="income"?"ledgerIncomePanel":"ledgerExpensePanel";
+  $(target).scrollIntoView({behavior:"smooth",block:"start"});
+ }
+}
+
+function backToLedgerTableCards(){
+ $("ledgerIncomePanel").classList.add("hidden");
+ $("ledgerExpensePanel").classList.add("hidden");
+ $("ledgerTableCards").classList.remove("hidden");
 }
 
 function openLedgerCurrent(){openLedgerForPeriod(today().slice(0,7));}
