@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -275,6 +275,35 @@ const SUPABASE_KEY="sb_publishable_IlKZNNNr-Wg8rkxSMnLPww_-6wt6fGR";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 let currentUser=null,currentAdmin=null,accounts=[],products=[],categories=[],stockFilter="all";
+
+// HISTORI NAVIGASI ADMIN MJ: menyimpan menu terakhir per akun admin.
+const ADMIN_NAV_STORAGE="mj_admin_navigation_v1";
+let restoringAdminNavigation=false;
+function adminNavKey(){return currentUser?.id?ADMIN_NAV_STORAGE+":"+currentUser.id:null}
+function readSavedAdminNavigation(){
+ try{const key=adminNavKey();if(!key)return null;const raw=localStorage.getItem(key);return raw?JSON.parse(raw):null}catch(e){return null}
+}
+function getAdminNavigationState(){
+ const page=document.querySelector(".page:not(.hidden)");
+ return {mjAdminNavigation:true,userId:currentUser?.id||null,view:window.adminView||null,page:page?.id||null};
+}
+function persistAdminNavigation(state){
+ try{const key=adminNavKey();if(key)localStorage.setItem(key,JSON.stringify(state))}catch(e){console.warn("Riwayat menu tidak dapat disimpan:",e)}
+}
+function recordAdminNavigation(push=true){
+ if(restoringAdminNavigation||!currentUser)return;
+ const state=getAdminNavigationState();persistAdminNavigation(state);
+ if(push)history.pushState(state,"",location.href);else history.replaceState(state,"",location.href);
+}
+function restoreAdminNavigation(state){
+ if(!state||state.userId!==currentUser?.id)return;
+ restoringAdminNavigation=true;
+ try{
+  if(state.view==="warung"||state.view==="masjid")chooseAdminView(state.view,state.page||"dashboardPage",true);
+  else backToAdminChoice(true);
+  persistAdminNavigation(getAdminNavigationState());
+ }finally{restoringAdminNavigation=false}
+}
 const money=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 const today=()=>new Date().toLocaleDateString("en-CA");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -299,8 +328,20 @@ async function verifyAdmin(user){
  currentUser=user;currentAdmin=data;
  $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("adminChoice").classList.remove("hidden");$("adminWorkspace").classList.add("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");
  await loadInitial();$("ann_date").value=today();await loadAnnouncements();
+ // Pulihkan menu terakhir setelah sesi Supabase dan data awal siap.
+ const saved=readSavedAdminNavigation();
+ let navState=history.state;
+ if(!navState||navState.mjAdminNavigation!==true||navState.userId!==currentUser.id){
+  navState={mjAdminNavigation:true,userId:currentUser.id,view:null,page:null};
+  history.replaceState(navState,"",location.href);
+  if(saved&&saved.userId===currentUser.id){navState=saved;history.pushState(navState,"",location.href)}
+ }
+ if(navState&&navState.mjAdminNavigation===true&&navState.userId===currentUser.id){
+  if(navState.view)restoreAdminNavigation(navState);
+  else persistAdminNavigation(navState);
+ }
 }
-function chooseAdminView(view){
+function chooseAdminView(view,restorePage=null,skipHistory=false){
  if(view!=="warung"&&view!=="masjid")return;
  window.adminView=view;
  $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
@@ -308,7 +349,8 @@ function chooseAdminView(view){
  $("welcome").innerHTML=view==="warung"?"Selamat datang,<br>ADMIN WARUNG":"Selamat datang,<br>ADMIN BENDAHARA MASJID";
  $("roleLabel").textContent="";
  $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG":"ANDA SEDANG MASUK SEBAGAI ADMIN MASJID";$("switchDashboardBtn").classList.remove("hidden");
- configureWarungNavigation(view);$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Laporan Bendahara Masjid";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="masjid");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage("dashboardPage");refreshDashboard();
+ configureWarungNavigation(view);$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Laporan Bendahara Masjid";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="masjid");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage(restorePage||"dashboardPage",null,true);refreshDashboard();
+ if(!skipHistory)recordAdminNavigation(true);
 }
 function configureWarungNavigation(view){
  document.querySelectorAll("#nav button").forEach(b=>{
@@ -321,8 +363,8 @@ function configureWarungNavigation(view){
  });
 }
 
-function backToAdminChoice(){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden")}
-async function logout(){await db.auth.signOut();currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden")}
+function backToAdminChoice(skipHistory=false){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");if(!skipHistory)recordAdminNavigation(true)}
+async function logout(){const key=adminNavKey();await db.auth.signOut();if(key){try{localStorage.removeItem(key)}catch(e){}}currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden");history.replaceState(null,"",location.href)}
 const ANNOUNCEMENT_KEY="public_announcements";
 let announcements=[];
 function resetAnnouncementForm(){["ann_id","ann_title","ann_date","ann_time","ann_desc"].forEach(id=>$(id).value="");$("ann_published").value="true";hideMsg("announcementMsg")}
@@ -356,7 +398,14 @@ function roleIs(...roles){return roles.includes(currentAdmin?.role)}
 function canWarung(){return roleIs("super_admin","operator_warung","admin_warung")}
 function canFinance(){return roleIs("super_admin","treasurer","bendahara","admin_keuangan")}
 function requireRole(kind){return true}
-function showPage(id,button){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");loadPage(id)}
+function showPage(id,button,skipHistory=false){
+ const target=$(id);if(!target)return;
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));target.classList.remove("hidden");
+ document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
+ if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");
+ if(!skipHistory)recordAdminNavigation(true);
+ loadPage(id);
+}
 async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){$("mosqueMonth").value=new Date().toISOString().slice(0,7);await refreshDashboard()}}
 async function loadPage(id){
  if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
@@ -868,6 +917,19 @@ async function saveProfile(){
  }
  msg("profileMsg","Profil masjid berhasil disimpan.");
 }
+// Tombol Back browser/Android kembali ke menu internal sebelumnya.
+window.addEventListener("popstate",event=>{
+ if(!currentUser)return;
+ const state=event.state;
+ if(state&&state.mjAdminNavigation===true&&state.userId===currentUser.id){
+  restoreAdminNavigation(state);
+ }else{
+  // Jangan biarkan tombol Back langsung meninggalkan dashboard admin.
+  const current=getAdminNavigationState();
+  history.pushState(current,"",location.href);
+ }
+});
+
 document.addEventListener("DOMContentLoaded",()=>{const period=$("mosqueMonth");if(period)period.addEventListener("change",refreshDashboard)});
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;currentAdmin=null}});
 (async()=>{const {data,error}=await db.auth.getSession();if(error)return;if(data.session)await verifyAdmin(data.session.user)})();
