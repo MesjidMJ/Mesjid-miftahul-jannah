@@ -118,7 +118,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button data-page="productsPage" onclick="openAllStock(this)">📦 Periksa Stok Warung</button>
 <button data-page="categoriesPage" onclick="showPage('categoriesPage',this)">🏷️ Kategori</button>
 <button data-page="accountsPage" onclick="showPage('accountsPage',this)">🏦 Daftar Nomor Rekening</button>
-<button data-page="warungExpensePage" onclick="showPage('warungExpensePage',this)">🍱 Input Pengeluaran Warung Bulan Ini</button>
+<button data-page="warungExpensePage" onclick="showPage('warungExpensePage',this)">🍱 Input Pemasukan dan Pengeluaran Warung</button>
 <button data-page="reportsPage" onclick="showPage('reportsPage',this)">📊 Buat Laporan Bendahara Masjid Bulan Ini</button>
 <button data-page="archivePage" onclick="showPage('archivePage',this)">🗂️ Arsip Dokumen</button>
 
@@ -178,7 +178,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <section id="mosqueExpensePage" class="page panel hidden"><h2>Pengeluaran Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="me_date" type="date"></div><div><label>Kategori</label><input id="me_cat"></div><div class="field full"><label>Deskripsi *</label><textarea id="me_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="me_amount" type="number" min="1"></div></div><button onclick="saveMosqueExpense()">SIMPAN PENGELUARAN</button><div id="mosqueExpenseMsg" class="msg hidden"></div><div id="mosqueExpenseTable"></div></section>
 
 <section id="warungExpensePage" class="page panel hidden">
-<h2>Input Pengeluaran Warung Bulan Ini</h2>
+<h2>Input Pemasukan dan Pengeluaran Warung</h2>
 <p class="small">Pilih jenis pencatatan terlebih dahulu. Pemasukan Warung dicatat manual satu per satu oleh admin agar tidak tercatat ganda.</p>
 <div id="warungInputCards" class="ledger-table-cards">
 <button class="ledger-table-card expense" type="button" onclick="openWarungInput('belanja')">🛒<br><b>CATAT PENGELUARAN BELANJA WARUNG</b><small>Pembelian stok dan kebutuhan warung</small></button>
@@ -213,7 +213,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <p class="small">Laporan merangkum pemasukan yang dicatat manual satu per satu, pengeluaran belanja warung, konsumsi jamaah, konsumsi penghuni tetap, serta catatan hutang piutang.</p>
 <div class="formgrid"><div><label>Bulan laporan</label><input id="warungReportMonth" type="month"></div></div>
 <div class="ledger-table-cards" style="margin:12px 0">
-<button class="ledger-table-card" type="button" onclick="openWarungSignerEditor('amir')">✍️<br><b>EDIT TANDA TANGAN AMIR WARUNG</b><small>Nama dan tanda tangan khusus laporan Warung</small></button>
+<button class="ledger-table-card" type="button" onclick="openWarungSignerEditor('amir')">✍️<br><b>EDIT TANDA TANGAN AMIR</b><small>Nama dan tanda tangan khusus laporan Warung</small></button>
 <button class="ledger-table-card" type="button" onclick="openWarungSignerEditor('treasurer')">✍️<br><b>EDIT TANDA TANGAN BENDAHARA WARUNG</b><small>Nama dan tanda tangan khusus laporan Warung</small></button>
 </div>
 <div id="warungSignerEditor" class="panel hidden" style="margin-top:12px">
@@ -462,9 +462,9 @@ function chooseAdminView(view,restorePage=null,skipHistory=false){
 function configureWarungNavigation(view){
  document.querySelectorAll("#nav button").forEach(b=>{
   const id=b.dataset.page;
-  const warung=["productsPage","categoriesPage","warungExpensePage","reportsPage","archivePage"].includes(id);
+  const warung=["productsPage","categoriesPage","warungExpensePage","archivePage"].includes(id);
   const masjid=["accountsPage","donationsPage","mosqueIncomePage","mosqueExpensePage","reportsPage"].includes(id);
-  b.classList.toggle("hidden",view==="warung"?!(["productsPage","categoriesPage","accountsPage","warungExpensePage","reportsPage","archivePage"].includes(id)):!masjid);
+  b.classList.toggle("hidden",view==="warung"?!(["productsPage","categoriesPage","accountsPage","warungExpensePage","archivePage"].includes(id)):!masjid);
   if(id==="accountsPage")b.textContent=view==="warung"?"🏦 Rekening Warung":"🏦 Daftar Nomor Rekening";
   if(id==="reportsPage")b.textContent=view==="warung"?"📊 Laporan Bulanan Warung":"📊 Buat Laporan Bendahara Masjid Bulan Ini";
  });
@@ -813,12 +813,9 @@ async function buildWarungMonthlyReport(){
  <tr class="total"><td colspan="2">TOTAL PENGELUARAN BULAN ${escH(monthName).toUpperCase()}</td><td></td><td class="amount">${fmt(expenseTotal)}</td></tr>
  <tr class="total"><td colspan="2">TOTAL SALDO BULAN LALU + PEMASUKAN</td><td></td><td class="amount">${fmt(available)}</td></tr>
  </tbody></table>
- <table class="detail-table"><colgroup><col style="width:7%"><col style="width:48%"><col style="width:23%"><col style="width:22%"></colgroup><thead><tr><th colspan="4" class="detail-title">RINCIAN PENGELUARAN BERDASARKAN KATEGORI</th></tr><tr><th>NO.</th><th>KATEGORI PENGELUARAN</th><th>RINCIAN</th><th>TOTAL</th></tr></thead><tbody>
- ${groups.map((g,i)=>`<tr><td class="center">${i+1}</td><td>${escH(g.label)}</td><td>${g.rows.length} transaksi</td><td class="amount">${fmt(g.total)}</td></tr>`).join("")}
- <tr class="total"><td colspan="3" style="text-align:center">TOTAL PENGELUARAN</td><td class="amount">${fmt(expenseTotal)}</td></tr></tbody></table>
  <table class="detail-table"><colgroup><col style="width:7%"><col style="width:43%"><col style="width:25%"><col style="width:25%"></colgroup><thead><tr><th colspan="4" class="detail-title">CATATAN HUTANG PIUTANG WARUNG PAHALA</th></tr><tr><th>NO.</th><th>NAMA</th><th>NOMINAL BAYAR</th><th>SISA HUTANG</th></tr></thead><tbody>${debtRowsHtml||'<tr><td colspan="4" class="center">Tidak ada catatan hutang piutang pada periode ini</td></tr>'}</tbody></table>
- <div class="date">${todayText}</div><section class="signatures"><div><div class="sign-role">AMIR</div>${sigA?`<img class="signature" src="${sigA}" alt="Tanda tangan Amir">`:'<div class="signature"></div>'}<div class="sign-name">${nameA}</div></div><div><div class="sign-role">BENDAHARA WARUNG PAHALA</div>${sigT?`<img class="signature" src="${sigT}" alt="Tanda tangan Bendahara">`:'<div class="signature"></div>'}<div class="sign-name">${nameT}</div></div></section>
  <table class="closing-table" style="margin-top:5mm"><colgroup><col style="width:74%"><col style="width:26%"></colgroup><tbody><tr class="grand"><td>B. TOTAL SISA SALDO AKHIR BULAN ${escH(monthName).toUpperCase()}</td><td class="amount">${fmt(closing)}</td></tr></tbody></table>
+ <div class="date">${todayText}</div><section class="signatures"><div><div class="sign-role">AMIR</div>${sigA?`<img class="signature" src="${sigA}" alt="Tanda tangan Amir">`:'<div class="signature"></div>'}<div class="sign-name">${nameA}</div></div><div><div class="sign-role">BENDAHARA WARUNG PAHALA</div>${sigT?`<img class="signature" src="${sigT}" alt="Tanda tangan Bendahara">`:'<div class="signature"></div>'}<div class="sign-name">${nameT}</div></div></section>
  </main><script>window.onload=()=>window.print()<\/script></body></html>`;
  const win=window.open("","_blank");if(!win)return msg("warungReportMsg","Izinkan pop-up browser untuk membuka laporan.",true);win.document.open();win.document.write(html);win.document.close();msg("warungReportMsg","Laporan Warung Pahala berhasil disiapkan. Periksa hasil cetak sebelum menyimpan sebagai PDF.");
 }
@@ -1135,7 +1132,7 @@ function openWarungSignerEditor(role){
  const isAmir=warungSignerRole==="amir";
  const nameKey=isAmir?"warung_report_amir_name":"warung_report_treasurer_name";
  const sigKey=isAmir?"warung_report_amir_signature":"warung_report_treasurer_signature";
- $("warungSignerEditorTitle").textContent=isAmir?"EDIT NAMA AMIR WARUNG":"EDIT NAMA BENDAHARA WARUNG";
+ $("warungSignerEditorTitle").textContent=isAmir?"EDIT NAMA AMIR":"EDIT NAMA BENDAHARA WARUNG";
  $("warungSignerNameInput").value=localStorage.getItem(nameKey)||(isAmir?"SUDARMAN":"BENDAHARA WARUNG");
  $("warungSignerMsg").classList.add("hidden");
  const canvas=$("warungSignerCanvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -1169,7 +1166,7 @@ function openSignerEditor(type){
  const isAmir=activeSignerType.endsWith("amir"), isWarung=activeSignerType.startsWith("warung_");
  const nameKey=isWarung?(isAmir?"warung_report_amir_name":"warung_report_treasurer_name"):(isAmir?"mj_report_amir_name":"mj_report_treasurer_name");
  const sigKey=isWarung?(isAmir?"warung_report_amir_signature":"warung_report_treasurer_signature"):(isAmir?"mj_report_amir_signature":"mj_report_treasurer_signature");
- $("signerEditorTitle").textContent=isWarung?(isAmir?"EDIT NAMA AMIR WARUNG":"EDIT NAMA BENDAHARA WARUNG"):(isAmir?"EDIT NAMA AMIR":"EDIT NAMA BENDAHARA");
+ $("signerEditorTitle").textContent=isWarung?(isAmir?"EDIT NAMA AMIR":"EDIT NAMA BENDAHARA WARUNG"):(isAmir?"EDIT NAMA AMIR":"EDIT NAMA BENDAHARA");
  $("signerNameInput").value=localStorage.getItem(nameKey)||(isAmir?"SUDARMAN":"M. ANGGA GUMILAR");
  $("signerEditor").classList.remove("hidden");
  $("signerMsg").classList.add("hidden");
