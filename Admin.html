@@ -22,6 +22,8 @@ textarea{min-height:80px;resize:vertical}button{border:0;border-radius:8px;backg
 button.secondary{background:#e9efeb;color:#234438}button.danger{background:var(--red)}button:disabled{opacity:.55}
 .hidden{display:none!important}.muted,.small{color:var(--muted)}.small{font-size:12px;line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1/-1}
+@media(min-width:700px){.stat-pair{grid-column:span 2}}
 .stat-click{cursor:pointer;border:2px solid #d4a72c;transition:transform .15s,box-shadow .15s}.stat-click:hover{transform:translateY(-2px);box-shadow:0 4px 12px #163b2b18}#warungDashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-check-card{margin-top:12px;border:2px dashed #b8c9bf;border-radius:12px;padding:18px;text-align:center;background:#f8fbf9;color:var(--ink)}.customer-check-card strong{display:block;font-size:18px;margin-bottom:5px}.customer-check-card span{font-size:12px;color:var(--muted)}.stock-page-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.stock-filter-title{margin:0 0 10px}.stat{background:var(--green2);border:1px solid #d5e8dc;border-radius:10px;padding:13px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:6px;overflow-wrap:anywhere}
 nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}nav button{margin:0;min-height:52px;background:#fff;color:var(--ink);border:1px solid var(--line);text-align:left}nav button.active{background:var(--green);color:white}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.toolbar button{margin:0}
@@ -85,10 +87,12 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <h3>Ringkasan Warung Pahala</h3>
 <div class="stats" style="margin-top:13px">
 <div class="stat"><span>Produk aktif Warung</span><strong id="statProducts">—</strong></div>
-<div class="stat stat-click" onclick="openStockFilter('low')"><span>Stok Menipis · klik untuk periksa</span><strong id="statLow">—</strong></div>
+<div class="stat stat-click" role="button" tabindex="0" onclick="openStockFilter('low')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStockFilter('low')}"><span>Stok Menipis · klik untuk periksa</span><strong id="statLow">—</strong></div>
+<div class="stat stat-click" role="button" tabindex="0" onclick="openStockFilter('empty')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStockFilter('empty')}"><span>Produk Kosong · klik untuk periksa</span><strong id="statEmpty">—</strong></div>
+<div class="stat-pair">
 <div class="stat"><span>Saldo Warung Saat Ini</span><strong id="statWarung">—</strong></div>
 <div class="stat"><span>Saldo Bulan Lalu</span><strong id="statWarungBefore">—</strong></div>
-<div class="stat stat-click" onclick="openStockFilter('empty')"><span>Produk Kosong · klik untuk periksa</span><strong id="statEmpty">—</strong></div>
+</div>
 </div>
 <div class="toolbar"><label for="warungMonth" style="margin:0">Lihat saldo bulan lalu:</label><input id="warungMonth" type="month" style="max-width:190px"><button class="secondary" onclick="refreshDashboard()">PERBARUI</button></div>
 <div id="dashMsg" class="small"></div>
@@ -109,7 +113,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button data-page="productsPage" onclick="openAllStock(this)">📦 Periksa Stok Warung</button>
 <button data-page="categoriesPage" onclick="showPage('categoriesPage',this)">🏷️ Kategori</button>
 <button data-page="accountsPage" onclick="showPage('accountsPage',this)">🏦 Daftar Nomor Rekening</button>
-<button data-page="warungExpensePage" onclick="showPage('warungExpensePage',this)">🍱 Konsumsi Jamaah & Penghuni Bulan Ini</button>
+<button data-page="warungExpensePage" onclick="showPage('warungExpensePage',this)">🍱 Input Pengeluaran Warung Bulan Ini</button>
 <button data-page="reportsPage" onclick="showPage('reportsPage',this)">📊 Buat Laporan Bendahara Masjid Bulan Ini</button>
 <button data-page="archivePage" onclick="showPage('archivePage',this)">🗂️ Arsip Dokumen</button>
 
@@ -168,7 +172,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 
 <section id="mosqueExpensePage" class="page panel hidden"><h2>Pengeluaran Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="me_date" type="date"></div><div><label>Kategori</label><input id="me_cat"></div><div class="field full"><label>Deskripsi *</label><textarea id="me_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="me_amount" type="number" min="1"></div></div><button onclick="saveMosqueExpense()">SIMPAN PENGELUARAN</button><div id="mosqueExpenseMsg" class="msg hidden"></div><div id="mosqueExpenseTable"></div></section>
 
-<section id="warungExpensePage" class="page panel hidden"><h2>Konsumsi & Pengeluaran Warung Bulan Ini</h2><p class="small">Catat pengeluaran operasional, konsumsi jamaah, dan konsumsi penghuni. Rinciannya dihitung dalam laporan bulanan Warung dan dibaca sebagai informasi pada laporan Masjid.</p><div class="formgrid"><div><label>Tanggal</label><input id="we_date" type="date"></div><div><label>Jenis pengeluaran *</label><select id="we_cat"><option value="operasional">Operasional Warung</option><option value="konsumsi_jamaah">Konsumsi Jamaah</option><option value="konsumsi_penghuni">Konsumsi Penghuni</option></select></div><div class="field full"><label>Deskripsi *</label><textarea id="we_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="we_amount" type="number" min="1"></div><div class="field full"><label>Catatan</label><textarea id="we_notes"></textarea></div></div><button onclick="saveWarungExpense()">SIMPAN BIAYA WARUNG</button><div id="warungExpenseMsg" class="msg hidden"></div><div id="warungExpenseTable"></div></section>
+<section id="warungExpensePage" class="page panel hidden"><h2>Input Pengeluaran Warung Bulan Ini</h2><p class="small">Catat pengeluaran Warung Pahala. Rinciannya dihitung dalam laporan bulanan Warung dan dibaca sebagai informasi pada laporan Masjid.</p><div class="formgrid"><div><label>Tanggal</label><input id="we_date" type="date"></div><div><label>Jenis pengeluaran *</label><select id="we_cat"><option value="konsumsi_jamaah">Konsumsi Jamaah MJ</option><option value="konsumsi_penghuni">Konsumsi Penghuni Tetap</option><option value="operasional">Operasional Warung</option></select></div><div class="field full"><label>Deskripsi *</label><textarea id="we_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="we_amount" type="number" min="1"></div><div class="field full"><label>Catatan</label><textarea id="we_notes"></textarea></div></div><button onclick="saveWarungExpense()">SIMPAN BIAYA WARUNG</button><div id="warungExpenseMsg" class="msg hidden"></div><div id="warungExpenseTable"></div></section>
 
 <section id="reportsPage" class="page panel hidden">
 <div id="mosqueReportChoices" class="hidden">
