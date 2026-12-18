@@ -155,13 +155,13 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <h3>Daftar Rekening</h3><div id="accountsTable"></div>
 </section>
 
-<section id="donationsPage" class="page panel hidden"><h2>Catat Infaq</h2><div class="formgrid"><div><label>Tanggal</label><input id="d_date" type="datetime-local"></div><div><label>Nama pemberi (opsional)</label><input id="d_donor"></div><div><label>Jenis</label><select id="d_type"><option value="infaq">Infaq</option><option value="zakat">Zakat</option><option value="sedekah">Sedekah</option><option value="wakaf">Wakaf</option><option value="other">Lainnya</option></select></div><div><label>Jumlah (Rp) *</label><input id="d_amount" type="number" min="1"></div><div><label>Rekening tujuan</label><select id="d_account"></select></div><div><label>Metode pembayaran</label><input id="d_method" placeholder="Tunai / transfer / QRIS"></div><div class="field full"><label>Catatan</label><textarea id="d_notes"></textarea></div></div><button onclick="saveDonation()">SIMPAN INFAQ</button><div id="donationsMsg" class="msg hidden"></div><div id="donationsTable"></div></section>
+<section id="donationsPage" class="page panel hidden"><h2>Catat Infaq</h2><div class="formgrid"><div><label>Tanggal</label><input id="d_date" type="datetime-local"></div><div><label>Nama pemberi (opsional)</label><input id="d_donor"></div><div><label>Jenis</label><select id="d_type"><option value="infaq">Infaq</option><option value="zakat">Zakat</option><option value="sedekah">Sedekah</option><option value="wakaf">Wakaf</option><option value="other">Lainnya</option></select></div><div><label>Jumlah (₩ Won) *</label><input id="d_amount" type="number" min="1"></div><div><label>Rekening tujuan</label><select id="d_account"></select></div><div><label>Metode pembayaran</label><input id="d_method" placeholder="Tunai / transfer / QRIS"></div><div class="field full"><label>Catatan</label><textarea id="d_notes"></textarea></div></div><button onclick="saveDonation()">SIMPAN INFAQ</button><div id="donationsMsg" class="msg hidden"></div><div id="donationsTable"></div></section>
 
-<section id="mosqueIncomePage" class="page panel hidden"><h2>Pemasukan Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="mi_date" type="date"></div><div><label>Pilih sumber pemasukan *</label><select id="mi_type"><option value="other" data-source="Jamaah">Infaq dari Jamaah</option><option value="warung_transfer" data-source="Warung Pahala">Transfer dari Warung Pahala</option><option value="other" data-source="Lainnya">Pemasukan lainnya</option></select></div><div><label>Jumlah (Rp) *</label><input id="mi_amount" type="number" min="1" inputmode="numeric" placeholder="Masukkan nominal"></div><div class="field full"><label>Deskripsi (opsional)</label><textarea id="mi_desc" placeholder="Catatan tambahan jika diperlukan"></textarea></div></div><button onclick="saveMosqueIncome()">SIMPAN PEMASUKAN</button><div id="mosqueIncomeMsg" class="msg hidden"></div><div id="mosqueIncomeTable"></div></section>
+<section id="mosqueIncomePage" class="page panel hidden"><h2>Pemasukan Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="mi_date" type="date"></div><div><label>Pilih sumber pemasukan *</label><select id="mi_type"><option value="other" data-source="Jamaah">Infaq dari Jamaah</option><option value="warung_transfer" data-source="Warung Pahala">Transfer dari Warung Pahala</option><option value="other" data-source="Lainnya">Pemasukan lainnya</option></select></div><div><label>Jumlah (₩ Won) *</label><input id="mi_amount" type="number" min="1" inputmode="numeric" placeholder="Masukkan nominal"></div><div class="field full"><label>Deskripsi (opsional)</label><textarea id="mi_desc" placeholder="Catatan tambahan jika diperlukan"></textarea></div></div><button onclick="saveMosqueIncome()">SIMPAN PEMASUKAN</button><div id="mosqueIncomeMsg" class="msg hidden"></div><div id="mosqueIncomeTable"></div></section>
 
-<section id="mosqueExpensePage" class="page panel hidden"><h2>Pengeluaran Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="me_date" type="date"></div><div><label>Kategori</label><input id="me_cat"></div><div class="field full"><label>Deskripsi *</label><textarea id="me_desc"></textarea></div><div><label>Jumlah (Rp) *</label><input id="me_amount" type="number" min="1"></div></div><button onclick="saveMosqueExpense()">SIMPAN PENGELUARAN</button><div id="mosqueExpenseMsg" class="msg hidden"></div><div id="mosqueExpenseTable"></div></section>
+<section id="mosqueExpensePage" class="page panel hidden"><h2>Pengeluaran Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="me_date" type="date"></div><div><label>Kategori</label><input id="me_cat"></div><div class="field full"><label>Deskripsi *</label><textarea id="me_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="me_amount" type="number" min="1"></div></div><button onclick="saveMosqueExpense()">SIMPAN PENGELUARAN</button><div id="mosqueExpenseMsg" class="msg hidden"></div><div id="mosqueExpenseTable"></div></section>
 
-<section id="warungExpensePage" class="page panel hidden"><h2>Konsumsi & Pengeluaran Warung Bulan Ini</h2><p class="small">Catat pengeluaran operasional, konsumsi jamaah, dan konsumsi penghuni. Rinciannya dihitung dalam laporan bulanan Warung dan dibaca sebagai informasi pada laporan Masjid.</p><div class="formgrid"><div><label>Tanggal</label><input id="we_date" type="date"></div><div><label>Jenis pengeluaran *</label><select id="we_cat"><option value="operasional">Operasional Warung</option><option value="konsumsi_jamaah">Konsumsi Jamaah</option><option value="konsumsi_penghuni">Konsumsi Penghuni</option></select></div><div class="field full"><label>Deskripsi *</label><textarea id="we_desc"></textarea></div><div><label>Jumlah (Rp) *</label><input id="we_amount" type="number" min="1"></div><div class="field full"><label>Catatan</label><textarea id="we_notes"></textarea></div></div><button onclick="saveWarungExpense()">SIMPAN BIAYA WARUNG</button><div id="warungExpenseMsg" class="msg hidden"></div><div id="warungExpenseTable"></div></section>
+<section id="warungExpensePage" class="page panel hidden"><h2>Konsumsi & Pengeluaran Warung Bulan Ini</h2><p class="small">Catat pengeluaran operasional, konsumsi jamaah, dan konsumsi penghuni. Rinciannya dihitung dalam laporan bulanan Warung dan dibaca sebagai informasi pada laporan Masjid.</p><div class="formgrid"><div><label>Tanggal</label><input id="we_date" type="date"></div><div><label>Jenis pengeluaran *</label><select id="we_cat"><option value="operasional">Operasional Warung</option><option value="konsumsi_jamaah">Konsumsi Jamaah</option><option value="konsumsi_penghuni">Konsumsi Penghuni</option></select></div><div class="field full"><label>Deskripsi *</label><textarea id="we_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="we_amount" type="number" min="1"></div><div class="field full"><label>Catatan</label><textarea id="we_notes"></textarea></div></div><button onclick="saveWarungExpense()">SIMPAN BIAYA WARUNG</button><div id="warungExpenseMsg" class="msg hidden"></div><div id="warungExpenseTable"></div></section>
 
 <section id="reportsPage" class="page panel hidden">
 <div id="mosqueReportChoices" class="hidden">
@@ -194,7 +194,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <input id="ledgerInDate" type="date">
 <label>Keterangan pemasukan</label>
 <input id="ledgerInName" placeholder="Ketik keterangan sendiri">
-<label>Nominal (Rp)</label>
+<label>Nominal (₩ Won)</label>
 <input id="ledgerInAmount" type="number" min="1">
 <input id="ledgerInId" type="hidden">
 <div class="toolbar">
@@ -214,7 +214,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </select>
 <label>Keterangan pengeluaran</label>
 <input id="ledgerOutName" placeholder="Ketik keterangan sendiri">
-<label>Nominal (Rp)</label>
+<label>Nominal (₩ Won)</label>
 <input id="ledgerOutAmount" type="number" min="1">
 <input id="ledgerOutId" type="hidden">
 <div class="toolbar">
@@ -266,10 +266,10 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div><label>Jenis laporan</label><select id="r_type" disabled><option value="warung" selected>Warung Pahala</option></select></div>
 <div><label>Judul laporan *</label><input id="r_title" placeholder="Contoh: Laporan Infaq Desember 2026"></div>
 <div class="field full"><label>Ringkasan laporan</label><textarea id="r_summary" placeholder="Tuliskan ringkasan pemasukan, pengeluaran, dan kegiatan bulan ini."></textarea></div>
-<div><label>Saldo awal periode (Rp)</label><input id="r_opening" type="number" min="0" step="1" value="0"></div>
-<div><label>Total pemasukan (Rp)</label><input id="r_income" type="number" min="0" step="1" value="0"></div>
-<div><label>Total pengeluaran (Rp)</label><input id="r_expense" type="number" min="0" step="1" value="0"></div>
-<div><label>Saldo akhir (Rp)</label><input id="r_balance" type="number" step="1" value="0"></div>
+<div><label>Saldo awal periode (₩ Won)</label><input id="r_opening" type="number" min="0" step="1" value="0"></div>
+<div><label>Total pemasukan (₩ Won)</label><input id="r_income" type="number" min="0" step="1" value="0"></div>
+<div><label>Total pengeluaran (₩ Won)</label><input id="r_expense" type="number" min="0" step="1" value="0"></div>
+<div><label>Saldo akhir (₩ Won)</label><input id="r_balance" type="number" step="1" value="0"></div>
 <div><label>Status publikasi</label><select id="r_publish"><option value="false">Draft / belum dipublikasikan</option><option value="true">Publikasikan ke website</option></select></div>
 </div>
 <div class="toolbar"><button type="button" class="secondary" onclick="calculateMonthlyReport()">HITUNG ULANG OTOMATIS</button><button id="saveReportBtn" onclick="saveReport()">SIMPAN LAPORAN</button><button class="secondary" onclick="resetReportForm()">KOSONGKAN FORM</button><button class="secondary" onclick="loadReports()">MUAT ULANG DAFTAR</button></div>
@@ -320,7 +320,7 @@ function restoreAdminNavigation(state){
   persistAdminNavigation(getAdminNavigationState());
  }finally{restoringAdminNavigation=false}
 }
-const money=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const money=n=>"₩"+Number(n||0).toLocaleString("ko-KR");
 const today=()=>new Date().toLocaleDateString("en-CA");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function msg(id,text,error=false){const el=$(id);if(!el)return;el.textContent=text;el.classList.remove("hidden","error","ok");el.classList.add(error?"error":"ok")}
