@@ -119,11 +119,17 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <section id="productsPage" class="page panel hidden">
 <h2>Produk & Stok Warung</h2><div id="productsMsg" class="msg hidden"></div>
 <div class="formgrid">
-<div class="field"><label>Kode produk</label><input id="p_code" placeholder="Opsional"></div>
 <div class="field"><label>Nama produk *</label><input id="p_name" placeholder="Nama produk"></div>
-<div class="field"><label>Kategori</label><select id="p_category"><option value="">Tanpa kategori</option></select></div>
+<div class="field"><label>Kategori</label><select id="p_category">
+<option value="">Pilih kategori</option>
+<option value="Makanan pokok">Makanan pokok</option>
+<option value="Makanan cemilan/jajanan">Makanan cemilan/jajanan</option>
+<option value="Minuman">Minuman</option>
+<option value="Obat">Obat</option>
+<option value="Bumbu">Bumbu</option>
+<option value="Lainnya">Lainnya</option>
+</select></div>
 <div class="field"><label>Satuan</label><input id="p_unit" value="pcs"></div>
-<div class="field"><label>Harga beli</label><input id="p_buy" type="number" min="0" value="0"></div>
 <div class="field"><label>Harga jual</label><input id="p_sell" type="number" min="0" value="0"></div>
 <div class="field"><label>Stok awal / koreksi stok</label><input id="p_stock" type="number" min="0" step="0.01" value="0"></div>
 <div class="field"><label>Batas stok minimum</label><input id="p_min" type="number" min="0" step="0.01" value="0"></div>
@@ -524,7 +530,27 @@ async function saveAccountDetails(){
  msg("accountsMsg","Rekening berhasil diperbarui.");await loadAccountsTable();await loadAccounts();await refreshDashboard();
 }
 function table(headers,rows){if(!rows.length)return'<p class="small">Belum ada data.</p>';return'<div class="tablewrap"><table><thead><tr>'+headers.map(h=>`<th>${esc(h)}</th>`).join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join("")+'</tr>').join("")+'</tbody></table></div>'}
-async function loadCategories(){const {data,error}=await db.from("categories").select("id,category_name").order("category_name");if(!error)categories=data||[];const s=$("p_category");if(s)s.innerHTML='<option value="">Tanpa kategori</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.category_name)}</option>`).join("")}
+const PRODUCT_CATEGORY_OPTIONS=["Makanan pokok","Makanan cemilan/jajanan","Minuman","Obat","Bumbu","Lainnya"];
+async function loadCategories(){
+ const {data,error}=await db.from("categories").select("id,category_name").order("category_name");
+ if(error){console.error("Gagal memuat kategori:",error);return}
+ categories=data||[];
+ const s=$("p_category");
+ if(s){
+  const selected=s.value;
+  s.innerHTML='<option value="">Pilih kategori</option>'+PRODUCT_CATEGORY_OPTIONS.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join("");
+  if(selected)s.value=selected;
+ }
+}
+async function resolveProductCategoryId(categoryName){
+ if(!categoryName)return null;
+ const existing=categories.find(c=>String(c.category_name).trim().toLowerCase()===categoryName.trim().toLowerCase());
+ if(existing)return existing.id;
+ const {data,error}=await db.from("categories").insert({category_name:categoryName}).select("id,category_name").single();
+ if(error)throw error;
+ categories.push(data);
+ return data.id;
+}
 async function loadProducts(){
  const {data,error}=await db.from("products").select("*,categories(category_name)").order("product_name");
  if(error){$("productsTable").textContent="Gagal memuat: "+error.message;return}
@@ -532,15 +558,13 @@ async function loadProducts(){
  const visibleProducts=products.filter(p=>{if(!p.is_active)return false;if(stockFilter==="empty")return Number(p.current_stock||0)<=0;if(stockFilter==="low")return Number(p.current_stock||0)>0&&Number(p.current_stock||0)<=Number(p.minimum_stock||0);return true;});
  $("productsTable").innerHTML=
  '<div class="tablewrap"><table><thead><tr>'+
- ["Kode","Produk","Kategori","Stok","Min.","Harga beli","Harga jual","Status","Aksi"].map(h=>`<th>${esc(h)}</th>`).join("")+
+ ["Produk","Kategori","Stok","Min.","Harga jual","Status","Aksi"].map(h=>`<th>${esc(h)}</th>`).join("")+
  '</tr></thead><tbody>'+
  visibleProducts.map(p=>`<tr>
- <td>${esc(p.product_code||"-")}</td>
  <td>${esc(p.product_name)}</td>
  <td>${esc(p.categories?.category_name||"-")}</td>
  <td>${esc(p.current_stock)}</td>
  <td>${esc(p.minimum_stock)}</td>
- <td>${money(p.purchase_price)}</td>
  <td>${money(p.selling_price)}</td>
  <td>${p.is_active?"Aktif":"Nonaktif"}</td>
  <td><button class="secondary" onclick="editProduct('${esc(p.id)}')">EDIT</button></td>
@@ -552,11 +576,13 @@ function editProduct(id){
  const p=products.find(x=>String(x.id)===String(id));
  if(!p)return alert("Produk tidak ditemukan.");
  $("p_id").value=p.id;
- $("p_code").value=p.product_code||"";
  $("p_name").value=p.product_name||"";
- $("p_category").value=p.category_id||"";
+ const existingCategory=p.categories?.category_name||"";
+ if(existingCategory&&!PRODUCT_CATEGORY_OPTIONS.includes(existingCategory)&&![...$("p_category").options].some(o=>o.value===existingCategory)){
+  const legacyOption=document.createElement("option");legacyOption.value=existingCategory;legacyOption.textContent=existingCategory;$("p_category").appendChild(legacyOption);
+ }
+ $("p_category").value=existingCategory;
  $("p_unit").value=p.unit||"pcs";
- $("p_buy").value=p.purchase_price??0;
  $("p_sell").value=p.selling_price??0;
  $("p_stock").value=p.current_stock??0;
  $("p_min").value=p.minimum_stock??0;
@@ -567,7 +593,7 @@ function editProduct(id){
  window.scrollTo({top:$("productsPage").offsetTop-70,behavior:"smooth"});
 }
 function resetProduct(){
- ["p_id","p_code","p_name","p_buy","p_sell","p_stock","p_min","p_desc"].forEach(id=>$(id).value="");
+ ["p_id","p_name","p_sell","p_stock","p_min","p_desc"].forEach(id=>$(id).value="");
  $("p_unit").value="pcs";
  $("p_active").value="true";
  $("p_category").value="";
@@ -579,19 +605,22 @@ async function saveProduct(){
  const name=$("p_name").value.trim();
  if(!name)return alert("Nama produk wajib diisi.");
  const stock=Number($("p_stock").value);
- const buy=Number($("p_buy").value);
  const sell=Number($("p_sell").value);
  const min=Number($("p_min").value);
- if([stock,buy,sell,min].some(n=>!Number.isFinite(n)||n<0)){
+ if([stock,sell,min].some(n=>!Number.isFinite(n)||n<0)){
   return alert("Stok dan harga tidak boleh negatif atau tidak valid.");
  }
  const id=$("p_id").value;
+ const categoryName=$("p_category").value;
+ let categoryId=null;
+ try{categoryId=await resolveProductCategoryId(categoryName)}catch(e){return msg("productsMsg","Gagal menyimpan kategori: "+e.message,true)}
+ const existingProduct=id?products.find(p=>String(p.id)===String(id)):null;
  const payload={
-  product_code:$("p_code").value.trim()||null,
+  product_code:existingProduct?.product_code??null,
   product_name:name,
-  category_id:$("p_category").value||null,
+  category_id:categoryId,
   unit:$("p_unit").value.trim()||"pcs",
-  purchase_price:buy,
+  purchase_price:existingProduct?.purchase_price??0,
   selling_price:sell,
   current_stock:stock,
   minimum_stock:min,
