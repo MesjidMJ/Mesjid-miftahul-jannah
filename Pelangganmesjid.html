@@ -49,7 +49,35 @@ let products=[],categories=[],cart=JSON.parse(localStorage.getItem('wp_cart')||'
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function openPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id)?.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function openPage(id,options={}){
+ const target=$(id);if(!target||!target.classList.contains('page'))return;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ target.classList.add('active');
+ try{sessionStorage.setItem('wp_last_page',id)}catch(e){}
+ if(!options.fromPop){
+  const current=history.state&&history.state.page;
+  if(current!==id)history.pushState({page:id},'',`#${id}`);
+ }
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function restoreLastPage(){
+ let page='home';
+ const statePage=history.state&&history.state.page;
+ let saved='';try{saved=sessionStorage.getItem('wp_last_page')||''}catch(e){}
+ const hash=location.hash.replace(/^#/, '');
+ const candidate=statePage||hash||saved;
+ if(candidate&&$(candidate)?.classList.contains('page'))page=candidate;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(page).classList.add('active');
+ try{sessionStorage.setItem('wp_last_page',page)}catch(e){}
+ if(!history.state||!history.state.page)history.replaceState({page},'',`#${page}`);
+}
+window.addEventListener('popstate',event=>{
+ const page=event.state&&event.state.page;
+ if(page&&$(page)?.classList.contains('page'))openPage(page,{fromPop:true});
+ else restoreLastPage();
+});
+restoreLastPage();
 function openWarungPriceList(){openPage('products');loadProducts()}
 async function copyNumber(number,btn){if(!number)return;try{await navigator.clipboard.writeText(String(number));const old=btn.textContent;btn.textContent='TERSALIN ✓';setTimeout(()=>btn.textContent=old,1600)}catch(e){const t=document.createElement('textarea');t.value=number;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();btn.textContent='TERSALIN ✓';setTimeout(()=>btn.textContent='SALIN NOMOR',1600)}}
 function accountCard(a){return `<article class="account"><h3>${esc(a.account_name||'Rekening Masjid')}</h3><p>${esc(a.bank_name||'')}</p><p>Atas nama: ${esc(a.account_holder||'')}</p><div class="copyrow"><span class="account-number">${esc(a.account_number||'Nomor belum diisi')}</span>${a.account_number?`<button class="copybtn" onclick="copyNumber('${esc(a.account_number)}',this)">SALIN NOMOR</button>`:''}</div></article>`}
