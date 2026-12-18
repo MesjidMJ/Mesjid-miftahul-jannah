@@ -22,7 +22,7 @@ textarea{min-height:80px;resize:vertical}button{border:0;border-radius:8px;backg
 button.secondary{background:#e9efeb;color:#234438}button.danger{background:var(--red)}button:disabled{opacity:.55}
 .hidden{display:none!important}.muted,.small{color:var(--muted)}.small{font-size:12px;line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat-click{cursor:pointer;border:2px solid #d4a72c}.stat{background:var(--green2);border:1px solid #d5e8dc;border-radius:10px;padding:13px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:6px;overflow-wrap:anywhere}
+.stat-click{cursor:pointer;border:2px solid #d4a72c;transition:transform .15s,box-shadow .15s}.stat-click:hover{transform:translateY(-2px);box-shadow:0 4px 12px #163b2b18}#warungDashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-check-card{margin-top:12px;border:2px dashed #b8c9bf;border-radius:12px;padding:18px;text-align:center;background:#f8fbf9;color:var(--ink)}.customer-check-card strong{display:block;font-size:18px;margin-bottom:5px}.customer-check-card span{font-size:12px;color:var(--muted)}.stock-page-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.stock-filter-title{margin:0 0 10px}.stat{background:var(--green2);border:1px solid #d5e8dc;border-radius:10px;padding:13px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:6px;overflow-wrap:anywhere}
 nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}nav button{margin:0;min-height:52px;background:#fff;color:var(--ink);border:1px solid var(--line);text-align:left}nav button.active{background:var(--green);color:white}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.toolbar button{margin:0}
 .tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:580px;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f5f8f6}
@@ -59,8 +59,9 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <p class="small">Pilih dashboard yang ingin dibuka. Login tetap menggunakan akun yang sama.</p>
 <div class="grid">
 <button style="min-height:90px;font-size:17px" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG<br><small>Dashboard Warung Pahala</small></button>
-<button style="min-height:90px;font-size:17px" onclick="chooseAdminView('masjid')">🕌 ADMIN MASJID<br><small>Dashboard Infaq Masjid</small></button>
+<button style="min-height:90px;font-size:17px" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID<br><small>Dashboard Infaq Masjid</small></button>
 </div>
+<div class="customer-check-card"><strong>👥 PERIKSA PELANGGAN</strong><span>Menu untuk melihat pesanan pelanggan melalui website — segera hadir.</span></div>
 </section>
 <section id="announcementAdmin" class="panel">
 <h2>📢 Pengumuman & Kegiatan Masjid</h2>
@@ -78,16 +79,16 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </section>
 <div class="panel" style="text-align:center"><button class="secondary" onclick="logout()">LOGOUT</button></div>
 <div id="adminWorkspace" class="hidden">
-<div class="panel">
+<div class="panel" id="dashboardSummaryPanel">
 <h2 id="welcome">Selamat datang</h2><div class="small hidden" id="roleLabel"></div>
 <div id="warungDashboard" class="hidden">
 <h3>Ringkasan Warung Pahala</h3>
 <div class="stats" style="margin-top:13px">
 <div class="stat"><span>Produk aktif Warung</span><strong id="statProducts">—</strong></div>
 <div class="stat stat-click" onclick="openStockFilter('low')"><span>Stok Menipis · klik untuk periksa</span><strong id="statLow">—</strong></div>
-<div class="stat stat-click" onclick="openStockFilter('empty')"><span>Produk Kosong · klik untuk periksa</span><strong id="statEmpty">—</strong></div>
 <div class="stat"><span>Saldo Warung Saat Ini</span><strong id="statWarung">—</strong></div>
 <div class="stat"><span>Saldo Bulan Lalu</span><strong id="statWarungBefore">—</strong></div>
+<div class="stat stat-click" onclick="openStockFilter('empty')"><span>Produk Kosong · klik untuk periksa</span><strong id="statEmpty">—</strong></div>
 </div>
 <div class="toolbar"><label for="warungMonth" style="margin:0">Lihat saldo bulan lalu:</label><input id="warungMonth" type="month" style="max-width:190px"><button class="secondary" onclick="refreshDashboard()">PERBARUI</button></div>
 <div id="dashMsg" class="small"></div>
@@ -105,7 +106,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <nav id="nav" class="hidden">
 
 <button class="active" data-page="dashboardPage" onclick="showPage('dashboardPage',this)">🏠 Dashboard</button>
-<button data-page="productsPage" onclick="showPage('productsPage',this)">📦 Periksa Stok Warung</button>
+<button data-page="productsPage" onclick="openAllStock(this)">📦 Periksa Stok Warung</button>
 <button data-page="categoriesPage" onclick="showPage('categoriesPage',this)">🏷️ Kategori</button>
 <button data-page="accountsPage" onclick="showPage('accountsPage',this)">🏦 Daftar Nomor Rekening</button>
 <button data-page="warungExpensePage" onclick="showPage('warungExpensePage',this)">🍱 Konsumsi Jamaah & Penghuni Bulan Ini</button>
@@ -117,7 +118,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <section id="dashboardPage" class="page hidden"></section>
 
 <section id="productsPage" class="page panel hidden">
-<h2>Produk & Stok Warung</h2><div id="productsMsg" class="msg hidden"></div>
+<h2 id="productsPageTitle">Periksa Stok Warung</h2><div class="stock-page-toolbar"><button class="secondary" type="button" onclick="returnToWarungDashboard()">← KEMBALI KE DASHBOARD</button><button class="secondary" type="button" onclick="openAllStock()">TAMPILKAN SEMUA STOK</button></div><p id="stockFilterDescription" class="small stock-filter-title">Menampilkan seluruh produk aktif.</p><div id="productsMsg" class="msg hidden"></div>
 <div class="formgrid">
 <div class="field"><label>Nama produk *</label><input id="p_name" placeholder="Nama produk"></div>
 <div class="field"><label>Kategori</label><select id="p_category">
@@ -444,6 +445,12 @@ function showPage(id,button,skipHistory=false){
  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));target.classList.remove("hidden");
  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
  if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");
+ // Saat memeriksa stok, tampilkan halaman stok secara penuh tanpa kartu ringkasan dashboard.
+ $("dashboardSummaryPanel")?.classList.toggle("hidden",id==="productsPage");
+ if(id==="productsPage"){
+  $("productsPageTitle").textContent=stockFilter==="low"?"Produk dengan Stok Menipis":stockFilter==="empty"?"Produk Kosong":"Periksa Stok Warung";
+  $("stockFilterDescription").textContent=stockFilter==="low"?"Menampilkan produk aktif yang stoknya masih ada tetapi sudah mencapai batas minimum.":stockFilter==="empty"?"Menampilkan produk aktif yang stoknya sudah habis.":"Menampilkan seluruh produk aktif di Warung Pahala.";
+ }
  if(!skipHistory)recordAdminNavigation(true);
  loadPage(id);
 }
@@ -571,7 +578,9 @@ async function loadProducts(){
  </tr>`).join("")+
  '</tbody></table></div>';
 }
- function openStockFilter(kind){stockFilter=kind;showPage("productsPage");}
+ function openStockFilter(kind){stockFilter=kind==="empty"?"empty":"low";showPage("productsPage");}
+function openAllStock(button=null){stockFilter="all";showPage("productsPage",button);}
+function returnToWarungDashboard(){stockFilter="all";showPage("dashboardPage");}
 function editProduct(id){
  const p=products.find(x=>String(x.id)===String(id));
  if(!p)return alert("Produk tidak ditemukan.");
