@@ -68,7 +68,13 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button style="min-height:90px;font-size:17px" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG<br><small>Dashboard Warung Pahala</small></button>
 <button style="min-height:90px;font-size:17px" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID<br><small>Dashboard Infaq Masjid</small></button>
 </div>
-<div class="customer-check-card"><strong>👥 PERIKSA PELANGGAN</strong><span>Menu untuk melihat pesanan pelanggan melalui website — segera hadir.</span></div>
+<button type="button" class="customer-check-card" style="width:100%;cursor:pointer" onclick="openCustomerOrders()"><strong>👥 PERIKSA PESANAN PELANGGAN</strong><span>Lihat pesanan masuk dari website, konfirmasi, dan ubah status pesanan.</span></button>
+</section>
+
+<section id="customerOrdersAdmin" class="panel hidden">
+ <div class="toolbar"><button class="secondary" onclick="closeCustomerOrders()">← KEMBALI KE PILIHAN ADMIN</button><button onclick="loadCustomerOrders()">MUAT ULANG PESANAN</button></div>
+ <h2>👥 Periksa Pesanan Pelanggan</h2><p class="small">Pesanan yang dikirim dari website pelanggan tampil di sini. Perubahan status dan catatan akan terlihat pada menu Periksa Pesananku.</p>
+ <div id="customerOrdersMsg" class="msg hidden"></div><div id="customerOrdersList"><p class="small">Memuat pesanan...</p></div>
 </section>
 <section id="announcementAdmin" class="panel">
 <h2>📢 Pengumuman & Kegiatan Masjid</h2>
@@ -472,6 +478,23 @@ function configureWarungNavigation(view){
 
 function backToAdminChoice(skipHistory=false){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");if(!skipHistory)recordAdminNavigation(true)}
 async function logout(){const key=adminNavKey();await db.auth.signOut();if(key){try{localStorage.removeItem(key)}catch(e){}}currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden");history.replaceState(null,"",location.href)}
+
+async function openCustomerOrders(){
+ if(!currentUser||!currentAdmin)return alert('Silakan login sebagai Admin terlebih dahulu.');
+ $('adminChoice').classList.add('hidden');$('announcementAdmin').classList.add('hidden');$('adminWorkspace').classList.add('hidden');$('nav').classList.add('hidden');$('customerOrdersAdmin').classList.remove('hidden');$('headerActions').classList.add('hidden');
+ await loadCustomerOrders();
+}
+function closeCustomerOrders(){$('customerOrdersAdmin').classList.add('hidden');$('adminChoice').classList.remove('hidden');$('announcementAdmin').classList.remove('hidden')}
+async function loadCustomerOrders(){
+ $('customerOrdersList').innerHTML='<p class="small">Memuat pesanan...</p>';
+ const {data,error}=await db.from('customer_orders').select('*').order('created_at',{ascending:false}).limit(200);
+ if(error){$('customerOrdersList').innerHTML='<div class="msg error">Gagal memuat pesanan: '+esc(error.message)+'<br>Pastikan SQL tabel dan kebijakan akses sudah dijalankan di Supabase.</div>';return}
+ const rows=data||[];if(!rows.length){$('customerOrdersList').innerHTML='<p class="small">Belum ada pesanan pelanggan yang masuk.</p>';return}
+ const labels={menunggu:'Menunggu konfirmasi',dikonfirmasi:'Dikonfirmasi',diproses:'Sedang diproses',siap_diambil:'Siap diambil / dikirim',selesai:'Selesai',ditolak:'Ditolak',dibatalkan:'Dibatalkan'};
+ $('customerOrdersList').innerHTML=rows.map(o=>`<article class="announcement-item"><h3>${esc(o.tracking_code)} · ${esc(o.customer_name)}</h3><div class="small">${new Date(o.created_at).toLocaleString('id-ID')} · ${esc(o.customer_phone)}</div><p>${esc(o.customer_address||'Tanpa alamat')}</p>${(o.items||[]).map(i=>`<div class="small">${esc(i.product_name)} × ${esc(i.quantity)} ${esc(i.unit||'')} — ${money(i.line_total)}</div>`).join('')}<p><b>Total: ${money(o.total_amount)}</b></p><label>Status pesanan</label><select id="orderStatus_${esc(o.id)}">${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${o.status===v?'selected':''}>${l}</option>`).join('')}</select><label>Catatan / konfirmasi untuk pelanggan</label><textarea id="orderNote_${esc(o.id)}" rows="2" placeholder="Contoh: Pesanan diterima, silakan menunggu.">${esc(o.admin_note||'')}</textarea><div class="toolbar"><button onclick="saveCustomerOrder('${esc(o.id)}')">SIMPAN KONFIRMASI</button></div></article>`).join('');
+}
+async function saveCustomerOrder(id){const status=$('orderStatus_'+id).value,note=$('orderNote_'+id).value.trim();const {error}=await db.from('customer_orders').update({status,admin_note:note,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('Gagal menyimpan konfirmasi: '+error.message);return}msg('customerOrdersMsg','Konfirmasi pesanan berhasil disimpan.');await loadCustomerOrders()}
+
 const ANNOUNCEMENT_KEY="public_announcements";
 let announcements=[];
 function resetAnnouncementForm(){["ann_id","ann_title","ann_date","ann_time","ann_desc"].forEach(id=>$(id).value="");$("ann_published").value="true";hideMsg("announcementMsg")}
