@@ -1,3 +1,32 @@
+dan Sisa Hutang.
+Laporan keuangan Warung
+Laporan mencakup:
+- Saldo awal.
+- Pemasukan penjualan.
+- Rincian pengeluaran berdasarkan kategori.
+- Catatan hutang piutang.
+- Saldo akhir.
+- Tanda tangan Amir dan Bendahara Warung.
+Pengaturan tanda tangan Warung memakai penyimpanan terpisah, sehingga tidak menimpa tanda tangan laporan Bendahara Masjid.
+File revisi
+Kode Admin Warung terbaru
+Unduh kode Admin Warung (TXT)
+SQL tabel Hutang Piutang
+Unduh SQL Hutang Piutang Warung
+Penting: Sebelum menggunakan fitur Hutang Piutang, jalankan SQL tersebut satu kali di Supabase → SQL Editor. SQL itu membuat tabel baru warung_debts, tanpa menghapus atau mengubah tabel dan data lama.
+
+Kode sudah direvisi dan diperiksa secara sintaks, tetapi belum diuji langsung terhadap database Supabase atau website yang sedang online. Jadi, jangan langsung menganggap semua fitur sudah aktif sebelum SQL dijalankan dan dites.
+Admin-Warung-revisi-input-pengeluaran.txtSQL-tabel-hutang-piutang-warung.txt
+This might also interest you.
+Ad
+Ad options
+Learn more
+
+
+Think
+
+      Admin Warung revisi input pengeluaran
+ 
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -43,6 +72,11 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .ledger-table-card small{font-size:12px;font-weight:normal;line-height:1.4}
 @media(max-width:480px){.ledger-choice-grid{gap:8px}.ledger-choice{font-size:13px;padding:13px 7px;min-height:115px}}
 @media(min-width:700px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}nav{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.ledger-table-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ledger-table-card{min-height:112px;padding:16px;border:1px solid var(--line,#cbd5d1);border-radius:12px;background:var(--card,#fff);color:inherit;text-align:center;cursor:pointer;font:inherit}
+.ledger-table-card b{display:block;margin:7px 0;font-size:14px}
+.ledger-table-card small{display:block;opacity:.78;font-size:12px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -172,7 +206,40 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 
 <section id="mosqueExpensePage" class="page panel hidden"><h2>Pengeluaran Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="me_date" type="date"></div><div><label>Kategori</label><input id="me_cat"></div><div class="field full"><label>Deskripsi *</label><textarea id="me_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="me_amount" type="number" min="1"></div></div><button onclick="saveMosqueExpense()">SIMPAN PENGELUARAN</button><div id="mosqueExpenseMsg" class="msg hidden"></div><div id="mosqueExpenseTable"></div></section>
 
-<section id="warungExpensePage" class="page panel hidden"><h2>Input Pengeluaran Warung Bulan Ini</h2><p class="small">Catat pengeluaran Warung Pahala. Rinciannya dihitung dalam laporan bulanan Warung dan dibaca sebagai informasi pada laporan Masjid.</p><div class="formgrid"><div><label>Tanggal</label><input id="we_date" type="date"></div><div><label>Jenis pengeluaran *</label><select id="we_cat"><option value="konsumsi_jamaah">Konsumsi Jamaah MJ</option><option value="konsumsi_penghuni">Konsumsi Penghuni Tetap</option><option value="operasional">Operasional Warung</option></select></div><div class="field full"><label>Deskripsi *</label><textarea id="we_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="we_amount" type="number" min="1"></div><div class="field full"><label>Catatan</label><textarea id="we_notes"></textarea></div></div><button onclick="saveWarungExpense()">SIMPAN BIAYA WARUNG</button><div id="warungExpenseMsg" class="msg hidden"></div><div id="warungExpenseTable"></div></section>
+<section id="warungExpensePage" class="page panel hidden">
+<h2>Input Pengeluaran Warung Bulan Ini</h2>
+<p class="small">Pilih jenis pencatatan terlebih dahulu. Setiap formulir dibuka secara terpisah agar pencatatan lebih mudah.</p>
+<div id="warungInputCards" class="ledger-table-cards">
+<button class="ledger-table-card expense" type="button" onclick="openWarungInput('belanja')">🛒<br><b>CATAT PENGELUARAN BELANJA WARUNG</b><small>Pembelian stok dan kebutuhan warung</small></button>
+<button class="ledger-table-card expense" type="button" onclick="openWarungInput('jamaah')">🍱<br><b>CATAT KONSUMSI JAMAAH</b><small>Pengeluaran konsumsi jamaah</small></button>
+<button class="ledger-table-card expense" type="button" onclick="openWarungInput('penghuni')">🍽️<br><b>CATAT KONSUMSI PENGHUNI TETAP</b><small>Pengeluaran konsumsi penghuni tetap</small></button>
+<button class="ledger-table-card" type="button" onclick="openWarungInput('hutang')">🧾<br><b>CATAT HUTANG PIUTANG</b><small>Nama, nominal bayar, dan sisa hutang</small></button>
+</div>
+<div id="warungInputPanel" class="panel hidden" style="margin-top:16px">
+<div class="toolbar"><button class="secondary" type="button" onclick="closeWarungInput()">← KEMBALI KE PILIHAN PENCATATAN</button></div>
+<h3 id="warungInputTitle">Catat Pengeluaran</h3>
+<div id="warungExpenseFormPanel" class="hidden">
+<div class="formgrid"><div><label>Tanggal *</label><input id="we_date" type="date"></div><div class="field full"><label>Deskripsi *</label><textarea id="we_desc" placeholder="Contoh: belanja beras, minyak, dan kebutuhan lainnya"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="we_amount" type="number" min="1" inputmode="numeric"></div><div class="field full"><label>Catatan (opsional)</label><textarea id="we_notes"></textarea></div></div>
+<button type="button" onclick="saveWarungExpense()">SIMPAN CATATAN PENGELUARAN</button><div id="warungExpenseMsg" class="msg hidden"></div>
+</div>
+<div id="warungDebtFormPanel" class="hidden">
+<div class="formgrid"><div class="field full"><label>Nama *</label><input id="wd_name" type="text" maxlength="150" placeholder="Nama orang"></div><div><label>Nominal Bayar (₩ Won) *</label><input id="wd_paid" type="number" min="0" inputmode="numeric"></div><div><label>Sisa Hutang (angka saja) *</label><input id="wd_remaining" type="number" min="0" inputmode="numeric" placeholder="Contoh: 50000"></div></div>
+<button type="button" onclick="saveWarungDebt()">SIMPAN HUTANG PIUTANG</button><div id="warungDebtMsg" class="msg hidden"></div><div id="warungDebtTable"></div>
+</div>
+</div>
+<div id="warungExpenseTable" style="margin-top:16px"></div>
+<div class="panel" style="margin-top:20px">
+<h3>Buat/Jadikan Laporan Keuangan Warung Bulan Ini</h3>
+<p class="small">Laporan merangkum pemasukan penjualan, pengeluaran belanja warung, konsumsi jamaah, konsumsi penghuni tetap, serta catatan hutang piutang.</p>
+<div class="formgrid"><div><label>Bulan laporan</label><input id="warungReportMonth" type="month"></div></div>
+<div class="ledger-table-cards" style="margin:12px 0">
+<button class="ledger-table-card" type="button" onclick="openSignerEditor('warung_amir')">✍️<br><b>EDIT TANDA TANGAN AMIR WARUNG</b><small>Nama dan tanda tangan khusus laporan Warung</small></button>
+<button class="ledger-table-card" type="button" onclick="openSignerEditor('warung_treasurer')">✍️<br><b>EDIT TANDA TANGAN BENDAHARA WARUNG</b><small>Nama dan tanda tangan khusus laporan Warung</small></button>
+</div>
+<button type="button" onclick="buildWarungMonthlyReport()">BUAT / CETAK LAPORAN KEUANGAN WARUNG BULAN INI</button>
+<div id="warungReportMsg" class="msg hidden"></div>
+</div>
+</section>
 
 <section id="reportsPage" class="page panel hidden">
 <div id="mosqueReportChoices" class="hidden">
@@ -458,7 +525,7 @@ function showPage(id,button,skipHistory=false){
  if(!skipHistory)recordAdminNavigation(true);
  loadPage(id);
 }
-async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){$("mosqueMonth").value=new Date().toISOString().slice(0,7);await refreshDashboard()}}
+async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if($("warungReportMonth"))$("warungReportMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){$("mosqueMonth").value=new Date().toISOString().slice(0,7);await refreshDashboard()}}
 async function loadPage(id){
  if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
  if(id==="categoriesPage"){if(!requireRole("warung"))return;await loadCategoriesTable()}
@@ -466,7 +533,7 @@ async function loadPage(id){
  if(id==="donationsPage"){if(!requireRole("finance"))return;await loadDonations()}
  if(id==="mosqueIncomePage"){if(!requireRole("finance"))return;await loadMosqueIncome()}
  if(id==="mosqueExpensePage"){if(!requireRole("finance"))return;await loadMosqueExpenses()}
- if(id==="warungExpensePage"){if(!requireRole("warung"))return;await loadWarungExpenses()}
+ if(id==="warungExpensePage"){if(!requireRole("warung"))return;await loadWarungExpenses();await loadWarungDebts()}
  if(id==="reportsPage"){if(!requireRole("finance"))return;if(window.adminView==="masjid"){showReportMenu()}else await loadReports()}
  if(id==="archivePage"){if(!requireRole("finance"))return;await loadArchive()}
  if(id==="profilePage"){await loadProfile()}
@@ -662,6 +729,60 @@ async function loadMosqueExpenses(){const {data,error}=await db.from("mosque_exp
 async function saveMosqueExpense(){if(!requireRole("finance"))return;const desc=$("me_desc").value.trim(),amount=Number($("me_amount").value);if(!desc||!(amount>0))return alert("Isi deskripsi dan jumlah pengeluaran.");const {error}=await db.from("mosque_expenses").insert({expense_number:"MSK-OUT-"+Date.now(),expense_date:$("me_date").value||today(),category:$("me_cat").value.trim()||null,description:desc,amount,created_by:currentUser.id});if(error)return msg("mosqueExpenseMsg","Gagal: "+error.message,true);msg("mosqueExpenseMsg","Pengeluaran masjid tersimpan.");await loadMosqueExpenses();await refreshDashboard()}
 async function loadWarungExpenses(){const {data,error}=await db.from("warung_expenses").select("*").order("expense_date",{ascending:false}).limit(100);if(error){$("warungExpenseTable").textContent=error.message;return}$("warungExpenseTable").innerHTML=table(["Nomor","Tanggal","Kategori","Deskripsi","Jumlah"],(data||[]).map(x=>[x.expense_number,x.expense_date,x.category,x.description,money(x.amount)]))}
 async function saveWarungExpense(){if(!requireRole("warung"))return;const desc=$("we_desc").value.trim(),amount=Number($("we_amount").value);if(!desc||!(amount>0))return alert("Isi deskripsi dan jumlah biaya.");const {error}=await db.from("warung_expenses").insert({expense_number:"WRG-OUT-"+Date.now(),expense_date:$("we_date").value||today(),category:$("we_cat").value.trim()||null,description:desc,amount,notes:$("we_notes").value.trim()||null,created_by:currentUser.id});if(error)return msg("warungExpenseMsg","Gagal: "+error.message,true);msg("warungExpenseMsg","Biaya warung tersimpan.");await loadWarungExpenses();await refreshDashboard()}
+
+let activeWarungInput="";
+const warungInputConfig={belanja:{title:"Catat Pengeluaran Belanja Warung",category:"operasional"},jamaah:{title:"Catat Konsumsi Jamaah",category:"konsumsi_jamaah"},penghuni:{title:"Catat Konsumsi Penghuni Tetap",category:"konsumsi_penghuni"}};
+function openWarungInput(kind){
+ activeWarungInput=kind;$("warungInputCards").classList.add("hidden");$("warungInputPanel").classList.remove("hidden");
+ $("warungExpenseFormPanel").classList.toggle("hidden",kind==="hutang");$("warungDebtFormPanel").classList.toggle("hidden",kind!=="hutang");
+ $("warungInputTitle").textContent=kind==="hutang"?"Catat Hutang Piutang":warungInputConfig[kind].title;
+ if(kind!=="hutang"){$("we_date").value=today();["we_desc","we_amount","we_notes"].forEach(id=>$(id).value="");}
+ if(kind==="hutang"){["wd_name","wd_paid","wd_remaining"].forEach(id=>$(id).value="");loadWarungDebts();}
+ $("warungInputPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeWarungInput(){activeWarungInput="";$("warungInputPanel").classList.add("hidden");$("warungInputCards").classList.remove("hidden");}
+async function saveWarungExpense(){
+ if(!requireRole("warung"))return;const cfg=warungInputConfig[activeWarungInput];if(!cfg)return alert("Pilih jenis pencatatan terlebih dahulu.");
+ const desc=$("we_desc").value.trim(),amount=Number($("we_amount").value),date=$("we_date").value||today();
+ if(!desc||!(amount>0))return alert("Isi deskripsi dan jumlah biaya.");
+ const {error}=await db.from("warung_expenses").insert({expense_number:"WRG-OUT-"+Date.now(),expense_date:date,category:cfg.category,description:desc,amount,notes:$("we_notes").value.trim()||null,created_by:currentUser.id});
+ if(error)return msg("warungExpenseMsg","Gagal menyimpan: "+error.message,true);
+ msg("warungExpenseMsg","Catatan berhasil disimpan.");["we_desc","we_amount","we_notes"].forEach(id=>$(id).value="");await loadWarungExpenses();await refreshDashboard();
+}
+async function loadWarungDebts(){
+ const el=$("warungDebtTable");if(!el)return;const {data,error}=await db.from("warung_debts").select("id,person_name,amount_paid,remaining_debt,created_at").order("created_at",{ascending:false}).limit(200);
+ if(error){el.innerHTML='<p class="small">Gagal memuat hutang piutang: '+esc(error.message)+'. Pastikan SQL tabel warung_debts sudah dijalankan.</p>';return;}
+ const rows=data||[];el.innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Nominal Bayar</th><th>Sisa Hutang</th><th>Aksi</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${esc(String(x.created_at||"").slice(0,10))}</td><td>${esc(x.person_name)}</td><td>${money(x.amount_paid)}</td><td>${money(x.remaining_debt)}</td><td><button class="danger" type="button" onclick="deleteWarungDebt('${x.id}')">HAPUS</button></td></tr>`).join("")+'</tbody></table></div>':'<p class="small">Belum ada catatan hutang piutang.</p>';
+}
+async function saveWarungDebt(){
+ if(!requireRole("warung"))return;const name=$("wd_name").value.trim(),paid=Number($("wd_paid").value),remainingRaw=$("wd_remaining").value.trim();
+ if(!name||$("wd_paid").value===""||remainingRaw===""||!/^\d+$/.test(remainingRaw)||paid<0)return alert("Isi nama, nominal bayar, dan sisa hutang dengan angka.");
+ const {error}=await db.from("warung_debts").insert({person_name:name,amount_paid:paid,remaining_debt:Number(remainingRaw),created_by:currentUser.id});
+ if(error)return msg("warungDebtMsg","Gagal menyimpan: "+error.message+". Pastikan SQL tabel warung_debts sudah dijalankan.",true);
+ msg("warungDebtMsg","Catatan hutang piutang berhasil disimpan.");["wd_name","wd_paid","wd_remaining"].forEach(id=>$(id).value="");await loadWarungDebts();
+}
+async function deleteWarungDebt(id){if(!confirm("Hapus catatan hutang piutang ini?"))return;const {error}=await db.from("warung_debts").delete().eq("id",id);if(error)return msg("warungDebtMsg","Gagal menghapus: "+error.message,true);await loadWarungDebts();}
+async function buildWarungMonthlyReport(){
+ const period=$("warungReportMonth").value;if(!period)return msg("warungReportMsg","Pilih bulan laporan terlebih dahulu.",true);
+ const [y,m]=period.split("-").map(Number),from=period+"-01",to=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
+ const [sales,expenses,debts,previous]=await Promise.all([
+  db.from("sale_payments").select("amount,paid_at").gte("paid_at",from+"T00:00:00").lt("paid_at",to+"T00:00:00"),
+  db.from("warung_expenses").select("expense_date,category,description,amount,notes").gte("expense_date",from).lt("expense_date",to).order("expense_date"),
+  db.from("warung_debts").select("person_name,amount_paid,remaining_debt,created_at").gte("created_at",from+"T00:00:00").lt("created_at",to+"T00:00:00").order("created_at"),
+  db.from("monthly_reports").select("closing_balance").eq("report_type","warung").or(`report_year.lt.${y},and(report_year.eq.${y},report_month.lt.${m})`).order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(1)
+ ]);
+ const failed=[sales,expenses,debts,previous].find(r=>r.error);if(failed)return msg("warungReportMsg","Gagal mengambil data laporan: "+failed.error.message,true);
+ const income=(sales.data||[]).reduce((a,x)=>a+Number(x.amount||0),0),exp=expenses.data||[],debtRows=debts.data||[],opening=Number(previous.data?.[0]?.closing_balance||0);
+ const groups=[{key:"operasional",label:"Belanja Warung"},{key:"konsumsi_jamaah",label:"Konsumsi Jamaah"},{key:"konsumsi_penghuni",label:"Konsumsi Penghuni Tetap"}].map(g=>({...g,rows:exp.filter(x=>x.category===g.key),total:exp.filter(x=>x.category===g.key).reduce((a,x)=>a+Number(x.amount||0),0)}));
+ const expenseTotal=exp.reduce((a,x)=>a+Number(x.amount||0),0),net=income-expenseTotal,closing=opening+net;
+ const escH=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const fmt=n=>"₩"+Number(n||0).toLocaleString("ko-KR"),monthName=new Date(Date.UTC(y,m-1,1)).toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"});
+ const detailRows=groups.map(g=>`<h3>${g.label} — ${fmt(g.total)}</h3><table><thead><tr><th>Tanggal</th><th>Deskripsi</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${g.rows.map(x=>`<tr><td>${escH(x.expense_date)}</td><td>${escH(x.description)}</td><td>${escH(x.notes||"")}</td><td class="num">${fmt(x.amount)}</td></tr>`).join("")||'<tr><td colspan="4">Tidak ada transaksi</td></tr>'}</tbody></table>`).join("");
+ const debtHtml=`<h3>Catatan Hutang Piutang</h3><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Nominal Bayar</th><th>Sisa Hutang</th></tr></thead><tbody>${debtRows.map(x=>`<tr><td>${escH(String(x.created_at||"").slice(0,10))}</td><td>${escH(x.person_name)}</td><td class="num">${fmt(x.amount_paid)}</td><td class="num">${fmt(x.remaining_debt)}</td></tr>`).join("")||'<tr><td colspan="4">Tidak ada catatan</td></tr>'}</tbody></table>`;
+ const sigA=localStorage.getItem("warung_report_amir_signature")||"",sigT=localStorage.getItem("warung_report_treasurer_signature")||"",nameA=escH(localStorage.getItem("warung_report_amir_name")||"SUDARMAN"),nameT=escH(localStorage.getItem("warung_report_treasurer_name")||"BENDAHARA WARUNG");
+ const html=`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Keuangan Warung ${monthName}</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{text-align:center;font-size:20px;margin-bottom:4px}h2{text-align:center;font-size:16px;margin-top:0}h3{font-size:14px;margin:22px 0 8px}table{width:100%;border-collapse:collapse;margin:8px 0 18px}th,td{border:1px solid #777;padding:7px;text-align:left}th{background:#eee}.num{text-align:right}.summary{margin:18px 0;padding:12px;border:1px solid #555}.sign{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:55px;text-align:center}.sigimg{height:78px;display:flex;align-items:center;justify-content:center}.sigimg img{max-height:75px;max-width:190px}.line{border-top:1px solid #222;margin:0 20px;padding-top:7px;font-weight:bold}@media print{button{display:none}body{margin:15mm}}</style></head><body><h1>LAPORAN KEUANGAN WARUNG PAHALA</h1><h2>${monthName}</h2><div class="summary"><p>Saldo awal: <b>${fmt(opening)}</b></p><p>Total pemasukan penjualan: <b>${fmt(income)}</b></p><p>Total pengeluaran: <b>${fmt(expenseTotal)}</b></p><p>Rincian pengeluaran:</p><ul>${groups.map(g=>`<li>${g.label}: ${fmt(g.total)}</li>`).join("")}</ul><hr><p>Saldo akhir: <b>${fmt(closing)}</b></p></div>${detailRows}${debtHtml}<div class="sign"><div><div>Mengetahui, Amir Warung</div><div class="sigimg">${sigA?`<img src="${sigA}">`:""}</div><div class="line">${nameA}</div></div><div><div>Bendahara Warung</div><div class="sigimg">${sigT?`<img src="${sigT}">`:""}</div><div class="line">${nameT}</div></div></div><p style="margin-top:28px;text-align:right">Dicetak: ${new Date().toLocaleDateString("id-ID")}</p><script>window.onload=()=>window.print()<\/script></body></html>`;
+ const win=window.open("","_blank");if(!win)return msg("warungReportMsg","Izinkan pop-up browser untuk membuka laporan.",true);win.document.open();win.document.write(html);win.document.close();msg("warungReportMsg","Laporan berhasil disiapkan. Gunakan menu cetak browser untuk menyimpan sebagai PDF.");
+}
 
 let reportRows=[];
 const reportTypeLabel=t=>t==="warung"?"Warung Pahala":t==="mosque"?"Keuangan Infaq Masjid":t==="combined"?"Gabungan Masjid & Warung":t||"-";
@@ -971,15 +1092,17 @@ async function deleteLedgerRow(id,type){
 
 let activeSignerType="amir", signerDrawing=false, signerHasInk=false, signerLastPoint=null;
 function openSignerEditor(type){
- activeSignerType=type==="treasurer"?"treasurer":"amir";
- const isAmir=activeSignerType==="amir";
- $("signerEditorTitle").textContent=isAmir?"EDIT NAMA AMIR":"EDIT NAMA BENDAHARA";
- $("signerNameInput").value=localStorage.getItem(isAmir?"mj_report_amir_name":"mj_report_treasurer_name")||(isAmir?"SUDARMAN":"M. ANGGA GUMILAR");
+ activeSignerType=["amir","treasurer","warung_amir","warung_treasurer"].includes(type)?type:"amir";
+ const isAmir=activeSignerType.endsWith("amir"), isWarung=activeSignerType.startsWith("warung_");
+ const nameKey=isWarung?(isAmir?"warung_report_amir_name":"warung_report_treasurer_name"):(isAmir?"mj_report_amir_name":"mj_report_treasurer_name");
+ const sigKey=isWarung?(isAmir?"warung_report_amir_signature":"warung_report_treasurer_signature"):(isAmir?"mj_report_amir_signature":"mj_report_treasurer_signature");
+ $("signerEditorTitle").textContent=isWarung?(isAmir?"EDIT NAMA AMIR WARUNG":"EDIT NAMA BENDAHARA WARUNG"):(isAmir?"EDIT NAMA AMIR":"EDIT NAMA BENDAHARA");
+ $("signerNameInput").value=localStorage.getItem(nameKey)||(isAmir?"SUDARMAN":"M. ANGGA GUMILAR");
  $("signerEditor").classList.remove("hidden");
  $("signerMsg").classList.add("hidden");
  const canvas=$("signerCanvas"),ctx=canvas.getContext("2d");
  ctx.clearRect(0,0,canvas.width,canvas.height);
- const saved=localStorage.getItem(isAmir?"mj_report_amir_signature":"mj_report_treasurer_signature");
+ const saved=localStorage.getItem(sigKey);
  if(saved){
   const img=new Image();
   img.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);signerHasInk=true};
@@ -1006,10 +1129,12 @@ function signerPoint(e){
 function saveSignerSettings(){
  const name=$("signerNameInput").value.trim();if(!name)return alert("Nama penandatangan wajib diisi.");
  if(!signerHasInk)return alert("Buat tanda tangan terlebih dahulu pada area putih.");
- const key=activeSignerType==="amir"?"amir":"treasurer";
+ const isWarung=activeSignerType.startsWith("warung_"),isAmir=activeSignerType.endsWith("amir");
+ const nameKey=isWarung?(isAmir?"warung_report_amir_name":"warung_report_treasurer_name"):(isAmir?"mj_report_amir_name":"mj_report_treasurer_name");
+ const sigKey=isWarung?(isAmir?"warung_report_amir_signature":"warung_report_treasurer_signature"):(isAmir?"mj_report_amir_signature":"mj_report_treasurer_signature");
  try{
-  localStorage.setItem(key==="amir"?"mj_report_amir_name":"mj_report_treasurer_name",name);
-  localStorage.setItem(key==="amir"?"mj_report_amir_signature":"mj_report_treasurer_signature",$("signerCanvas").toDataURL("image/png"));
+  localStorage.setItem(nameKey,name);
+  localStorage.setItem(sigKey,$("signerCanvas").toDataURL("image/png"));
  }catch(e){return alert("Gagal menyimpan tanda tangan. Penyimpanan browser mungkin penuh.");}
  $("signerMsg").textContent="Nama dan tanda tangan berhasil disimpan.";
  $("signerMsg").classList.remove("hidden");
