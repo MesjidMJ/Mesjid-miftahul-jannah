@@ -647,6 +647,7 @@ async function resolveProductCategoryId(categoryName){
  return data.id;
 }
 async function loadProducts(){
+ try{
  const {data,error}=await db.from("products").select("*,categories(category_name)").order("product_name");
  if(error){$("productsTable").textContent="Gagal memuat: "+error.message;return}
  products=data||[];
@@ -665,6 +666,11 @@ async function loadProducts(){
  <td><button class="secondary" onclick="editProduct('${esc(p.id)}')">EDIT</button></td>
  </tr>`).join("")+
  '</tbody></table></div>';
+
+ }catch(e){
+  console.error("Gagal memuat produk Admin:",e);
+  $("productsTable").innerHTML='<div class="msg error">Gagal memuat produk: '+esc(e?.message||String(e))+'. Periksa koneksi jaringan, layanan Supabase, dan izin baca tabel products. Data tidak diubah. <button class="secondary" type="button" onclick="loadProducts()">COBA LAGI</button></div>';
+ }
 }
  function openStockFilter(kind){stockFilter=kind==="empty"?"empty":"low";showPage("productsPage");}
 function openAllStock(button=null){stockFilter="all";showPage("productsPage",button);}
