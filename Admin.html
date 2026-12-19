@@ -94,7 +94,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <section id="contactAdmin" class="panel">
 <h2>☎️ Kontak / Konsultasi Masjid</h2>
 <p class="small">Informasi di bawah ini akan ditampilkan pada halaman pelanggan. Gunakan nomor yang bisa dihubungi jamaah.</p>
-<label>Nomor telepon / WhatsApp</label><input id="contact_phone" type="text" maxlength="40" placeholder="Contoh: 08xxxxxxxxxx">
+<label>Nomor WhatsApp (gunakan kode negara)</label><input id="contact_phone" type="text" maxlength="40" placeholder="Contoh: +821012345678 atau +6281234567890"><p class="small">Masukkan nomor dengan kode negara (+82 untuk Korea, +62 untuk Indonesia). Nomor ini akan bisa diklik jamaah untuk langsung membuka WhatsApp, dan tetap tersedia tombol salin.</p>
 <label>Alamat masjid</label><textarea id="contact_address" rows="2" maxlength="1000" placeholder="Alamat lengkap masjid"></textarea>
 <label>Informasi konsultasi / keterangan</label><textarea id="contact_description" rows="3" maxlength="1500" placeholder="Jam layanan, nama pengurus yang bisa dihubungi, atau informasi konsultasi"></textarea>
 <div class="toolbar"><button onclick="saveContactCard()">SIMPAN KONTAK MASJID</button><button class="secondary" onclick="loadContactCard()">MUAT ULANG</button></div><div id="contactAdminMsg" class="msg hidden"></div>
