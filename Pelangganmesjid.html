@@ -191,7 +191,22 @@ async function submitFeedback(){
  catch(e){$('feedbackSubmitMsg').textContent='Pesan belum berhasil dikirim: '+(e.message||'Terjadi kesalahan')+'. Pastikan SQL tabel masukan/keluhan sudah dipasang di Supabase.';}
  finally{btn.disabled=false}
 }
-async function loadReports(){const {data,error}=await db.from('monthly_reports').select('id,report_year,report_month,title,summary,closing_balance,published_at').eq('report_type','mosque').eq('is_published',true).order('report_year',{ascending:false}).order('report_month',{ascending:false});if(error){$('publicReports').textContent='Laporan belum dapat dimuat.';return}const rows=data||[];$('publicReports').innerHTML=rows.length?rows.map(r=>`<article class="account"><h3>${esc(r.title||('Laporan '+r.report_month+'/'+r.report_year))}</h3><p>${esc(r.summary||'')}</p><b>Saldo akhir: ${money(r.closing_balance)}</b></article>`).join(''):'<p class="muted">Belum ada laporan keuangan yang dipublikasikan.</p>'}
+async function loadReports(){
+ const {data,error}=await db.from('monthly_reports').select('id,report_year,report_month,title,summary,total_income,total_expense,closing_balance,published_at').eq('report_type','mosque').eq('is_published',true).order('report_year',{ascending:false}).order('report_month',{ascending:false});
+ if(error){$('publicReports').textContent='Laporan belum dapat dimuat: '+error.message+' (periksa izin SELECT/RLS tabel monthly_reports).';return}
+ const rows=data||[];
+ if(!rows.length){$('publicReports').innerHTML='<p class="muted">Belum ada laporan keuangan yang dipublikasikan.</p>';return}
+ $('publicReports').innerHTML=rows.map(r=>{
+  const period=new Date(Number(r.report_year),Number(r.report_month)-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  const raw=String(r.summary||'');
+  const detailMatch=raw.match(/\[DETAIL_LAPORAN=(.*?)\]/);
+  let details=[];try{details=detailMatch?JSON.parse(detailMatch[1]):[]}catch(e){details=[]}
+  const opening=(raw.match(/\[SALDO_AWAL=(\d+(?:\.\d+)?)\]/)||[])[1]||'0';
+  const note=raw.replace(/\[SALDO_AWAL=[^\]]+\]/,'').replace(/\[DETAIL_LAPORAN=[^\]]+\]/,'').trim();
+  const detailHtml=details.length?`<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody>${details.map(d=>`<tr><td>${esc(d.date||'-')}</td><td>${esc(d.kind||'-')}</td><td>${esc(d.label||'-')}</td><td>${money(d.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Rincian transaksi untuk periode ini belum tersimpan dalam arsip. Yang tersedia saat laporan ini dibuat hanya ringkasan dan total.</p>';
+  return `<article class="account"><h3>${esc(r.title||('Laporan '+period))}</h3><p>${esc(period)}</p><div class="tablewrap"><table><tbody><tr><th>Saldo awal</th><td>${money(opening)}</td></tr><tr><th>Total pemasukan</th><td>${money(r.total_income)}</td></tr><tr><th>Total pengeluaran</th><td>${money(r.total_expense)}</td></tr><tr><th>Saldo akhir</th><td><b>${money(r.closing_balance)}</b></td></tr></tbody></table></div><details style="margin-top:12px"><summary><b>LIHAT TABEL RINCIAN LAPORAN</b></summary>${detailHtml}</details>${note?`<p>${esc(note)}</p>`:''}</article>`;
+ }).join('');
+}
 
 function makeOrderCode(){return 'WP-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7).toUpperCase()}
 function renderWebOrder(){let total=0;const valid=cart.filter(x=>x.qty>0);if(!valid.length){$('webOrderSummary').innerHTML='<div class="empty">Keranjang masih kosong. Silakan pilih produk terlebih dahulu.</div>';return}const rows=valid.map(x=>{total+=Number(x.price)*Number(x.qty);return `<div class="cartline"><div><b>${esc(x.name)}</b><div class="muted">${x.qty} ${esc(x.unit)} × ${money(x.price)}</div></div><b>${money(x.price*x.qty)}</b></div>`}).join('');$('webOrderSummary').innerHTML=`<div class="account"><h3>Ringkasan pesanan</h3>${rows}<h3 style="text-align:right">Total: ${money(total)}</h3></div>`}
