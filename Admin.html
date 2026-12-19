@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -89,6 +90,20 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </div>
 <div class="toolbar"><button onclick="saveAnnouncement()">SIMPAN PENGUMUMAN</button><button class="secondary" onclick="resetAnnouncementForm()">BATAL / KOSONGKAN</button></div>
 <div id="announcementMsg" class="msg hidden"></div><h3>Daftar Pengumuman</h3><div id="announcementsList"><p class="small">Memuat pengumuman...</p></div>
+</section>
+<section id="contactAdmin" class="panel">
+<h2>☎️ Kontak / Konsultasi Masjid</h2>
+<p class="small">Informasi di bawah ini akan ditampilkan pada halaman pelanggan. Gunakan nomor yang bisa dihubungi jamaah.</p>
+<label>Nomor telepon / WhatsApp</label><input id="contact_phone" type="text" maxlength="40" placeholder="Contoh: 08xxxxxxxxxx">
+<label>Alamat masjid</label><textarea id="contact_address" rows="2" maxlength="1000" placeholder="Alamat lengkap masjid"></textarea>
+<label>Informasi konsultasi / keterangan</label><textarea id="contact_description" rows="3" maxlength="1500" placeholder="Jam layanan, nama pengurus yang bisa dihubungi, atau informasi konsultasi"></textarea>
+<div class="toolbar"><button onclick="saveContactCard()">SIMPAN KONTAK MASJID</button><button class="secondary" onclick="loadContactCard()">MUAT ULANG</button></div><div id="contactAdminMsg" class="msg hidden"></div>
+</section>
+<section id="feedbackAdmin" class="panel">
+<h2>💬 Masukan / Keluhan Jamaah</h2>
+<p class="small">Pesan yang dikirim dari website pelanggan akan muncul di sini. Admin dapat mengubah status penanganannya.</p>
+<div class="toolbar"><button onclick="loadFeedbackAdmin()">MUAT ULANG MASUKAN</button></div>
+<div id="feedbackAdminMsg" class="msg hidden"></div><div id="feedbackAdminList"><p class="small">Memuat masukan...</p></div>
 </section>
 <div class="panel" style="text-align:center"><button class="secondary" onclick="logout()">LOGOUT</button></div>
 <div id="adminWorkspace" class="hidden">
@@ -440,7 +455,7 @@ async function verifyAdmin(user){
  }
  currentUser=user;currentAdmin=data;
  $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("adminChoice").classList.remove("hidden");$("adminWorkspace").classList.add("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");
- await loadInitial();$("ann_date").value=today();await loadAnnouncements();
+ await loadInitial();$("ann_date").value=today();await loadAnnouncements();await loadContactCard();await loadFeedbackAdmin();
  // Pulihkan menu terakhir setelah sesi Supabase dan data awal siap.
  const saved=readSavedAdminNavigation();
  let navState=history.state;
@@ -457,7 +472,7 @@ async function verifyAdmin(user){
 function chooseAdminView(view,restorePage=null,skipHistory=false){
  if(view!=="warung"&&view!=="masjid")return;
  window.adminView=view;
- $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
+ $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("contactAdmin").classList.add("hidden");$("feedbackAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
  $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
  $("welcome").innerHTML=view==="warung"?"Selamat datang,<br>ADMIN WARUNG":"Selamat datang,<br>ADMIN BENDAHARA MASJID";
  $("roleLabel").textContent="";
@@ -476,15 +491,15 @@ function configureWarungNavigation(view){
  });
 }
 
-function backToAdminChoice(skipHistory=false){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");if(!skipHistory)recordAdminNavigation(true)}
+function backToAdminChoice(skipHistory=false){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("contactAdmin").classList.remove("hidden");$("feedbackAdmin").classList.remove("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");if(!skipHistory)recordAdminNavigation(true)}
 async function logout(){const key=adminNavKey();await db.auth.signOut();if(key){try{localStorage.removeItem(key)}catch(e){}}currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden");history.replaceState(null,"",location.href)}
 
 async function openCustomerOrders(){
  if(!currentUser||!currentAdmin)return alert('Silakan login sebagai Admin terlebih dahulu.');
- $('adminChoice').classList.add('hidden');$('announcementAdmin').classList.add('hidden');$('adminWorkspace').classList.add('hidden');$('nav').classList.add('hidden');$('customerOrdersAdmin').classList.remove('hidden');$('headerActions').classList.add('hidden');
+ $('adminChoice').classList.add('hidden');$('announcementAdmin').classList.add('hidden');$('contactAdmin').classList.add('hidden');$('feedbackAdmin').classList.add('hidden');$('adminWorkspace').classList.add('hidden');$('nav').classList.add('hidden');$('customerOrdersAdmin').classList.remove('hidden');$('headerActions').classList.add('hidden');
  await loadCustomerOrders();
 }
-function closeCustomerOrders(){$('customerOrdersAdmin').classList.add('hidden');$('adminChoice').classList.remove('hidden');$('announcementAdmin').classList.remove('hidden')}
+function closeCustomerOrders(){$('customerOrdersAdmin').classList.add('hidden');$('adminChoice').classList.remove('hidden');$('announcementAdmin').classList.remove('hidden');$('contactAdmin').classList.remove('hidden');$('feedbackAdmin').classList.remove('hidden')}
 async function loadCustomerOrders(){
  $('customerOrdersList').innerHTML='<p class="small">Memuat pesanan...</p>';
  const {data,error}=await db.from('customer_orders').select('*').order('created_at',{ascending:false}).limit(200);
@@ -517,6 +532,28 @@ async function persistAnnouncements(){
  else result=await db.from("site_settings").insert({setting_key:ANNOUNCEMENT_KEY,setting_value:payload,is_public:true,updated_at:new Date().toISOString()});
  if(result.error)throw result.error;
 }
+async function loadContactCard(){
+ const {data,error}=await db.from("mosque_profile").select("id,phone,address,description").limit(1).maybeSingle();
+ if(error){msg("contactAdminMsg","Gagal memuat kontak: "+error.message,true);return}
+ $("contact_phone").value=data?.phone||"";$("contact_address").value=data?.address||"";$("contact_description").value=data?.description||"";
+}
+async function saveContactCard(){
+ const {data:old,error:readError}=await db.from("mosque_profile").select("id").limit(1).maybeSingle();
+ if(readError){msg("contactAdminMsg","Gagal membaca profil masjid: "+readError.message,true);return}
+ const payload={phone:$("contact_phone").value.trim()||null,address:$("contact_address").value.trim()||null,description:$("contact_description").value.trim()||null,updated_at:new Date().toISOString()};
+ const result=old?await db.from("mosque_profile").update(payload).eq("id",old.id):await db.from("mosque_profile").insert({mosque_name:"Masjid Miftahul Jannah",...payload});
+ if(result.error){msg("contactAdminMsg","Gagal menyimpan kontak: "+result.error.message,true);return}
+ msg("contactAdminMsg","Kontak / konsultasi masjid berhasil disimpan.");
+}
+async function loadFeedbackAdmin(){
+ const box=$("feedbackAdminList");if(!box)return;box.innerHTML='<p class="small">Memuat masukan...</p>';
+ const {data,error}=await db.from("customer_feedback").select("id,customer_name,customer_contact,category,message,status,created_at").order("created_at",{ascending:false}).limit(200);
+ if(error){box.innerHTML='<div class="msg error">Gagal memuat masukan: '+esc(error.message)+'<br>Pastikan tabel dan SQL izin akses customer_feedback sudah dibuat.</div>';return}
+ const rows=data||[];if(!rows.length){box.innerHTML='<p class="small">Belum ada masukan atau keluhan dari jamaah.</p>';return}
+ box.innerHTML=rows.map(x=>`<article class="announcement-item"><h3>${esc(x.category||"Masukan")}</h3><div class="small">${esc(x.customer_name||"Tanpa nama")} · ${esc(x.customer_contact||"Tanpa kontak")} · ${x.created_at?new Date(x.created_at).toLocaleString("id-ID"):""}</div><p style="white-space:pre-wrap">${esc(x.message||"")}</p><label>Status penanganan</label><select id="feedbackStatus_${esc(x.id)}"><option value="baru" ${x.status==="baru"?"selected":""}>Baru</option><option value="diproses" ${x.status==="diproses"?"selected":""}>Sedang ditangani</option><option value="selesai" ${x.status==="selesai"?"selected":""}>Selesai</option></select><button onclick="updateFeedbackStatus('${esc(x.id)}')">SIMPAN STATUS</button></article>`).join("");
+}
+async function updateFeedbackStatus(id){const status=$("feedbackStatus_"+id)?.value;if(!status)return;const {error}=await db.from("customer_feedback").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("feedbackAdminMsg","Gagal memperbarui status: "+error.message,true);return}msg("feedbackAdminMsg","Status masukan berhasil diperbarui.");await loadFeedbackAdmin()}
+
 async function saveAnnouncement(){
  const title=$("ann_title").value.trim(),date=$("ann_date").value;if(!title||!date){msg("announcementMsg","Judul dan tanggal kegiatan wajib diisi.",true);return}
  const id=$("ann_id").value||("ann-"+Date.now());const item={id,title,date,time:$("ann_time").value,description:$("ann_desc").value.trim(),published:$("ann_published").value==="true"};
