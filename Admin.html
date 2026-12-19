@@ -165,6 +165,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button data-page="accountsPage" onclick="showPage('accountsPage',this)">🏦 Daftar Nomor Rekening</button>
 <button data-page="warungExpensePage" onclick="showPage('warungExpensePage',this)">🍱 Input Pemasukan dan Pengeluaran Warung</button>
 <button data-page="reportsPage" onclick="showPage('reportsPage',this)">📊 Buat Laporan Bendahara Masjid Bulan Ini</button>
+<button id="mosqueReportsListNav" type="button" onclick="openMosqueReportsArchive()">📚 Daftar Laporan Bulanan Masjid</button>
 <button data-page="archivePage" onclick="showPage('archivePage',this)">🗂️ Arsip Dokumen</button>
 
 </nav>
@@ -527,6 +528,7 @@ function configureWarungNavigation(view){
   b.classList.toggle("hidden",view==="warung"?!(["productsPage","categoriesPage","accountsPage","warungExpensePage","archivePage"].includes(id)):!masjid);
   if(id==="accountsPage")b.textContent=view==="warung"?"🏦 Rekening Warung":"🏦 Daftar Nomor Rekening";
   if(id==="reportsPage")b.textContent=view==="warung"?"📊 Laporan Bulanan Warung":"📊 Buat Laporan Bendahara Masjid Bulan Ini";
+  if(b.id==="mosqueReportsListNav")b.classList.toggle("hidden",view!=="masjid");
  });
 }
 
@@ -534,6 +536,7 @@ function backToAdminChoice(skipHistory=false){window.adminView=null;$("adminWork
 async function logout(){const key=adminNavKey();await db.auth.signOut();if(key){try{localStorage.removeItem(key)}catch(e){}}currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden");history.replaceState(null,"",location.href)}
 
 async function openCustomerOrders(){
+ ensureAdminTopBackButtons();
  if(!currentUser||!currentAdmin)return alert('Silakan login sebagai Admin terlebih dahulu.');
  $('adminChoice').classList.add('hidden');$('announcementAdmin').classList.add('hidden');$('contactAdmin').classList.add('hidden');$('feedbackAdmin').classList.add('hidden');$('adminWorkspace').classList.add('hidden');$('nav').classList.add('hidden');$('customerOrdersAdmin').classList.remove('hidden');$('headerActions').classList.add('hidden');
  await loadCustomerOrders();
@@ -599,7 +602,7 @@ async function saveContactCard(){
  const payload={items,updated_at:new Date().toISOString()};let result;if(existing)result=await db.from("site_settings").update({setting_value:payload,is_public:true,updated_at:new Date().toISOString()}).eq("setting_key",MOSQUE_CONTACTS_KEY);else result=await db.from("site_settings").insert({setting_key:MOSQUE_CONTACTS_KEY,setting_value:payload,is_public:true,updated_at:new Date().toISOString()});
  if(result.error){msg("contactAdminMsg","Gagal menyimpan kontak: "+result.error.message,true);return}msg("contactAdminMsg","Tiga slot kontak berhasil disimpan.");
 }
-function openAdminUtility(id){const ids=["announcementAdmin","contactAdmin","feedbackAdmin"];if(!ids.includes(id))return;$("adminChoice").classList.add("hidden");$("customerOrdersAdmin").classList.add("hidden");$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");ids.forEach(x=>$(x).classList.toggle("hidden",x!==id));$("headerActions").classList.remove("hidden");$("switchDashboardBtn").classList.add("hidden");$("adminModeLabel").textContent="MENU ADMIN MASJID";if(id==="announcementAdmin")loadAnnouncements();if(id==="contactAdmin")loadContactCard();if(id==="feedbackAdmin")loadFeedbackAdmin();}
+function openAdminUtility(id){ensureAdminTopBackButtons();const ids=["announcementAdmin","contactAdmin","feedbackAdmin"];if(!ids.includes(id))return;$("adminChoice").classList.add("hidden");$("customerOrdersAdmin").classList.add("hidden");$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");ids.forEach(x=>$(x).classList.toggle("hidden",x!==id));$("headerActions").classList.remove("hidden");$("switchDashboardBtn").classList.add("hidden");$("adminModeLabel").textContent="MENU ADMIN MASJID";if(id==="announcementAdmin")loadAnnouncements();if(id==="contactAdmin")loadContactCard();if(id==="feedbackAdmin")loadFeedbackAdmin();}
 function returnToAdminMenu(){["announcementAdmin","contactAdmin","feedbackAdmin","customerOrdersAdmin"].forEach(id=>$(id).classList.add("hidden"));$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("headerActions").classList.add("hidden");}
 function renderAdminBottomMenus(){const html=`<button type="button" class="secondary" onclick="returnToAdminMenu()">🏠 MENU UTAMA ADMIN</button><button type="button" class="secondary" onclick="openCustomerOrders()">👥 PERIKSA PESANAN PELANGGAN</button><button type="button" class="secondary" onclick="openAdminUtility('announcementAdmin')">📢 Pengumuman & Kegiatan Masjid</button><button type="button" class="secondary" onclick="openAdminUtility('contactAdmin')">☎️ Kontak / Konsultasi Masjid</button><button type="button" class="secondary" onclick="openAdminUtility('feedbackAdmin')">💬 Masukan / Keluhan / Konfirmasi</button><button type="button" class="secondary" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG</button><button type="button" class="secondary" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID</button>`;document.querySelectorAll(".admin-bottom-menu").forEach(el=>el.innerHTML=html);}
 
@@ -660,7 +663,20 @@ function roleIs(...roles){return roles.includes(currentAdmin?.role)}
 function canWarung(){return roleIs("super_admin","operator_warung","admin_warung")}
 function canFinance(){return roleIs("super_admin","treasurer","bendahara","admin_keuangan")}
 function requireRole(kind){return true}
+function goBackFromAdminPage(){
+ if(window.adminView){showPage("dashboardPage");return;}
+ returnToAdminMenu();
+}
+function ensureAdminTopBackButtons(){
+ document.querySelectorAll(".page:not(#dashboardPage), #customerOrdersAdmin, #announcementAdmin, #contactAdmin, #feedbackAdmin").forEach(section=>{
+  if(section.querySelector(":scope > .admin-top-back"))return;
+  const bar=document.createElement("div");bar.className="toolbar admin-top-back";
+  const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.textContent="← KEMBALI";btn.onclick=goBackFromAdminPage;
+  bar.appendChild(btn);section.insertBefore(bar,section.firstChild);
+ });
+}
 function showPage(id,button,skipHistory=false){
+ ensureAdminTopBackButtons();
  const target=$(id);if(!target)return;
  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));target.classList.remove("hidden");
  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
@@ -995,6 +1011,16 @@ async function loadReports(){
  const html=!rows.length?'<p class="small">Belum ada laporan tersimpan.</p>':'<div class="tablewrap"><table><thead><tr><th>Periode</th><th>Judul</th><th>Pemasukan</th><th>Pengeluaran</th><th>Saldo akhir</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(String(x.report_month).padStart(2,"0")+"/"+x.report_year)+'</td><td>'+esc(x.title)+'</td><td>'+money(x.total_income)+'</td><td>'+money(x.total_expense)+'</td><td>'+money(x.closing_balance)+'</td><td>'+(x.is_published?"Laporan bulanan":"Laporan berjalan / draft")+'</td><td><button class="secondary" onclick="editReport(\''+esc(x.id)+'\')">LIHAT / EDIT</button></td></tr>').join("")+'</tbody></table></div>';
  $("reportsTable").innerHTML=html;
  if($("reportHistoryTable"))$("reportHistoryTable").innerHTML=html;
+}
+
+/* Membuka daftar laporan bulanan yang sudah tersimpan di Supabase. */
+async function openMosqueReportsArchive(){
+ if(window.adminView!=="masjid")return;
+ showPage("reportsPage");
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.remove("active"));
+ $("mosqueReportsListNav")?.classList.add("active");
+ await openPreviousReports();
+ $("previousReportsPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 /* Saat menu laporan Masjid dibuka, langsung tampilkan dua kartu pencatatan. */
@@ -1498,17 +1524,88 @@ function mosqueReportShareText(){
 async function shareMosquePdf(){
  if(!window.mosqueReportHtml)return alert("Klik PERIKSA HASIL LAPORAN terlebih dahulu.");
  if(!mosqueReportFinalized){alert("Klik JADIKAN LAPORAN terlebih dahulu sebelum membagikan PDF.");return;}
- const recipient=getMosqueReportRecipient();if(!recipient){$("mosqueSharePanel").classList.remove("hidden");$("mosqueSharePanel").scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const recipient=getMosqueReportRecipient();
+ if(!recipient){$("mosqueSharePanel").classList.remove("hidden");$("mosqueSharePanel").scrollIntoView({behavior:"smooth",block:"center"});return;}
  try{
-  if(!window.html2pdf){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});}
-  const frame=$("mosqueReportFrame"),doc=frame?.contentDocument;if(!doc)throw new Error('Pratinjau laporan belum siap.');
-  const target=doc.body;const worker=window.html2pdf().set({margin:8,filename:`Laporan-Masjid-${(window.mosqueReportPeriod?.label||'Bulanan').replace(/\s+/g,'-')}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:1.5,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(target).toPdf();
-  const blob=await worker.output('blob');const file=new File([blob],`Laporan-Masjid-${(window.mosqueReportPeriod?.label||'Bulanan').replace(/\s+/g,'-')}.pdf`,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Laporan Keuangan Masjid',text:mosqueReportShareText()});return;}
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  const wa=`https://wa.me/${recipient.phone}?text=${encodeURIComponent(mosqueReportShareText())}`;window.open(wa,'_blank');
-  msg("ledgerMsg","PDF sudah diunduh. WhatsApp penerima dibuka; lampirkan PDF yang diunduh secara manual.");
- }catch(e){msg("ledgerMsg","Gagal membuat atau membagikan PDF: "+e.message,true);}
+  if(!window.html2pdf){
+   await new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    sc.onload=resolve;sc.onerror=()=>reject(new Error('Pustaka pembuat PDF gagal dimuat. Periksa koneksi internet.'));
+    document.head.appendChild(sc);
+   });
+  }
+  const frame=$("mosqueReportFrame");
+  if(!frame)throw new Error('Area pratinjau laporan tidak ditemukan.');
+  // Tunggu sampai dokumen iframe benar-benar berisi tabel laporan.
+  let doc=null,source=null;
+  const readyUntil=Date.now()+12000;
+  while(Date.now()<readyUntil){
+   doc=frame.contentDocument;
+   source=doc?.querySelector('main')||doc?.body||null;
+   if(source && source.querySelector('table tbody') && source.innerText.trim())break;
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  if(!doc?.body || !source?.querySelector('table tbody') || !source.innerText.trim()){
+   throw new Error('Pratinjau laporan belum selesai dimuat atau tabel belum terbentuk. Klik PERIKSA HASIL LAPORAN lagi.');
+  }
+  if(doc.fonts?.ready)await doc.fonts.ready;
+  // Salin isi dan CSS laporan ke dokumen utama. Host tetap berada di area layar
+  // agar html2canvas dapat merender tabel, bukan menangkap iframe kosong.
+  const pdfHost=document.createElement('div');
+  pdfHost.setAttribute('aria-hidden','true');
+  pdfHost.style.cssText='position:fixed;left:0;top:0;width:794px;min-height:1123px;padding:0;background:#fff;color:#111;z-index:-1;pointer-events:none;overflow:visible;';
+  doc.querySelectorAll('style,link[rel="stylesheet"]').forEach(node=>pdfHost.appendChild(node.cloneNode(true)));
+  const reportClone=source.cloneNode(true);
+  reportClone.style.cssText+=';display:block;width:100%;max-width:none;margin:0 auto;background:#fff;color:#111;visibility:visible;opacity:1;';
+  pdfHost.appendChild(reportClone);
+  document.body.appendChild(pdfHost);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const images=[...pdfHost.querySelectorAll('img')];
+  await Promise.all(images.map(img=>new Promise(resolve=>{
+   if(img.complete && img.naturalWidth>0){resolve();return;}
+   let done=false;const finish=()=>{if(done)return;done=true;resolve();};
+   img.addEventListener('load',finish,{once:true});img.addEventListener('error',finish,{once:true});
+   setTimeout(finish,5000);
+  })));
+  const period=(window.mosqueReportPeriod?.label||'Bulanan').replace(/[^a-zA-Z0-9_-]+/g,'-');
+  const fileName=`Laporan-Keuangan-Masjid-${period}.pdf`;
+  let rawBlob;
+  try{
+   const worker=window.html2pdf().set({
+    margin:[8,8,10,8],
+    filename:fileName,
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',scrollY:0,windowWidth:794},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['css','legacy']}
+   }).from(reportClone).toPdf();
+   rawBlob=await worker.outputPdf('blob');
+  }finally{pdfHost.remove();}
+  if(!rawBlob||rawBlob.size<500)throw new Error('File PDF kosong atau gagal dibuat.');
+  const bytes=new Uint8Array(await rawBlob.slice(0,5).arrayBuffer());
+  const signature=String.fromCharCode(...bytes);
+  if(signature!=='%PDF-')throw new Error('Hasil konversi bukan file PDF yang valid. Silakan coba lagi.');
+  const pdfBlob=new Blob([rawBlob],{type:'application/pdf'});
+  const file=new File([pdfBlob],fileName,{type:'application/pdf',lastModified:Date.now()});
+  const shareText=mosqueReportShareText();
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Laporan Keuangan Masjid Miftahul Jannah',text:shareText});
+   msg("ledgerMsg","File PDF laporan berhasil disiapkan untuk dibagikan. Pilih WhatsApp dan kontak penerima.");
+   return;
+  }
+  // Jika perangkat/browser tidak mendukung berbagi berkas, unduh PDF asli.
+  const url=URL.createObjectURL(pdfBlob),a=document.createElement('a');
+  a.href=url;a.download=fileName;a.type='application/pdf';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
+  const wa=`https://wa.me/${recipient.phone}?text=${encodeURIComponent(shareText)}`;
+  window.open(wa,'_blank');
+  msg("ledgerMsg","PDF valid sudah diunduh dengan format .pdf. WhatsApp penerima dibuka; lampirkan file PDF tersebut.");
+ }catch(e){
+  if(e&&e.name==='AbortError'){msg("ledgerMsg","Berbagi dibatalkan. File PDF belum dikirim.");return;}
+  msg("ledgerMsg","Gagal membuat atau membagikan PDF: "+(e.message||e),true);
+ }
 }
 function shareMosqueRaw(){
  if(!window.mosqueReportHtml)return alert("Klik PERIKSA HASIL LAPORAN terlebih dahulu.");
