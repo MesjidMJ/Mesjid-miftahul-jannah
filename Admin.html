@@ -46,9 +46,12 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 @media(min-width:700px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}nav{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .ledger-table-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.ledger-table-card{min-height:112px;padding:16px;border:1px solid var(--line,#cbd5d1);border-radius:12px;background:var(--card,#fff);color:inherit;text-align:center;cursor:pointer;font:inherit}
-.ledger-table-card b{display:block;margin:7px 0;font-size:14px}
-.ledger-table-card small{display:block;opacity:.78;font-size:12px;line-height:1.45}
+.ledger-table-card{min-height:112px;padding:16px;border:2px solid #8da99a;border-radius:12px;background:#ffffff;color:#173d2e;text-align:center;cursor:pointer;font:inherit;font-weight:700;box-shadow:0 2px 7px rgba(20,55,40,.10);transition:background .15s,border-color .15s,transform .15s}
+.ledger-table-card:hover{background:#edf6f0;border-color:#176b4b;transform:translateY(-1px)}
+.ledger-table-card:focus-visible{outline:3px solid #d39a25;outline-offset:2px}
+.ledger-table-card:disabled{opacity:1;cursor:pointer;background:#fff;color:#173d2e}
+.ledger-table-card b{display:block;margin:7px 0;font-size:14px;color:#12352d}
+.ledger-table-card small{display:block;opacity:1;color:#52665c;font-size:12px;line-height:1.5;font-weight:400}
 </style>
 
 <style>
@@ -384,8 +387,8 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div id="ledgerPreview" class="msg">Pilih periode, lalu periksa hasil laporan sebelum menetapkannya.</div>
 <div class="ledger-table-cards" style="margin:12px 0">
  <button class="ledger-table-card" type="button" onclick="previewMosqueReport()">🔍<br><b>PERIKSA HASIL LAPORAN</b><small>Periksa isi laporan sebelum dijadikan laporan akhir bulan.</small></button>
- <button class="ledger-table-card" type="button" id="finalizeMosqueReportBtn" onclick="finalizeMosqueReport()" disabled>📄<br><b>JADIKAN LAPORAN</b><small>Tetapkan laporan setelah hasilnya diperiksa.</small></button>
- <button class="ledger-table-card" type="button" id="shareMosquePdfBtn" onclick="shareMosquePdf()" disabled>📲<br><b>SHARE PDF KE WHATSAPP</b><small>Pilih salah satu dari tiga kontak Admin sebagai penerima.</small></button>
+ <button class="ledger-table-card" type="button" id="finalizeMosqueReportBtn" onclick="finalizeMosqueReport()">📄<br><b>JADIKAN LAPORAN</b><small>Tetapkan laporan setelah hasilnya diperiksa.</small></button>
+ <button class="ledger-table-card" type="button" id="shareMosquePdfBtn" onclick="shareMosquePdf()">📲<br><b>SHARE PDF KE WHATSAPP</b><small>Pilih salah satu dari tiga kontak Admin sebagai penerima.</small></button>
 </div>
 <div id="mosqueSharePanel" class="panel hidden">
  <h3>Pilih penerima laporan</h3>
@@ -1225,7 +1228,7 @@ function resetLedgerExpense(){["ledgerOutId","ledgerOutName","ledgerOutAmount"].
 async function refreshLedger(){
  const period=$("ledgerPeriod").value;if(!period)return;const [y,m]=period.split("-").map(Number),from=period+"-01",next=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
  const [a,b]=await Promise.all([db.from("mosque_income").select("id,income_date,source,description,amount,source_type").gte("income_date",from).lt("income_date",next).order("income_date"),db.from("mosque_expenses").select("id,expense_date,category,description,amount").gte("expense_date",from).lt("expense_date",next).order("expense_date")]);
- if(a.error||b.error){msg("ledgerMsg","Gagal memuat transaksi: "+(a.error?.message||b.error?.message),true);return}
+ if(a.error||b.error){msg("ledgerMsg","Gagal memuat transaksi: "+(a.error?.message||b.error?.message),true);return false}
  ledgerIncomeRows=a.data||[];ledgerExpenseRows=b.data||[];
  const actions=(id,fn)=>`<button class="secondary" onclick="${fn}('${id}')">EDIT</button><button class="danger" onclick="deleteLedgerRow('${id}','${fn==='editLedgerIncome'?'income':'expense'}')">HAPUS</button>`;
  const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1234,10 +1237,11 @@ async function refreshLedger(){
  const inc=ledgerIncomeRows.reduce((n,x)=>n+Number(x.amount||0),0),exp=ledgerExpenseRows.reduce((n,x)=>n+Number(x.amount||0),0);
  const prev=new Date(Date.UTC(y,m-2,1)),py=prev.getUTCFullYear(),pm=prev.getUTCMonth()+1;
  const pr=await db.from("monthly_reports").select("closing_balance").eq("report_type","mosque").eq("report_year",py).eq("report_month",pm).maybeSingle();
- if(pr.error){msg("ledgerMsg","Gagal membaca saldo bulan lalu: "+pr.error.message,true);return}
+ if(pr.error){msg("ledgerMsg","Gagal membaca saldo bulan lalu: "+pr.error.message,true);return false}
  const opening=Number(pr.data?.closing_balance||0),closing=opening+inc-exp;
  $("ledgerPreview").textContent=`Saldo awal ${money(opening)} | Pemasukan ${money(inc)} | Pengeluaran ${money(exp)} | SALDO AKHIR ${money(closing)}`;
  window.ledgerCalc={period,y,m,opening,inc,exp,closing};
+ return true;
 }
 async function saveLedgerIncome(){
  const id=$("ledgerInId").value,name=$("ledgerInName").value.trim(),amount=Number($("ledgerInAmount").value),date=$("ledgerInDate").value;
@@ -1372,8 +1376,9 @@ function saveSignerSettings(){
  $("signerMsg").classList.remove("hidden");
 }
 async function buildMosquePdf(){
- await refreshLedger();
- const c=window.ledgerCalc;if(!c)return;
+ const refreshed=await refreshLedger();
+ if(refreshed===false)throw new Error("Data pemasukan/pengeluaran atau saldo bulan sebelumnya gagal dimuat. Periksa pesan di atas.");
+ const c=window.ledgerCalc;if(!c)throw new Error("Pilih periode laporan terlebih dahulu.");
  const monthName=new Date(Date.UTC(c.y,c.m-1,1)).toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"});
  const prevDate=new Date(Date.UTC(c.y,c.m-2,1));
  const prevMonthName=prevDate.toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"});
@@ -1449,19 +1454,20 @@ async function buildMosquePdf(){
  window.mosqueReportPeriod={year:c.y,month:c.m,label:monthName};
  const frame=$("mosqueReportFrame");
  if(frame){frame.srcdoc=html;$("mosqueReportPreview").classList.remove("hidden");}
- $("finalizeMosqueReportBtn").disabled=false;
- $("shareMosquePdfBtn").disabled=false;
+ mosqueReportFinalized=false;
  await loadMosqueReportRecipients();
  msg("ledgerMsg","Pratinjau laporan berhasil dibuat. Periksa seluruh halaman sebelum menekan JADIKAN LAPORAN.");
 }
 let mosqueReportFinalized=false;
 async function previewMosqueReport(){
  $("mosqueReportPreview").classList.add("hidden");
- await buildMosquePdf();
- if(window.mosqueReportHtml)$("mosqueReportPreview").scrollIntoView({behavior:"smooth",block:"start"});
+ try{
+  await buildMosquePdf();
+  if(window.mosqueReportHtml)$("mosqueReportPreview").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){msg("ledgerMsg","Gagal membuat pratinjau laporan: "+(e.message||e),true);}
 }
 function finalizeMosqueReport(){
- if(!window.mosqueReportHtml)return alert("Periksa hasil laporan terlebih dahulu.");
+ if(!window.mosqueReportHtml)return alert("Klik PERIKSA HASIL LAPORAN terlebih dahulu. Setelah pratinjau muncul dan diperiksa, klik JADIKAN LAPORAN.");
  const p=window.mosqueReportPeriod||{};
  const key=`mj_monthly_report_final_${p.year}_${p.month}`;
  try{localStorage.setItem(key,JSON.stringify({finalized:true,finalized_at:new Date().toISOString()}));}catch(e){return alert("Tidak dapat menyimpan status laporan pada perangkat ini.");}
@@ -1490,9 +1496,9 @@ function mosqueReportShareText(){
  return `Assalamu’alaikum. Berikut laporan keuangan Masjid Miftahul Jannah bulan ${p.label||''}.\nTotal pemasukan: ₩${Number(c.inc||0).toLocaleString('ko-KR')}\nTotal pengeluaran: ₩${Number(c.exp||0).toLocaleString('ko-KR')}\nSaldo akhir: ₩${Number(c.closing||0).toLocaleString('ko-KR')}\n\nLaporan lengkap menyusul dalam lampiran.`;
 }
 async function shareMosquePdf(){
- if(!window.mosqueReportHtml)return alert("Buat pratinjau laporan terlebih dahulu.");
- const recipient=getMosqueReportRecipient();if(!recipient)return;
- if(!mosqueReportFinalized){const ok=confirm("Laporan belum dijadikan laporan akhir. Tetapkan sekarang sebelum dibagikan?");if(!ok)return;finalizeMosqueReport();}
+ if(!window.mosqueReportHtml)return alert("Klik PERIKSA HASIL LAPORAN terlebih dahulu.");
+ if(!mosqueReportFinalized){alert("Klik JADIKAN LAPORAN terlebih dahulu sebelum membagikan PDF.");return;}
+ const recipient=getMosqueReportRecipient();if(!recipient){$("mosqueSharePanel").classList.remove("hidden");$("mosqueSharePanel").scrollIntoView({behavior:"smooth",block:"center"});return;}
  try{
   if(!window.html2pdf){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});}
   const frame=$("mosqueReportFrame"),doc=frame?.contentDocument;if(!doc)throw new Error('Pratinjau laporan belum siap.');
@@ -1505,7 +1511,8 @@ async function shareMosquePdf(){
  }catch(e){msg("ledgerMsg","Gagal membuat atau membagikan PDF: "+e.message,true);}
 }
 function shareMosqueRaw(){
- if(!window.mosqueReportHtml)return alert("Periksa hasil laporan terlebih dahulu.");
+ if(!window.mosqueReportHtml)return alert("Klik PERIKSA HASIL LAPORAN terlebih dahulu.");
+ if(!mosqueReportFinalized)return alert("Klik JADIKAN LAPORAN terlebih dahulu sebelum membagikan laporan mentahan.");
  const recipient=getMosqueReportRecipient();if(!recipient)return;
  const text=mosqueReportShareText()+"\n\nRincian mentahan laporan:\n"+
   (ledgerIncomeRows||[]).map((x,i)=>`${i+1}. Pemasukan: ${x.source||x.description||'-'} — ₩${Number(x.amount||0).toLocaleString('ko-KR')}`).join('\n')+
