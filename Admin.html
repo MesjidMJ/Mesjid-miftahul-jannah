@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -50,6 +49,10 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .ledger-table-card b{display:block;margin:7px 0;font-size:14px}
 .ledger-table-card small{display:block;opacity:.78;font-size:12px;line-height:1.45}
 </style>
+
+<style>
+.admin-bottom-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:22px;padding-top:16px;border-top:1px solid #ddd}.admin-bottom-menu button,.admin-quick-menu button{min-height:62px;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.admin-quick-menu .customer-check-card{display:flex;flex-direction:column;gap:6px}.admin-quick-menu .customer-check-card span{font-size:12px;font-weight:400}.admin-bottom-menu button{font-size:13px}
+</style>
 </head>
 <body>
 <header><h1>MASJID MIFTAHUL JANNAH · ADMIN</h1><div id="headerActions" class="hidden"><span id="adminModeLabel"></span><button id="switchDashboardBtn" class="secondary hidden" onclick="backToAdminChoice()">← KEMBALI</button><button id="logoutBtn" class="secondary" onclick="logout()">LOGOUT</button></div></header>
@@ -70,14 +73,19 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button style="min-height:90px;font-size:17px" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID<br><small>Dashboard Infaq Masjid</small></button>
 </div>
 <button type="button" class="customer-check-card" style="width:100%;cursor:pointer" onclick="openCustomerOrders()"><strong>👥 PERIKSA PESANAN PELANGGAN</strong><span>Lihat pesanan masuk dari website, konfirmasi, dan ubah status pesanan.</span></button>
+<div class="grid admin-quick-menu" style="margin-top:12px">
+<button type="button" class="customer-check-card" onclick="openAdminUtility('announcementAdmin')"><strong>📢 Pengumuman & Kegiatan Masjid</strong><span>Edit pengumuman yang ditampilkan kepada jamaah.</span></button>
+<button type="button" class="customer-check-card" onclick="openAdminUtility('contactAdmin')"><strong>☎️ Kontak / Konsultasi Masjid</strong><span>Atur sampai tiga kontak fleksibel untuk jamaah.</span></button>
+<button type="button" class="customer-check-card" onclick="openAdminUtility('feedbackAdmin')"><strong>💬 PERIKSA Masukan / Keluhan / Konfirmasi Pembayaran Jamaah</strong><span>Periksa pesan dan konfirmasi pembayaran.</span></button>
+</div>
 </section>
 
 <section id="customerOrdersAdmin" class="panel hidden">
  <div class="toolbar"><button class="secondary" onclick="closeCustomerOrders()">← KEMBALI KE PILIHAN ADMIN</button><button onclick="loadCustomerOrders()">MUAT ULANG PESANAN</button></div>
  <h2>👥 Periksa Pesanan Pelanggan</h2><p class="small">Pesanan yang dikirim dari website pelanggan tampil di sini. Perubahan status dan catatan akan terlihat pada menu Periksa Pesananku.</p>
- <div id="customerOrdersMsg" class="msg hidden"></div><div id="customerOrdersList"><p class="small">Memuat pesanan...</p></div>
+ <div id="customerOrdersMsg" class="msg hidden"></div><div id="customerOrdersList"><p class="small">Memuat pesanan...</p></div><div class="admin-bottom-menu"></div>
 </section>
-<section id="announcementAdmin" class="panel">
+<section id="announcementAdmin" class="panel hidden">
 <h2>📢 Pengumuman & Kegiatan Masjid</h2>
 <p class="small">Buat informasi kajian dan kegiatan masjid. Pengumuman yang dipublikasikan disiapkan untuk ditampilkan di halaman pelanggan.</p>
 <input type="hidden" id="ann_id">
@@ -90,21 +98,32 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </div>
 <div class="toolbar"><button onclick="saveAnnouncement()">SIMPAN PENGUMUMAN</button><button class="secondary" onclick="resetAnnouncementForm()">BATAL / KOSONGKAN</button></div>
 <div id="announcementMsg" class="msg hidden"></div><h3>Daftar Pengumuman</h3><div id="announcementsList"><p class="small">Memuat pengumuman...</p></div>
+<div class="admin-bottom-menu"></div>
 </section>
-<section id="contactAdmin" class="panel">
+<section id="contactAdmin" class="panel hidden">
 <h2>☎️ Kontak / Konsultasi Masjid</h2>
-<p class="small">Informasi di bawah ini akan ditampilkan pada halaman pelanggan. Gunakan nomor yang bisa dihubungi jamaah.</p>
-<label>Nomor WhatsApp (gunakan kode negara)</label><input id="contact_phone" type="text" maxlength="40" placeholder="Contoh: +821012345678 atau +6281234567890"><p class="small">Masukkan nomor dengan kode negara (+82 untuk Korea, +62 untuk Indonesia). Nomor ini akan bisa diklik jamaah untuk langsung membuka WhatsApp, dan tetap tersedia tombol salin.</p>
-<label>Alamat masjid</label><textarea id="contact_address" rows="2" maxlength="1000" placeholder="Alamat lengkap masjid"></textarea>
-<label>Informasi konsultasi / keterangan</label><textarea id="contact_description" rows="3" maxlength="1500" placeholder="Jam layanan, nama pengurus yang bisa dihubungi, atau informasi konsultasi"></textarea>
-<div class="toolbar"><button onclick="saveContactCard()">SIMPAN KONTAK MASJID</button><button class="secondary" onclick="loadContactCard()">MUAT ULANG</button></div><div id="contactAdminMsg" class="msg hidden"></div>
+<p class="small">Isi maksimal tiga kontak. Judul/jenis, nama penanggung jawab, dan nomor WhatsApp bebas ditentukan Admin. Data yang disimpan akan ditampilkan di Web Pelanggan.</p>
+<div class="formgrid">
+<div class="field full"><h3>Kontak 1</h3><label>Jenis / judul kontak</label><input id="contact1_title" maxlength="80" placeholder="Contoh: Penanggung Jawab Infaq"></div>
+<div><label>Nama penanggung jawab</label><input id="contact1_name" maxlength="100" placeholder="Nama pengurus"></div>
+<div><label>Nomor WhatsApp (kode negara)</label><input id="contact1_phone" maxlength="40" placeholder="+8210... / +628..."></div>
+<div class="field full"><h3>Kontak 2</h3><label>Jenis / judul kontak</label><input id="contact2_title" maxlength="80" placeholder="Contoh: Penanggung Jawab Qurban"></div>
+<div><label>Nama penanggung jawab</label><input id="contact2_name" maxlength="100" placeholder="Nama pengurus"></div>
+<div><label>Nomor WhatsApp (kode negara)</label><input id="contact2_phone" maxlength="40" placeholder="+8210... / +628..."></div>
+<div class="field full"><h3>Kontak 3</h3><label>Jenis / judul kontak</label><input id="contact3_title" maxlength="80" placeholder="Contoh: Penanggung Jawab Lelang"></div>
+<div><label>Nama penanggung jawab</label><input id="contact3_name" maxlength="100" placeholder="Nama pengurus"></div>
+<div><label>Nomor WhatsApp (kode negara)</label><input id="contact3_phone" maxlength="40" placeholder="+8210... / +628..."></div>
+</div>
+<div class="toolbar"><button onclick="saveContactCard()">SIMPAN 3 KONTAK</button><button class="secondary" onclick="loadContactCard()">MUAT ULANG</button></div><div id="contactAdminMsg" class="msg hidden"></div>
+<div class="admin-bottom-menu"></div>
 </section>
-<section id="feedbackAdmin" class="panel">
+<section id="feedbackAdmin" class="panel hidden">
 <h2>💬 Masukan / Keluhan / Konfirmasi Pembayaran Jamaah</h2>
 <p class="small">Pesan, keluhan, konsultasi, dan konfirmasi pembayaran yang dikirim dari website pelanggan akan muncul di sini. Admin dapat memeriksa keterangan pembayaran dan mengubah status penanganannya.</p>
 <h3 style="margin:18px 0 8px">Daftar Masukan/Keluhan/Konsultasi Pelanggan & Konfirmasi Pembayaran</h3>
 <div class="toolbar"><button onclick="loadFeedbackAdmin()">MUAT ULANG MASUKAN</button></div>
 <div id="feedbackAdminMsg" class="msg hidden"></div><div id="feedbackAdminList"><p class="small">Memuat masukan...</p></div>
+<div class="admin-bottom-menu"></div>
 </section>
 <div class="panel" style="text-align:center"><button class="secondary" onclick="logout()">LOGOUT</button></div>
 <div id="adminWorkspace" class="hidden">
@@ -501,7 +520,7 @@ async function openCustomerOrders(){
  $('adminChoice').classList.add('hidden');$('announcementAdmin').classList.add('hidden');$('contactAdmin').classList.add('hidden');$('feedbackAdmin').classList.add('hidden');$('adminWorkspace').classList.add('hidden');$('nav').classList.add('hidden');$('customerOrdersAdmin').classList.remove('hidden');$('headerActions').classList.add('hidden');
  await loadCustomerOrders();
 }
-function closeCustomerOrders(){$('customerOrdersAdmin').classList.add('hidden');$('adminChoice').classList.remove('hidden');$('announcementAdmin').classList.remove('hidden');$('contactAdmin').classList.remove('hidden');$('feedbackAdmin').classList.remove('hidden')}
+function closeCustomerOrders(){returnToAdminMenu()}
 async function loadCustomerOrders(){
  $('customerOrdersList').innerHTML='<p class="small">Memuat pesanan...</p>';
  const {data,error}=await db.from('customer_orders').select('*').order('created_at',{ascending:false}).limit(200);
@@ -547,29 +566,31 @@ function normalizeMosqueWhatsApp(value){
  if(digits.length<10||digits.length>15)return '';
  return '+'+digits;
 }
+const MOSQUE_CONTACTS_KEY="public_mosque_contacts";
 async function loadContactCard(){
- const {data,error}=await db.from("mosque_profile").select("id,phone,address,description").limit(1).maybeSingle();
+ const {data,error}=await db.from("site_settings").select("setting_value").eq("setting_key",MOSQUE_CONTACTS_KEY).maybeSingle();
  if(error){msg("contactAdminMsg","Gagal memuat kontak: "+error.message,true);return}
- $("contact_phone").value=data?.phone||"";$("contact_address").value=data?.address||"";$("contact_description").value=data?.description||"";
+ const rows=Array.isArray(data?.setting_value)?data.setting_value:(data?.setting_value?.items||[]);
+ for(let i=1;i<=3;i++){const row=rows[i-1]||{};$("contact"+i+"_title").value=row.title||"";$("contact"+i+"_name").value=row.name||"";$("contact"+i+"_phone").value=row.phone||"";}
 }
 async function saveContactCard(){
- const {data:old,error:readError}=await db.from("mosque_profile").select("id").limit(1).maybeSingle();
- if(readError){msg("contactAdminMsg","Gagal membaca profil masjid: "+readError.message,true);return}
- const phoneInput=$("contact_phone").value.trim();
- const normalizedPhone=normalizeMosqueWhatsApp(phoneInput);
- if(phoneInput&&!normalizedPhone){msg("contactAdminMsg","Nomor tidak dikenali. Masukkan nomor Indonesia 08... / +62... atau Korea 010... / +82...",true);return}
- if(normalizedPhone)$("contact_phone").value=normalizedPhone;
- const payload={phone:normalizedPhone||null,address:$("contact_address").value.trim()||null,description:$("contact_description").value.trim()||null,updated_at:new Date().toISOString()};
- const result=old?await db.from("mosque_profile").update(payload).eq("id",old.id):await db.from("mosque_profile").insert({mosque_name:"Masjid Miftahul Jannah",...payload});
- if(result.error){msg("contactAdminMsg","Gagal menyimpan kontak: "+result.error.message,true);return}
- msg("contactAdminMsg","Kontak / konsultasi masjid berhasil disimpan.");
+ const rows=[];
+ for(let i=1;i<=3;i++){const title=$("contact"+i+"_title").value.trim(),name=$("contact"+i+"_name").value.trim(),raw=$("contact"+i+"_phone").value.trim(),phone=normalizeMosqueWhatsApp(raw);if(raw&&!phone){msg("contactAdminMsg","Nomor WhatsApp kontak "+i+" tidak dikenali. Gunakan nomor 08... / +62... atau 010... / +82...",true);return}rows.push({title,name,phone});}
+ const items=rows.filter(x=>x.title||x.name||x.phone);
+ const {data:existing,error:readError}=await db.from("site_settings").select("setting_key").eq("setting_key",MOSQUE_CONTACTS_KEY).maybeSingle();if(readError){msg("contactAdminMsg","Gagal membaca pengaturan kontak: "+readError.message,true);return}
+ const payload={items,updated_at:new Date().toISOString()};let result;if(existing)result=await db.from("site_settings").update({setting_value:payload,is_public:true,updated_at:new Date().toISOString()}).eq("setting_key",MOSQUE_CONTACTS_KEY);else result=await db.from("site_settings").insert({setting_key:MOSQUE_CONTACTS_KEY,setting_value:payload,is_public:true,updated_at:new Date().toISOString()});
+ if(result.error){msg("contactAdminMsg","Gagal menyimpan kontak: "+result.error.message,true);return}msg("contactAdminMsg","Tiga slot kontak berhasil disimpan.");
 }
+function openAdminUtility(id){const ids=["announcementAdmin","contactAdmin","feedbackAdmin"];if(!ids.includes(id))return;$("adminChoice").classList.add("hidden");$("customerOrdersAdmin").classList.add("hidden");$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");ids.forEach(x=>$(x).classList.toggle("hidden",x!==id));$("headerActions").classList.remove("hidden");$("switchDashboardBtn").classList.add("hidden");$("adminModeLabel").textContent="MENU ADMIN MASJID";if(id==="announcementAdmin")loadAnnouncements();if(id==="contactAdmin")loadContactCard();if(id==="feedbackAdmin")loadFeedbackAdmin();}
+function returnToAdminMenu(){["announcementAdmin","contactAdmin","feedbackAdmin","customerOrdersAdmin"].forEach(id=>$(id).classList.add("hidden"));$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("headerActions").classList.add("hidden");}
+function renderAdminBottomMenus(){const html=`<button type="button" class="secondary" onclick="returnToAdminMenu()">🏠 MENU UTAMA ADMIN</button><button type="button" class="secondary" onclick="openCustomerOrders()">👥 PERIKSA PESANAN PELANGGAN</button><button type="button" class="secondary" onclick="openAdminUtility('announcementAdmin')">📢 Pengumuman & Kegiatan Masjid</button><button type="button" class="secondary" onclick="openAdminUtility('contactAdmin')">☎️ Kontak / Konsultasi Masjid</button><button type="button" class="secondary" onclick="openAdminUtility('feedbackAdmin')">💬 Masukan / Keluhan / Konfirmasi</button><button type="button" class="secondary" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG</button><button type="button" class="secondary" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID</button>`;document.querySelectorAll(".admin-bottom-menu").forEach(el=>el.innerHTML=html);}
+
 async function loadFeedbackAdmin(){
  const box=$("feedbackAdminList");if(!box)return;box.innerHTML='<p class="small">Memuat masukan...</p>';
  const {data,error}=await db.from("customer_feedback").select("id,customer_name,customer_contact,category,message,status,created_at").order("created_at",{ascending:false}).limit(200);
  if(error){box.innerHTML='<div class="msg error">Gagal memuat masukan: '+esc(error.message)+'<br>Pastikan tabel dan SQL izin akses customer_feedback sudah dibuat.</div>';return}
  const rows=data||[];if(!rows.length){box.innerHTML='<p class="small">Belum ada masukan atau keluhan dari jamaah.</p>';return}
- box.innerHTML=rows.map(x=>{const id=String(x.id);const status=x.status||"baru";const isPayment=String(x.category||"").toLowerCase()==="konfirmasi pembayaran";const statusLabel=status==="diinput"?"Sudah diinput ke pemasukan":status==="selesai"?"Selesai":status==="diproses"?"Sedang ditangani":"Baru";const title=isPayment?"💳 JENIS: KONFIRMASI PEMBAYARAN DARI JAMAAH":(x.category||"Masukan");const inputCard=isPayment?`<div class="feedback-action-card" style="border-color:#b7d9c2;background:#f2fbf4"><strong>Input ke Pemasukan Bulanan Masjid</strong><span class="small">${status==="diinput"?"SUDAH DIINPUT":"Konfirmasi ini belum masuk ke laporan pemasukan."}</span>${status==="diinput"?`<button type="button" class="secondary" onclick="cancelPaymentIncomeInput('${esc(id)}')">BATALKAN INPUT</button>`:`<button type="button" onclick="inputPaymentIncome('${esc(id)}')">INPUT KE PEMASUKAN</button>`}</div>`:"";return `<article class="announcement-item" style="${isPayment?"border:2px solid #c99b36;background:#fffdf6":""}"><h3>${esc(title)}</h3><div class="small">${esc(x.customer_name||"Tanpa nama")} · ${esc(x.customer_contact||"Tanpa kontak")} · ${x.created_at?new Date(x.created_at).toLocaleString("id-ID"):""}</div><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.message||"")}</p><div class="feedback-actions-grid"><div class="feedback-action-card"><strong>Status saat ini</strong><span class="current-status">${statusLabel}</span></div><div class="feedback-action-card"><strong>Ubah status</strong><select id="feedbackStatus_${esc(id)}"><option value="baru" ${status==="baru"?"selected":""}>Baru</option><option value="diproses" ${status==="diproses"?"selected":""}>Sedang ditangani</option><option value="selesai" ${status==="selesai"?"selected":""}>Selesai</option></select><button type="button" onclick="updateFeedbackStatus('${esc(id)}')">SIMPAN STATUS</button></div><div class="feedback-action-card delete-card"><strong>Hapus keluhan dari daftar</strong><span class="small">Hapus pesan ini</span><button type="button" onclick="deleteFeedback('${esc(id)}')">HAPUS</button></div>${inputCard}</div></article>`}).join("");
+ box.innerHTML=rows.map(x=>{const id=String(x.id);const status=x.status||"baru";const isPayment=String(x.category||"").toLowerCase()==="konfirmasi pembayaran";const statusLabel=status==="diinput"?"Sudah diinput ke pemasukan":status==="selesai"?"Selesai":status==="diproses"?"Sedang ditangani":"Baru";const title=isPayment?"💳 JENIS: KONFIRMASI PEMBAYARAN DARI JAMAAH":(x.category||"Masukan");const inputCard=isPayment?`<div class="feedback-action-card" style="border-color:#b7d9c2;background:#f2fbf4"><strong>Input ke Pemasukan Bulanan Masjid</strong><span class="small">${status==="diinput"?"SUDAH DIINPUT":"Konfirmasi ini belum masuk ke laporan pemasukan."}</span>${status==="diinput"?`<button type="button" class="secondary" onclick="cancelPaymentIncomeInput('${esc(id)}')">BATALKAN INPUT</button>`:`<button type="button" onclick="inputPaymentIncome('${esc(id)}')">INPUT KE PEMASUKAN</button>`}</div>`:"";return `<article class="announcement-item" style="${isPayment?"border:2px solid #c99b36;background:#fffdf6":""}"><h3>${esc(title)}</h3><div class="small">${esc(x.customer_name||"Tanpa nama")} · ${esc(x.customer_contact||"Tanpa kontak")} · ${x.created_at?new Date(x.created_at).toLocaleString("id-ID"):""}</div><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.message||"")}</p><div class="feedback-actions-grid"><div class="feedback-action-card"><strong>Status saat ini</strong><span class="current-status">${statusLabel}</span></div><div class="feedback-action-card"><strong>Ubah status</strong><select id="feedbackStatus_${esc(id)}"><option value="baru" ${status==="baru"?"selected":""}>Baru</option><option value="diproses" ${status==="diproses"?"selected":""}>Sedang ditangani</option><option value="selesai" ${status==="selesai"?"selected":""}>Selesai</option></select><button type="button" onclick="updateFeedbackStatus('${esc(id)}')">SIMPAN STATUS</button></div><div class="feedback-action-card delete-card"><strong>${isPayment?"HAPUS KONFIRMASI PEMBAYARAN INI DARI DAFTAR":"Hapus masukan/keluhan dari daftar"}</strong><span class="small">${isPayment?"Hapus konfirmasi pembayaran ini":"Hapus pesan ini"}</span><button type="button" onclick="deleteFeedback('${esc(id)}')">HAPUS</button></div>${inputCard}</div></article>`}).join("");
 }
 function parsePaymentConfirmation(message){
  const values={};
@@ -608,7 +629,7 @@ async function cancelPaymentIncomeInput(id){
  msg("feedbackAdminMsg","Input pemasukan berhasil dibatalkan.");await loadFeedbackAdmin();await refreshDashboard();
 }
 async function updateFeedbackStatus(id){const status=$("feedbackStatus_"+id)?.value;if(!status)return;const {error}=await db.from("customer_feedback").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("feedbackAdminMsg","Gagal memperbarui status: "+error.message,true);return}msg("feedbackAdminMsg","Status masukan berhasil diperbarui.");await loadFeedbackAdmin()}
-async function deleteFeedback(id){if(!confirm("Hapus masukan/keluhan ini secara permanen dari daftar Admin?"))return;const {error}=await db.from("customer_feedback").delete().eq("id",id);if(error){msg("feedbackAdminMsg","Gagal menghapus masukan: "+error.message,true);return}msg("feedbackAdminMsg","Masukan/keluhan berhasil dihapus dari daftar.");await loadFeedbackAdmin()}
+async function deleteFeedback(id){const {data:row,error:readError}=await db.from("customer_feedback").select("category").eq("id",id).maybeSingle();if(readError){msg("feedbackAdminMsg","Gagal membaca jenis pesan: "+readError.message,true);return}const isPayment=String(row?.category||"").toLowerCase()==="konfirmasi pembayaran";const question=isPayment?"Hapus konfirmasi pembayaran ini dari daftar Admin?":"Hapus masukan/keluhan ini secara permanen dari daftar Admin?";if(!confirm(question))return;const {error}=await db.from("customer_feedback").delete().eq("id",id);if(error){msg("feedbackAdminMsg","Gagal menghapus masukan: "+error.message,true);return}msg("feedbackAdminMsg",isPayment?"Konfirmasi pembayaran berhasil dihapus dari daftar.":"Masukan/keluhan berhasil dihapus dari daftar.");await loadFeedbackAdmin()}
 
 async function saveAnnouncement(){
  const title=$("ann_title").value.trim(),date=$("ann_date").value;if(!title||!date){msg("announcementMsg","Judul dan tanggal kegiatan wajib diisi.",true);return}
@@ -635,7 +656,7 @@ function showPage(id,button,skipHistory=false){
  if(!skipHistory)recordAdminNavigation(true);
  loadPage(id);
 }
-async function loadInitial(){await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();if($("wi_date"))$("wi_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if($("warungReportMonth"))$("warungReportMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){$("mosqueMonth").value=new Date().toISOString().slice(0,7);await refreshDashboard()}}
+async function loadInitial(){renderAdminBottomMenus();await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();if($("wi_date"))$("wi_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if($("warungReportMonth"))$("warungReportMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){$("mosqueMonth").value=new Date().toISOString().slice(0,7);await refreshDashboard()}}
 async function loadPage(id){
  if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
  if(id==="categoriesPage"){if(!requireRole("warung"))return;await loadCategoriesTable()}
