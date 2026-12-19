@@ -569,7 +569,43 @@ async function loadFeedbackAdmin(){
  const {data,error}=await db.from("customer_feedback").select("id,customer_name,customer_contact,category,message,status,created_at").order("created_at",{ascending:false}).limit(200);
  if(error){box.innerHTML='<div class="msg error">Gagal memuat masukan: '+esc(error.message)+'<br>Pastikan tabel dan SQL izin akses customer_feedback sudah dibuat.</div>';return}
  const rows=data||[];if(!rows.length){box.innerHTML='<p class="small">Belum ada masukan atau keluhan dari jamaah.</p>';return}
- box.innerHTML=rows.map(x=>{const id=String(x.id);const status=x.status||"baru";const statusLabel=status==="selesai"?"Selesai":status==="diproses"?"Sedang ditangani":"Baru";const isPayment=String(x.category||"").toLowerCase()==="konfirmasi pembayaran";const title=isPayment?"💳 JENIS: KONFIRMASI PEMBAYARAN DARI JAMAAH":(x.category||"Masukan");return `<article class="announcement-item" style="${isPayment?"border:2px solid #c99b36;background:#fffdf6":""}"><h3>${esc(title)}</h3><div class="small">${esc(x.customer_name||"Tanpa nama")} · ${esc(x.customer_contact||"Tanpa kontak")} · ${x.created_at?new Date(x.created_at).toLocaleString("id-ID"):""}</div><p style="white-space:pre-wrap">${esc(x.message||"")}</p><div class="feedback-actions-grid"><div class="feedback-action-card"><strong>Status saat ini</strong><span class="current-status">${statusLabel}</span></div><div class="feedback-action-card"><strong>Ubah status</strong><select id="feedbackStatus_${esc(id)}"><option value="baru" ${status==="baru"?"selected":""}>Baru</option><option value="diproses" ${status==="diproses"?"selected":""}>Sedang ditangani</option><option value="selesai" ${status==="selesai"?"selected":""}>Selesai</option></select><button type="button" onclick="updateFeedbackStatus('${esc(id)}')">SIMPAN STATUS</button></div><div class="feedback-action-card delete-card"><strong>Hapus keluhan dari daftar</strong><span class="small">Hapus pesan ini</span><button type="button" onclick="deleteFeedback('${esc(id)}')">HAPUS</button></div></div></article>`}).join("");
+ box.innerHTML=rows.map(x=>{const id=String(x.id);const status=x.status||"baru";const isPayment=String(x.category||"").toLowerCase()==="konfirmasi pembayaran";const statusLabel=status==="diinput"?"Sudah diinput ke pemasukan":status==="selesai"?"Selesai":status==="diproses"?"Sedang ditangani":"Baru";const title=isPayment?"💳 JENIS: KONFIRMASI PEMBAYARAN DARI JAMAAH":(x.category||"Masukan");const inputCard=isPayment?`<div class="feedback-action-card" style="border-color:#b7d9c2;background:#f2fbf4"><strong>Input ke Pemasukan Bulanan Masjid</strong><span class="small">${status==="diinput"?"SUDAH DIINPUT":"Konfirmasi ini belum masuk ke laporan pemasukan."}</span>${status==="diinput"?`<button type="button" class="secondary" onclick="cancelPaymentIncomeInput('${esc(id)}')">BATALKAN INPUT</button>`:`<button type="button" onclick="inputPaymentIncome('${esc(id)}')">INPUT KE PEMASUKAN</button>`}</div>`:"";return `<article class="announcement-item" style="${isPayment?"border:2px solid #c99b36;background:#fffdf6":""}"><h3>${esc(title)}</h3><div class="small">${esc(x.customer_name||"Tanpa nama")} · ${esc(x.customer_contact||"Tanpa kontak")} · ${x.created_at?new Date(x.created_at).toLocaleString("id-ID"):""}</div><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.message||"")}</p><div class="feedback-actions-grid"><div class="feedback-action-card"><strong>Status saat ini</strong><span class="current-status">${statusLabel}</span></div><div class="feedback-action-card"><strong>Ubah status</strong><select id="feedbackStatus_${esc(id)}"><option value="baru" ${status==="baru"?"selected":""}>Baru</option><option value="diproses" ${status==="diproses"?"selected":""}>Sedang ditangani</option><option value="selesai" ${status==="selesai"?"selected":""}>Selesai</option></select><button type="button" onclick="updateFeedbackStatus('${esc(id)}')">SIMPAN STATUS</button></div><div class="feedback-action-card delete-card"><strong>Hapus keluhan dari daftar</strong><span class="small">Hapus pesan ini</span><button type="button" onclick="deleteFeedback('${esc(id)}')">HAPUS</button></div>${inputCard}</div></article>`}).join("");
+}
+function parsePaymentConfirmation(message){
+ const values={};
+ String(message||"").split(/\r?\n/).forEach(line=>{const pos=line.indexOf(":");if(pos<0)return;const key=line.slice(0,pos).trim().toLowerCase();values[key]=line.slice(pos+1).trim();});
+ const category=values["jenis pembayaran"]||"",amount=Number(String(values["nominal (won)"]||"").replace(/[^0-9]/g,"")),name=values["nama pengirim"]||"",detail=values["keterangan"]||"";
+ return {category,amount,name,detail};
+}
+async function inputPaymentIncome(id){
+ if(!requireRole("finance"))return;
+ const {data:feedback,error}=await db.from("customer_feedback").select("id,category,message,created_at,status").eq("id",id).maybeSingle();
+ if(error)return msg("feedbackAdminMsg","Gagal membaca konfirmasi: "+error.message,true);
+ if(!feedback||String(feedback.category||"").toLowerCase()!=="konfirmasi pembayaran")return alert("Konfirmasi pembayaran tidak ditemukan.");
+ if(feedback.status==="diinput")return alert("Konfirmasi ini sudah pernah dimasukkan.");
+ const p=parsePaymentConfirmation(feedback.message);
+ if(!p.amount||p.amount<=0||!p.category)return alert("Format konfirmasi belum lengkap. Pastikan jamaah mengisi jenis pembayaran dan nominal dalam Won.");
+ const date=(feedback.created_at||new Date().toISOString()).slice(0,10);
+ const incomeNumber="MSK-CF-"+String(id);
+ const {data:existing,error:checkError}=await db.from("mosque_income").select("id").eq("income_number",incomeNumber).maybeSingle();
+ if(checkError)return msg("feedbackAdminMsg","Gagal memeriksa duplikasi pemasukan: "+checkError.message,true);
+ if(existing)return alert("Pemasukan untuk konfirmasi ini sudah tercatat. Segarkan daftar Admin.");
+ const description=[p.name?"Nama: "+p.name:"",p.detail].filter(Boolean).join(" | ");
+ const {error:insertError}=await db.from("mosque_income").insert({income_number:incomeNumber,income_date:date,source:p.category,description:description||feedback.message,amount:p.amount,source_type:"other",created_by:currentUser.id});
+ if(insertError)return msg("feedbackAdminMsg","Gagal memasukkan pemasukan: "+insertError.message,true);
+ const {error:updateError}=await db.from("customer_feedback").update({status:"diinput",updated_at:new Date().toISOString()}).eq("id",id);
+ if(updateError){msg("feedbackAdminMsg","Pemasukan sudah tercatat, tetapi status kartu gagal diperbarui: "+updateError.message,true);return}
+ msg("feedbackAdminMsg","Konfirmasi berhasil dimasukkan ke Pemasukan Bulanan Masjid.");await loadFeedbackAdmin();await refreshDashboard();
+}
+async function cancelPaymentIncomeInput(id){
+ if(!requireRole("finance"))return;
+ if(!confirm("Batalkan input ini? Transaksi pemasukan yang terkait akan dihapus dari laporan masjid."))return;
+ const incomeNumber="MSK-CF-"+String(id);
+ const {error:deleteError}=await db.from("mosque_income").delete().eq("income_number",incomeNumber);
+ if(deleteError)return msg("feedbackAdminMsg","Gagal membatalkan input: "+deleteError.message,true);
+ const {error:updateError}=await db.from("customer_feedback").update({status:"baru",updated_at:new Date().toISOString()}).eq("id",id);
+ if(updateError)return msg("feedbackAdminMsg","Input dibatalkan, tetapi status kartu gagal diperbarui: "+updateError.message,true);
+ msg("feedbackAdminMsg","Input pemasukan berhasil dibatalkan.");await loadFeedbackAdmin();await refreshDashboard();
 }
 async function updateFeedbackStatus(id){const status=$("feedbackStatus_"+id)?.value;if(!status)return;const {error}=await db.from("customer_feedback").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("feedbackAdminMsg","Gagal memperbarui status: "+error.message,true);return}msg("feedbackAdminMsg","Status masukan berhasil diperbarui.");await loadFeedbackAdmin()}
 async function deleteFeedback(id){if(!confirm("Hapus masukan/keluhan ini secara permanen dari daftar Admin?"))return;const {error}=await db.from("customer_feedback").delete().eq("id",id);if(error){msg("feedbackAdminMsg","Gagal menghapus masukan: "+error.message,true);return}msg("feedbackAdminMsg","Masukan/keluhan berhasil dihapus dari daftar.");await loadFeedbackAdmin()}
