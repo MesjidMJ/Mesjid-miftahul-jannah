@@ -176,13 +176,14 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 
 <section id="accountsPage" class="page panel hidden">
 <h2>Rekening Keuangan</h2>
-<p class="small">Cukup isi nama rekening, nomor rekening, lalu pilih rekening Masjid/Infaq atau Warung Pahala.</p>
+<p class="small">Isi empat data rekening: tujuan rekening, nama bank, nama rekening / atas nama, dan nomor rekening. Kolom nama rekening / atas nama digunakan sekaligus sebagai nama pemilik rekening.</p>
 <div class="panel" style="background:#f8fbf9;box-shadow:none">
 <h3>Input / Perbarui Nomor Rekening</h3>
 <input type="hidden" id="fa_id">
 <div class="formgrid">
 <div class="field full"><label>Rekening untuk</label><select id="fa_type"><option value="mosque_infaq">Rekening Masjid / Infaq</option><option value="warung">Rekening Warung Pahala</option></select></div>
-<div class="field full"><label>Nama rekening</label><input id="fa_name" placeholder="Masukkan nama rekening"></div>
+<div class="field full"><label>Nama bank</label><input id="fa_bank" placeholder="Contoh: IBK, BCA, BRI"></div>
+<div class="field full"><label>Nama rekening / atas nama</label><input id="fa_name" placeholder="Masukkan nama pemilik rekening"></div>
 <div class="field full"><label>Nomor rekening</label><input id="fa_number" inputmode="numeric" placeholder="Masukkan nomor rekening"></div>
 </div>
 <div class="toolbar"><button onclick="saveAccountDetails()">SIMPAN / PERBARUI</button><button class="secondary" onclick="resetAccountForm()">KOSONGKAN FORM</button></div>
@@ -660,22 +661,26 @@ async function loadAccountsTable(){
  $("accountsTable").innerHTML='<div class="tablewrap"><table><thead><tr>'+["Kode","Nama rekening","Bank","Nomor rekening","Nama pemilik","Jenis","Saldo awal","Saldo sekarang","Aktif","Aksi"].map(h=>`<th>${esc(h)}</th>`).join("")+'</tr></thead><tbody>'+rows.map(x=>`<tr><td>${esc(x.account_code)}</td><td>${esc(x.account_name)}</td><td>${esc(x.bank_name||"Belum diatur")}</td><td>${esc(x.account_number||"Belum diatur")}</td><td>${esc(x.account_holder||"Belum diatur")}</td><td>${esc(x.account_type)}</td><td>${money(x.opening_balance)}</td><td>${money(balances.get(x.id))}</td><td>${x.is_active?"Ya":"Tidak"}</td><td><button class="secondary" onclick="editAccount('${x.id}')">EDIT</button></td></tr>`).join("")+'</tbody></table></div>';
 }
 async function editAccount(id){
- const {data,error}=await db.from("financial_accounts").select("id,account_name,account_number,account_type").eq("id",id).maybeSingle();
+ const {data,error}=await db.from("financial_accounts").select("id,account_name,bank_name,account_number,account_holder,account_type").eq("id",id).maybeSingle();
  if(error||!data){msg("accountsMsg","Gagal memuat rekening: "+(error?.message||"Data tidak ditemukan."),true);return}
- $("fa_id").value=data.id;$("fa_name").value=data.account_name||"";$("fa_type").value=data.account_type||"mosque_infaq";$("fa_number").value=data.account_number||"";
+ $("fa_id").value=data.id;$("fa_name").value=data.account_holder||data.account_name||"";$("fa_bank").value=data.bank_name||"";$("fa_type").value=data.account_type||"mosque_infaq";$("fa_number").value=data.account_number||"";
  hideMsg("accountsMsg");document.getElementById("fa_name").scrollIntoView({behavior:"smooth",block:"center"});
 }
-function resetAccountForm(){["fa_id","fa_name","fa_number"].forEach(id=>$(id).value="");$("fa_type").value="mosque_infaq";hideMsg("accountsMsg")}
+function resetAccountForm(){["fa_id","fa_name","fa_bank","fa_number"].forEach(id=>$(id).value="");$("fa_type").value="mosque_infaq";hideMsg("accountsMsg")}
 async function saveAccountDetails(){
  if(!requireRole("finance"))return;
  const type=$("fa_type").value;
  const name=$("fa_name").value.trim();
+ const bank=$("fa_bank").value.trim();
  const number=$("fa_number").value.trim();
- if(!name||!number){msg("accountsMsg","Isi nama rekening dan nomor rekening terlebih dahulu.",true);return}
- let query=db.from("financial_accounts").update({account_name:name,account_number:number}).eq("account_type",type);
+ const holder=name;
+ const id=$("fa_id").value.trim();
+ if(!name||!bank||!number){msg("accountsMsg","Lengkapi keempat data rekening.",true);return}
+ let query=db.from("financial_accounts").update({account_name:name,bank_name:bank,account_number:number,account_holder:holder});
+ if(id) query=query.eq("id",id); else query=query.eq("account_type",type);
  const {data,error}=await query.select("id");
  if(error){msg("accountsMsg","Gagal memperbarui rekening: "+error.message,true);return}
- if(!data||data.length===0){msg("accountsMsg","Rekening tujuan tidak ditemukan.",true);return}
+ if(!data||data.length===0){msg("accountsMsg","Rekening tujuan tidak ditemukan. Pilih EDIT pada rekening yang ingin diperbarui.",true);return}
  $("fa_id").value=data[0].id;
  msg("accountsMsg","Rekening berhasil diperbarui.");await loadAccountsTable();await loadAccounts();await refreshDashboard();
 }
