@@ -286,7 +286,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div id="mosqueReportChoices" class="hidden">
 <h2>Laporan Bendahara Masjid</h2>
 <p class="small">Daftar periode tersimpan ditampilkan langsung di bawah. Untuk memperbarui bulan berjalan, gunakan tombol berikut.</p>
-<div class="toolbar"><button class="secondary" onclick="openCurrentReport()">📝 BUKA LAPORAN BULAN INI</button></div>
+<div class="toolbar"><button class="secondary" onclick="openCurrentReport(this)">📝 BUKA LAPORAN BULAN INI</button></div>
 <div id="previousReportsPanel" class="hidden">
 <div class="toolbar"><button class="secondary" onclick="showReportMenu()">← KEMBALI KE PILIHAN</button></div>
 <h3>Daftar Periode Laporan Masjid</h3><p class="small">Klik nomor periode untuk membuka laporan yang tersimpan.</p>
@@ -1043,8 +1043,18 @@ async function openArchivedReport(id){
 }
 
 /* Buka langsung tampilan laporan siap tinjau untuk periode yang dipilih. */
+function ensureMosquePreviewPlacement(){
+ const preview=$("mosqueReportPreview"),ledger=$("mosqueLedger"),tables=$("ledgerTablesPanel");
+ // Pratinjau harus menjadi saudara ledgerTablesPanel, bukan anak panel tabel yang tersembunyi.
+ if(preview&&ledger&&preview.parentElement!==ledger){
+  if(tables&&tables.parentElement===ledger)tables.insertAdjacentElement("afterend",preview);
+  else ledger.appendChild(preview);
+ }
+}
+
 async function openMosqueReportPreviewForPeriod(period, savedReport=null){
  if(!/^\d{4}-\d{2}$/.test(period))return alert("Periode laporan tidak valid.");
+ ensureMosquePreviewPlacement();
  $("mosqueReportChoices").classList.add("hidden");
  $("previousReportsPanel").classList.add("hidden");
  $("archiveReportDetail")?.classList.add("hidden");
@@ -1061,11 +1071,10 @@ async function openMosqueReportPreviewForPeriod(period, savedReport=null){
  ledger.querySelector(".ledger-choice-grid")?.classList.add("hidden");
  ledger.querySelector(".ledger-main-button")?.closest(".panel")?.classList.add("hidden");
  resetLedgerIncome();resetLedgerExpense();
- const ok=await refreshLedger();
- if(ok===false)return;
+ window.activeMosquePreviewPeriod=period;
+ // previewMosqueReport/buildMosquePdf memuat transaksi satu kali dan menampilkan pesan bila gagal.
  await previewMosqueReport();
  if(!window.mosqueReportHtml)return;
- window.activeMosquePreviewPeriod=period;
  window.activeMosqueArchiveId=savedReport?.id||null;
  mosqueReportFinalized=!!savedReport?.is_published;
  $("mosquePreviewPeriodLabel").textContent="Periode laporan: "+new Date(Number(period.slice(0,4)),Number(period.slice(5,7))-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
@@ -1140,10 +1149,14 @@ async function openPreviousReports(){
  $("reportEditor").classList.add("hidden");
  await loadReports();
 }
-async function openCurrentReport(){
- const btn=window.event?.currentTarget;if(btn){btn.disabled=true;btn.dataset.oldText=btn.textContent;btn.textContent="MEMUAT LAPORAN...";}
+async function openCurrentReport(button=null){
+ const btn=button||document.querySelector('#mosqueReportChoices button[onclick^="openCurrentReport"]');
+ if(btn&&btn.disabled)return;
+ if(btn){btn.disabled=true;btn.dataset.oldText=btn.textContent;btn.textContent="MEMUAT LAPORAN...";}
  try{
+  ensureMosquePreviewPlacement();
   const now=new Date(),year=now.getFullYear(),month=now.getMonth()+1,period=String(year)+"-"+String(month).padStart(2,"0");
+  $("ledgerPeriod").value=period;
   window.mosquePreviewReturnTo="menu";
   $("mosqueReportChoices").classList.add("hidden");$("previousReportsPanel").classList.add("hidden");$("reportEditor").classList.add("hidden");$("mosqueLedger").classList.remove("hidden");
   msg("ledgerMsg","Sedang membuka laporan "+period+"...");
@@ -1599,6 +1612,7 @@ async function buildMosquePdf(){
 }
 let mosqueReportFinalized=false;
 async function previewMosqueReport(){
+ ensureMosquePreviewPlacement();
  const buttons=[...document.querySelectorAll('button[onclick="previewMosqueReport()"]')];
  buttons.forEach(b=>{b.disabled=true;b.dataset.oldText=b.textContent;b.textContent="MEMBUAT PRATINJAU...";});
  $("mosqueReportPreview").classList.add("hidden");
