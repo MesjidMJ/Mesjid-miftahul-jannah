@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -665,11 +666,19 @@ function goBackFromAdminPage(){
 }
 function ensureAdminTopBackButtons(){
  document.querySelectorAll(".page:not(#dashboardPage), #customerOrdersAdmin, #announcementAdmin, #contactAdmin, #feedbackAdmin").forEach(section=>{
-  if(section.querySelector(":scope > .admin-top-back"))return;
-  const bar=document.createElement("div");bar.className="toolbar admin-top-back";
-  const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.textContent="← KEMBALI";btn.onclick=goBackFromAdminPage;
-  bar.appendChild(btn);section.insertBefore(bar,section.firstChild);
+  // Hanya satu tombol kembali universal pada setiap halaman, selalu di posisi paling atas.
+  section.querySelectorAll("button").forEach(button=>{
+   if(button.closest(".admin-top-back"))return;
+   if(/KEMBALI/i.test((button.innerText||button.textContent||"").trim()))button.remove();
+  });
+  let bar=section.querySelector(":scope > .admin-top-back");
+  if(!bar){bar=document.createElement("div");bar.className="toolbar admin-top-back";section.insertBefore(bar,section.firstChild);}
+  if(!bar.querySelector("button")){
+   const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.textContent="← KEMBALI";btn.onclick=goBackFromAdminPage;bar.appendChild(btn);
+  }
  });
+ // Tombol kembali header disembunyikan agar tidak muncul tombol kedua.
+ $("switchDashboardBtn")?.classList.add("hidden");
 }
 function showPage(id,button,skipHistory=false){
  ensureAdminTopBackButtons();
@@ -1015,6 +1024,7 @@ function openArchivedReport(id){
  const opening=(String(x.summary||"").match(/\[SALDO_AWAL=(\d+(?:\.\d+)?)\]/)||[])[1]||"0";
  $("archiveReportDetail").classList.remove("hidden");
  $("archiveReportDetail").innerHTML='<div class="panel"><div class="toolbar"><button class="secondary" onclick="$(\'archiveReportDetail\').classList.add(\'hidden\')">← KEMBALI KE DAFTAR PERIODE</button><button onclick="editReport(\''+esc(x.id)+'\')">✏️ EDIT / UBAH LAPORAN</button></div><h2>'+esc(x.title||"Laporan Bendahara Masjid")+'</h2><p>'+esc(period)+'</p><div class="tablewrap"><table><tbody><tr><th>Saldo awal</th><td>'+money(opening)+'</td></tr><tr><th>Total pemasukan</th><td>'+money(x.total_income)+'</td></tr><tr><th>Total pengeluaran</th><td>'+money(x.total_expense)+'</td></tr><tr><th>Saldo akhir</th><td><b>'+money(x.closing_balance)+'</b></td></tr></tbody></table></div><p class="small">'+esc(String(x.summary||"").replace(/\[SALDO_AWAL=[^\]]+\]/,"").replace(/\[DETAIL_LAPORAN=[^\]]+\]/,"").trim())+'</p></div>';
+ ensureAdminTopBackButtons();
  $("archiveReportDetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
 /* Membuka daftar laporan bulanan yang sudah tersimpan di Supabase. */
@@ -1066,9 +1076,10 @@ async function openCurrentReport(){
  $("mosqueEditorBack").classList.remove("hidden");$("mosqueSaveActions").classList.remove("hidden");
 }
 async function finalizeMonthlyReport(){
- if(!confirm("Tetapkan laporan periode ini sebagai laporan bulanan? Pastikan data sudah diperiksa."))return;
- await calculateMonthlyReport();
- if(!$("reportsMsg").classList.contains("error"))await saveReport(true);
+ if(!confirm("Tetapkan laporan periode ini sebagai laporan bulanan? Perubahan yang sedang kamu edit akan langsung disimpan dan memperbarui arsip periode yang sama."))return;
+ // Jangan hitung ulang di sini. Saat mengedit arsip lama, hitung ulang dapat menimpa perubahan manual.
+ // saveReport(true) memperbarui r_id yang sedang diedit, atau mencari periode yang sama sebelum membuat data baru.
+ await saveReport(true);
 }
 
 function resetReportForm(){
@@ -1086,7 +1097,7 @@ function editReport(id){
  $("r_income").value=x.total_income??0;$("r_expense").value=x.total_expense??0;$("r_balance").value=x.closing_balance??0;
  const openingMatch=String(x.summary||"").match(/\[SALDO_AWAL=(\d+(?:\.\d+)?)\]/);$("r_opening").value=openingMatch?openingMatch[1]:"0";
  $("r_publish").value=String(!!x.is_published);$("saveReportBtn").textContent="SIMPAN PERUBAHAN LAPORAN";
- $("reportsMsg").classList.add("hidden");if(window.adminView==="masjid"){$("mosqueReportChoices").classList.add("hidden");$("previousReportsPanel").classList.add("hidden");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.remove("hidden");$("mosqueEditorBack").classList.remove("hidden");$("mosqueSaveActions").classList.remove("hidden");}window.scrollTo({top:$("reportsPage").offsetTop-70,behavior:"smooth"});
+ $("reportsMsg").classList.add("hidden");if(window.adminView==="masjid"){$("mosqueReportChoices").classList.add("hidden");$("previousReportsPanel").classList.add("hidden");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.remove("hidden");$("mosqueEditorBack").classList.remove("hidden");$("mosqueSaveActions").classList.remove("hidden");}ensureAdminTopBackButtons();window.scrollTo({top:$("reportsPage").offsetTop-70,behavior:"smooth"});
 }
 async function calculateMonthlyReport(){
  if(!requireRole("finance"))return;
@@ -1508,15 +1519,34 @@ async function previewMosqueReport(){
   if(window.mosqueReportHtml)$("mosqueReportPreview").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(e){msg("ledgerMsg","Gagal membuat pratinjau laporan: "+(e.message||e),true);}
 }
-function finalizeMosqueReport(){
+async function finalizeMosqueReport(){
  if(!window.mosqueReportHtml)return alert("Klik PERIKSA HASIL LAPORAN terlebih dahulu. Setelah pratinjau muncul dan diperiksa, klik JADIKAN LAPORAN.");
- const p=window.mosqueReportPeriod||{};
- const key=`mj_monthly_report_final_${p.year}_${p.month}`;
- try{localStorage.setItem(key,JSON.stringify({finalized:true,finalized_at:new Date().toISOString()}));}catch(e){return alert("Tidak dapat menyimpan status laporan pada perangkat ini.");}
- mosqueReportFinalized=true;
- msg("ledgerMsg","Laporan bulan "+(p.label||"")+" ditandai sebagai laporan akhir pada perangkat ini. Silakan lanjutkan ke pilihan berbagi.");
- $("mosqueSharePanel").classList.remove("hidden");
- $("mosqueSharePanel").scrollIntoView({behavior:"smooth",block:"center"});
+ const p=window.mosqueReportPeriod||{},c=window.ledgerCalc||{};
+ if(!p.year||!p.month||!currentUser?.id)return alert("Sesi Admin atau periode laporan tidak valid. Silakan login ulang lalu buat pratinjau kembali.");
+ const details=[
+  ...(ledgerIncomeRows||[]).map(x=>({kind:"Pemasukan",date:x.income_date||"",label:x.source||x.description||"Pemasukan masjid",amount:Number(x.amount||0)})),
+  ...(ledgerExpenseRows||[]).map(x=>({kind:"Pengeluaran",date:x.expense_date||"",label:x.description||x.category||"Pengeluaran masjid",amount:Number(x.amount||0)}))
+ ];
+ const stamp=new Date().toISOString();
+ const payload={report_year:Number(p.year),report_month:Number(p.month),report_type:"mosque",title:`Laporan Bendahara Masjid ${String(p.label||"").trim()}`,
+  summary:`[SALDO_AWAL=${Number(c.opening||0)}]\n[DETAIL_LAPORAN=${JSON.stringify(details)}]Laporan bulanan telah diperiksa dan ditetapkan oleh Bendahara Masjid.`,
+  total_income:Number(c.inc||0),total_expense:Number(c.exp||0),closing_balance:Number(c.closing||0),is_published:true,published_at:stamp,created_by:currentUser.id};
+ try{
+  const {data:existing,error:findError}=await db.from("monthly_reports").select("id").eq("report_type","mosque").eq("report_year",payload.report_year).eq("report_month",payload.report_month).limit(1).maybeSingle();
+  if(findError)throw findError;
+  const result=existing?.id?await db.from("monthly_reports").update(payload).eq("id",existing.id):await db.from("monthly_reports").insert(payload);
+  if(result.error)throw result.error;
+  const key=`mj_monthly_report_final_${p.year}_${p.month}`;
+  try{localStorage.setItem(key,JSON.stringify({finalized:true,finalized_at:stamp}));}catch(e){}
+  mosqueReportFinalized=true;
+  await loadReports();
+  await refreshDashboard();
+  msg("ledgerMsg","Laporan "+(p.label||"")+" berhasil disimpan ke arsip Supabase dan dipublikasikan. Sekarang periode ini akan muncul di daftar Admin dan halaman pelanggan.");
+  $("mosqueSharePanel").classList.remove("hidden");
+  $("mosqueSharePanel").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(e){
+  msg("ledgerMsg","Laporan belum berhasil masuk arsip. Periksa izin INSERT/UPDATE dan RLS tabel monthly_reports: "+(e.message||e),true);
+ }
 }
 async function loadMosqueReportRecipients(){
  const select=$("mosqueReportRecipient");if(!select)return;
