@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -380,10 +381,23 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div id="signerMsg" class="msg hidden"></div>
 </div>
 <h2>Buat Laporan Akhir Bulan</h2>
-<div id="ledgerPreview" class="msg">Pilih periode untuk menghitung laporan.</div>
-<div class="toolbar">
-<button onclick="buildMosquePdf()">JADIKAN DAN BAGIKAN LAPORAN KEUANGAN MASJID BULAN INI SEKARANG</button>
+<div id="ledgerPreview" class="msg">Pilih periode, lalu periksa hasil laporan sebelum menetapkannya.</div>
+<div class="ledger-table-cards" style="margin:12px 0">
+ <button class="ledger-table-card" type="button" onclick="previewMosqueReport()">🔍<br><b>PERIKSA HASIL LAPORAN</b><small>Periksa isi laporan sebelum dijadikan laporan akhir bulan.</small></button>
+ <button class="ledger-table-card" type="button" id="finalizeMosqueReportBtn" onclick="finalizeMosqueReport()" disabled>📄<br><b>JADIKAN LAPORAN</b><small>Tetapkan laporan setelah hasilnya diperiksa.</small></button>
+ <button class="ledger-table-card" type="button" id="shareMosquePdfBtn" onclick="shareMosquePdf()" disabled>📲<br><b>SHARE PDF KE WHATSAPP</b><small>Pilih salah satu dari tiga kontak Admin sebagai penerima.</small></button>
 </div>
+<div id="mosqueSharePanel" class="panel hidden">
+ <h3>Pilih penerima laporan</h3>
+ <label for="mosqueReportRecipient">Kirim laporan kepada</label>
+ <select id="mosqueReportRecipient"><option value="">Memuat daftar kontak...</option></select>
+ <div class="toolbar">
+  <button type="button" onclick="shareMosquePdf()">BUAT & BAGIKAN PDF</button>
+  <button type="button" class="secondary" onclick="shareMosqueRaw()">BAGIKAN LAPORAN MENTAHAN VIA WHATSAPP</button>
+ </div>
+ <p class="small">Jika perangkat mendukung berbagi file, PDF akan dibagikan langsung. Jika tidak, PDF akan diunduh dan WhatsApp dibuka ke nomor pilihan agar file dapat dilampirkan.</p>
+</div>
+<div id="mosqueReportPreview" class="panel hidden"><h3>Pratinjau Laporan</h3><iframe id="mosqueReportFrame" title="Pratinjau laporan keuangan masjid" style="width:100%;height:75vh;border:1px solid #ccd5ce;border-radius:10px;background:#fff"></iframe></div>
 <div id="ledgerMsg" class="msg hidden"></div>
 </div>
 </div>
@@ -456,6 +470,7 @@ function restoreAdminNavigation(state){
 const money=n=>"₩"+Number(n||0).toLocaleString("ko-KR");
 const today=()=>new Date().toLocaleDateString("en-CA");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escAttr=esc;
 function msg(id,text,error=false){const el=$(id);if(!el)return;el.textContent=text;el.classList.remove("hidden","error","ok");el.classList.add(error?"error":"ok")}
 function hideMsg(id){$(id)?.classList.add("hidden")}
 function setBusy(button,yes){if(button)button.disabled=yes}
@@ -963,7 +978,7 @@ async function buildWarungMonthlyReport(){
  <table class="detail-table"><colgroup><col style="width:7%"><col style="width:43%"><col style="width:25%"><col style="width:25%"></colgroup><thead><tr><th colspan="4" class="detail-title">CATATAN HUTANG PIUTANG WARUNG PAHALA</th></tr><tr><th>NO.</th><th>NAMA</th><th>NOMINAL BAYAR</th><th>SISA HUTANG</th></tr></thead><tbody>${debtRowsHtml||'<tr><td colspan="4" class="center">Tidak ada catatan hutang piutang pada periode ini</td></tr>'}</tbody></table>
  <table class="closing-table" style="margin-top:5mm"><colgroup><col style="width:74%"><col style="width:26%"></colgroup><tbody><tr class="grand"><td>B. TOTAL SISA SALDO AKHIR BULAN ${escH(monthName).toUpperCase()}</td><td class="amount">${fmt(closing)}</td></tr></tbody></table>
  <div class="date">${todayText}</div><section class="signatures"><div><div class="sign-role">AMIR</div>${sigA?`<img class="signature" src="${sigA}" alt="Tanda tangan Amir">`:'<div class="signature"></div>'}<div class="sign-name">${nameA}</div></div><div><div class="sign-role">BENDAHARA WARUNG PAHALA</div>${sigT?`<img class="signature" src="${sigT}" alt="Tanda tangan Bendahara">`:'<div class="signature"></div>'}<div class="sign-name">${nameT}</div></div></section>
- </main><script>window.onload=()=>window.print()<\/script></body></html>`;
+ </main><\/body></html>`;
  const win=window.open("","_blank");if(!win)return msg("warungReportMsg","Izinkan pop-up browser untuk membuka laporan.",true);win.document.open();win.document.write(html);win.document.close();msg("warungReportMsg","Laporan Warung Pahala berhasil disiapkan. Periksa hasil cetak sebelum menyimpan sebagai PDF.");
 }
 
@@ -1429,10 +1444,73 @@ async function buildMosquePdf(){
  <div><div class="sign-role">AMIR MASJID MIFTAHUL JANNAH</div><img class="signature" src="${amirSignature}" alt="Tanda tangan Amir"><div class="sign-name">${finalAmirName}</div></div>
  <div><div class="sign-role">BENDAHARA MASJID</div><img class="signature" src="${treasurerSignature}" alt="Tanda tangan Bendahara"><div class="sign-name">${finalTreasurerName}</div></div>
  </section>
- </main><script>window.onload=()=>window.print()<\/script></body></html>`;
- const w=window.open("","_blank");
- if(!w)return alert("Izinkan pop-up untuk membuat laporan PDF.");
- w.document.open();w.document.write(html);w.document.close();
+ </main></body></html>`;
+ window.mosqueReportHtml=html;
+ window.mosqueReportPeriod={year:c.y,month:c.m,label:monthName};
+ const frame=$("mosqueReportFrame");
+ if(frame){frame.srcdoc=html;$("mosqueReportPreview").classList.remove("hidden");}
+ $("finalizeMosqueReportBtn").disabled=false;
+ $("shareMosquePdfBtn").disabled=false;
+ await loadMosqueReportRecipients();
+ msg("ledgerMsg","Pratinjau laporan berhasil dibuat. Periksa seluruh halaman sebelum menekan JADIKAN LAPORAN.");
+}
+let mosqueReportFinalized=false;
+async function previewMosqueReport(){
+ $("mosqueReportPreview").classList.add("hidden");
+ await buildMosquePdf();
+ if(window.mosqueReportHtml)$("mosqueReportPreview").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function finalizeMosqueReport(){
+ if(!window.mosqueReportHtml)return alert("Periksa hasil laporan terlebih dahulu.");
+ const p=window.mosqueReportPeriod||{};
+ const key=`mj_monthly_report_final_${p.year}_${p.month}`;
+ try{localStorage.setItem(key,JSON.stringify({finalized:true,finalized_at:new Date().toISOString()}));}catch(e){return alert("Tidak dapat menyimpan status laporan pada perangkat ini.");}
+ mosqueReportFinalized=true;
+ msg("ledgerMsg","Laporan bulan "+(p.label||"")+" ditandai sebagai laporan akhir pada perangkat ini. Silakan lanjutkan ke pilihan berbagi.");
+ $("mosqueSharePanel").classList.remove("hidden");
+ $("mosqueSharePanel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function loadMosqueReportRecipients(){
+ const select=$("mosqueReportRecipient");if(!select)return;
+ select.innerHTML='<option value="">Memuat kontak...</option>';
+ const {data,error}=await db.from("site_settings").select("setting_value").eq("setting_key",MOSQUE_CONTACTS_KEY).maybeSingle();
+ if(error){select.innerHTML='<option value="">Gagal memuat kontak</option>';msg("ledgerMsg","Gagal memuat kontak penerima: "+error.message,true);return;}
+ const rows=Array.isArray(data?.setting_value)?data.setting_value:(data?.setting_value?.items||[]);
+ const valid=rows.filter(x=>x&&x.phone);
+ select.innerHTML='<option value="">Pilih kontak penerima</option>'+valid.map((x,i)=>`<option value="${String(x.phone).replace(/&/g,"&amp;").replace(/\"/g,"&quot;")}" data-name="${String(x.name||'').replace(/&/g,"&amp;").replace(/\"/g,"&quot;")}" data-title="${String(x.title||'Kontak '+(i+1)).replace(/&/g,"&amp;").replace(/\"/g,"&quot;")}">${esc(x.title||'Kontak '+(i+1))} — ${esc(x.name||'')} (${esc(x.phone)})</option>`).join('');
+ if(!valid.length)select.innerHTML='<option value="">Belum ada nomor WhatsApp. Isi di menu Kontak Masjid.</option>';
+}
+function getMosqueReportRecipient(){
+ const select=$("mosqueReportRecipient"),phone=select?.value||'';
+ if(!phone){alert("Pilih salah satu dari tiga kontak WhatsApp terlebih dahulu.");return null;}
+ const opt=select.options[select.selectedIndex];return {phone:phone.replace(/\D/g,''),name:opt?.dataset.name||'',title:opt?.dataset.title||'Kontak Masjid'};
+}
+function mosqueReportShareText(){
+ const p=window.mosqueReportPeriod||{};const c=window.ledgerCalc||{};
+ return `Assalamu’alaikum. Berikut laporan keuangan Masjid Miftahul Jannah bulan ${p.label||''}.\nTotal pemasukan: ₩${Number(c.inc||0).toLocaleString('ko-KR')}\nTotal pengeluaran: ₩${Number(c.exp||0).toLocaleString('ko-KR')}\nSaldo akhir: ₩${Number(c.closing||0).toLocaleString('ko-KR')}\n\nLaporan lengkap menyusul dalam lampiran.`;
+}
+async function shareMosquePdf(){
+ if(!window.mosqueReportHtml)return alert("Buat pratinjau laporan terlebih dahulu.");
+ const recipient=getMosqueReportRecipient();if(!recipient)return;
+ if(!mosqueReportFinalized){const ok=confirm("Laporan belum dijadikan laporan akhir. Tetapkan sekarang sebelum dibagikan?");if(!ok)return;finalizeMosqueReport();}
+ try{
+  if(!window.html2pdf){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});}
+  const frame=$("mosqueReportFrame"),doc=frame?.contentDocument;if(!doc)throw new Error('Pratinjau laporan belum siap.');
+  const target=doc.body;const worker=window.html2pdf().set({margin:8,filename:`Laporan-Masjid-${(window.mosqueReportPeriod?.label||'Bulanan').replace(/\s+/g,'-')}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:1.5,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(target).toPdf();
+  const blob=await worker.output('blob');const file=new File([blob],`Laporan-Masjid-${(window.mosqueReportPeriod?.label||'Bulanan').replace(/\s+/g,'-')}.pdf`,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Laporan Keuangan Masjid',text:mosqueReportShareText()});return;}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const wa=`https://wa.me/${recipient.phone}?text=${encodeURIComponent(mosqueReportShareText())}`;window.open(wa,'_blank');
+  msg("ledgerMsg","PDF sudah diunduh. WhatsApp penerima dibuka; lampirkan PDF yang diunduh secara manual.");
+ }catch(e){msg("ledgerMsg","Gagal membuat atau membagikan PDF: "+e.message,true);}
+}
+function shareMosqueRaw(){
+ if(!window.mosqueReportHtml)return alert("Periksa hasil laporan terlebih dahulu.");
+ const recipient=getMosqueReportRecipient();if(!recipient)return;
+ const text=mosqueReportShareText()+"\n\nRincian mentahan laporan:\n"+
+  (ledgerIncomeRows||[]).map((x,i)=>`${i+1}. Pemasukan: ${x.source||x.description||'-'} — ₩${Number(x.amount||0).toLocaleString('ko-KR')}`).join('\n')+
+  "\n\nPengeluaran:\n"+(ledgerExpenseRows||[]).map((x,i)=>`${i+1}. ${x.description||'-'} — ₩${Number(x.amount||0).toLocaleString('ko-KR')}`).join('\n');
+ window.open(`https://wa.me/${recipient.phone}?text=${encodeURIComponent(text)}`,'_blank');
 }
 async function uploadArchive(){if(!requireRole("finance"))return;const file=$("a_file").files[0],title=$("a_title").value.trim();if(!file||!title)return alert("Judul dan file wajib diisi.");const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=`${currentUser.id}/${Date.now()}_${safe}`;const {error:upErr}=await db.storage.from("financial-documents").upload(path,file,{upsert:false});if(upErr)return msg("archiveMsg","Upload gagal: "+upErr.message,true);const {data}=db.storage.from("financial-documents").getPublicUrl(path);const {error}=await db.from("document_archive").insert({title,description:$("a_desc").value.trim()||null,file_url:data.publicUrl,document_category:$("a_cat").value.trim()||null,document_date:$("a_date").value||null,is_public:$("a_public").value==="true",uploaded_by:currentUser.id});if(error)return msg("archiveMsg","File terunggah, tetapi metadata gagal disimpan: "+error.message,true);msg("archiveMsg","Dokumen berhasil diunggah dan dicatat. Catatan: bucket privat tidak menyediakan URL publik; akses file perlu kebijakan signed URL.");await loadArchive()}
 async function loadArchive(){const {data,error}=await db.from("document_archive").select("*").order("created_at",{ascending:false}).limit(100);if(error){$("archiveTable").textContent=error.message;return}$("archiveTable").innerHTML=table(["Judul","Kategori","Tanggal","Publik","Lokasi file"],(data||[]).map(x=>[x.title,x.document_category,x.document_date,x.is_public?"Ya":"Tidak",x.file_url]))}
