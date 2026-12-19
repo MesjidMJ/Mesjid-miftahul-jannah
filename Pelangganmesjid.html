@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -16,7 +17,7 @@
  <h2 class="section-title">Selamat Datang</h2>
  <div class="home-grid">
   <button class="card" onclick="openPage('warung')"><span class="symbol">🛍️</span><b>Warung Pahala</b><small>Lihat daftar harga, pilih jajanan ke keranjang, dan lanjutkan pesanan melalui layanan warung.</small></button>
-  <button class="card" onclick="openPage('infaq')"><span class="symbol">🤲</span><b>Infaq Masjid</b><small>Lihat rekening resmi Masjid Miftahul Jannah dan salin nomor rekening tujuan dengan sekali klik.</small></button>
+  <button class="card" onclick="openPage('infaq')"><span class="symbol">🤲</span><b>BAYAR INFAQ/ZAKAT/SEDEKAH/QURBAN</b><small>Lihat rekening resmi masjid dan kirim konfirmasi pembayaran kepada Admin.</small></button>
  </div>
  <section class="info-block"><h3>📢 Info Kegiatan Masjid</h3><div id="publicAnnouncements" class="muted">Memuat informasi kegiatan...</div></section>
  <div class="home-grid">
@@ -32,7 +33,19 @@
  <button class="primary" style="width:100%;padding:15px" onclick="openWarungPriceList()">🧾 CEK DAFTAR HARGA WARUNG PAHALA</button>
  <section class="info-block"><h3>Nomor Rekening Warung Pahala</h3><div id="warungAccount">Memuat nomor rekening...</div></section>
 </section>
-<section id="infaq" class="page"><div class="topline"><button class="back" onclick="openPage('home')">← Kembali</button><h2>Infaq Masjid</h2></div><p class="muted">Berikut rekening Masjid Miftahul Jannah yang tercatat aktif di web admin. Klik tombol salin untuk menyalin nomor rekening.</p><div id="infaqAccounts">Memuat rekening infaq...</div></section>
+<section id="infaq" class="page">
+ <div class="topline"><button class="back" onclick="openPage('home')">← Kembali</button><h2>Bayar Infaq/Zakat/Sedekah/Qurban</h2></div>
+ <p class="muted">Silakan transfer ke salah satu rekening resmi Masjid Miftahul Jannah di bawah ini. Setelah melakukan pembayaran, isi keterangan dan kirim konfirmasi kepada Admin.</p>
+ <div id="infaqAccounts">Memuat rekening pembayaran...</div>
+ <div class="order-form">
+  <h3 style="margin:0 0 8px">Keterangan Pembayaran</h3>
+  <p class="muted">Tuliskan nominal yang sudah dibayar, nama pengirim, dan tujuan pembayaran.</p>
+  <label>Isi keterangan pembayaran *</label>
+  <textarea id="paymentConfirmationMessage" rows="5" maxlength="2000" placeholder="Contoh: Saya sudah bayar sebesar Rp100.000, atas nama Angga Gumilar, untuk Infaq Masjid."></textarea>
+ </div>
+ <button class="primary" id="sendPaymentConfirmationBtn" style="width:100%" onclick="submitPaymentConfirmation()">KIRIM KONFIRMASI TELAH MELAKUKAN PEMBAYARAN KEPADA ADMIN</button>
+ <div id="paymentConfirmationStatus" class="muted" style="margin-top:10px"></div>
+</section>
 <section id="products" class="page"><div class="topline"><button class="back" onclick="openPage('warung')">← Kembali</button><h2>Daftar Produk & Harga</h2></div>
 <div class="cart-choice-wrap">
  <button type="button" class="card cart-main-card" aria-expanded="false" aria-controls="cartOrderChoices" onclick="toggleCartOrderChoices()"><span class="symbol">🛒</span><b>Periksa Isi Keranjang</b><small>Lihat dan periksa semua produk yang sudah kamu pilih sebelum membuat pesanan.</small></button>
@@ -163,6 +176,29 @@ async function loadProfile(){
  if(data?.description)parts.push(`<p style="margin-top:8px;white-space:pre-wrap">${esc(data.description)}</p>`);
  const html=parts.length?parts.join(''):'<p class="muted">Informasi kontak belum tersedia. Silakan hubungi pengurus secara langsung.</p>';
  $('mosqueContact').innerHTML=html;$('feedbackContact').innerHTML='<b>Kontak pengurus:</b>'+html;
+}
+async function submitPaymentConfirmation(){
+ const message=$('paymentConfirmationMessage').value.trim();
+ if(!message)return alert('Isi keterangan pembayaran terlebih dahulu.');
+ const btn=$('sendPaymentConfirmationBtn');
+ btn.disabled=true;
+ $('paymentConfirmationStatus').textContent='Mengirim konfirmasi pembayaran...';
+ try{
+  const {error}=await db.from('customer_feedback').insert({
+   customer_name:null,
+   customer_contact:null,
+   category:'Konfirmasi Pembayaran',
+   message,
+   status:'baru'
+  });
+  if(error)throw error;
+  $('paymentConfirmationStatus').textContent='Konfirmasi pembayaran berhasil dikirim kepada Admin. Terima kasih.';
+  $('paymentConfirmationMessage').value='';
+ }catch(e){
+  $('paymentConfirmationStatus').textContent='Konfirmasi belum berhasil dikirim: '+(e.message||'Terjadi kesalahan')+'. Silakan coba kembali atau hubungi Admin.';
+ }finally{
+  btn.disabled=false;
+ }
 }
 async function submitFeedback(){
  const name=$('feedbackName').value.trim(),contact=$('feedbackContactInput').value.trim(),category=$('feedbackCategory').value,message=$('feedbackMessage').value.trim();
