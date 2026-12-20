@@ -227,11 +227,12 @@ function publicMoney(n){return '₩'+Number(n||0).toLocaleString('ko-KR')}
 function publicPeriod(y,m){return new Date(Date.UTC(Number(y),Number(m)-1,1)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})}
 function parsePublicReport(r){
  const raw=String(r.summary||'');let details=[];
- const match=raw.match(/\[DETAIL_LAPORAN=([\s\S]*?)\](?=\s|$)/);
- try{details=match?JSON.parse(match[1]):[]}catch(e){details=[]}
+ // Data detail disimpan sebagai JSON array di dalam penanda [DETAIL_LAPORAN=...].
+ // Pola ini menangani penanda penutup ganda: JSON array berakhir dengan ] lalu penanda berakhir dengan ].
+ const match=raw.match(/\[DETAIL_LAPORAN=(\[[\s\S]*?\])\]/);
+ try{details=match?JSON.parse(match[1]):[]}catch(e){console.error('Format detail laporan tidak valid:',e);details=[]}
  const opening=Number((raw.match(/\[SALDO_AWAL=([\d.]+)/)||[])[1]||0);
- const note=raw.replace(/\[SALDO_AWAL=[^\]]+\]/,'').replace(/\[DETAIL_LAPORAN=[\s\S]*?\](?=\s|$)/,'').trim();
- return {details,opening,note};
+ return {details,opening};
 }
 async function showPublicReport(id){
  const r=(window.publicReportRows||[]).find(x=>String(x.id)===String(id));if(!r)return;
@@ -270,7 +271,7 @@ async function showPublicReport(id){
  <table class="public-ledger p-abon"><thead><tr><th>NO.</th><th>RINCIAN ABONEMEN BLN. ${esc(period).toUpperCase()}</th><th>TERBILANG / NOMINAL</th></tr></thead><tbody>${abon.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.label||x.description||'-')}</td><td class="p-amount">${publicMoney(x.amount)}</td></tr>`).join('')}<tr class="p-total"><td><b>TOTAL</b></td><td></td><td class="p-amount"><b>${publicMoney(totalAbon)}</b></td></tr></tbody></table>
  <table class="public-ledger p-ending"><tr><th>B. TOTAL SISA SALDO AKHIR BLN. ${esc(period).toUpperCase()}</th><th class="p-amount">${publicMoney(r.closing_balance)}</th></tr></table>
  <p class="p-date">${esc(dateText)}</p><div class="p-signatures"><div><b>AMIR MASJID MIFTAHUL JANNAH</b>${amirSignature?`<img class="p-sign-image" src="${amirSignature}" alt="Tanda tangan Amir">`:'<div class="p-sign-space"></div>'}<b>${amirName}</b></div><div><b>BENDAHARA MASJID</b>${treasurerSignature?`<img class="p-sign-image" src="${treasurerSignature}" alt="Tanda tangan Bendahara">`:'<div class="p-sign-space"></div>'}<b>${treasurerName}</b></div></div>
- ${parsed.note?`<p class="p-note">${esc(parsed.note)}</p>`:''}</article>`;
+ </article>`;
  $('publicReportDocument').innerHTML=html;$('publicReportDocument').hidden=false;$('publicReports').hidden=true;
  $('publicReportDocument').scrollIntoView({behavior:'smooth',block:'start'});
 }
