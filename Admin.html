@@ -68,6 +68,11 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .ledger-table-card:disabled{opacity:1;cursor:pointer;background:#fff;color:#173d2e}
 .ledger-table-card b{display:block;margin:7px 0;font-size:14px;color:#12352d}
 .ledger-table-card small{display:block;opacity:1;color:#52665c;font-size:12px;line-height:1.5;font-weight:400}
+
+/* Tabel transaksi Bendahara: kolom referensi dihilangkan, aksi rata kiri. */
+.simple-ledger-wrap table{min-width:680px}
+.simple-ledger-wrap th:first-child,.simple-ledger-wrap td:first-child{min-width:150px;text-align:left}
+.simple-ledger-wrap .row-actions{justify-content:flex-start;flex-direction:row;flex-wrap:nowrap}
 </style>
 
 <style>
@@ -359,10 +364,28 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button class="ledger-main-button" type="button" onclick="previewMosqueReport()">🔍 PERIKSA HASIL LAPORAN SEBELUM DICETAK</button>
 <p class="small">Buka dokumen laporan lengkap beserta tanda tangan dan saldo akhir.</p>
 </div>
+<div id="mosqueReportPreview" class="panel hidden">
+ <div class="toolbar" style="justify-content:space-between;align-items:center">
+  <h3 style="margin:0">Pratinjau Laporan sesuai Periode</h3>
+  <button type="button" class="secondary" onclick="returnFromMosqueReportPreview()">← KEMBALI</button>
+ </div>
+ <p class="small" id="mosquePreviewPeriodLabel"></p>
+ <div class="toolbar">
+  <button type="button" class="secondary" onclick="editMosqueReportTransactions()">✏️ EDIT / UBAH DATA PERIODE INI</button>
+  <button type="button" onclick="previewMosqueReport()">🔄 PERBARUI PRATINJAU</button>
+  <button type="button" onclick="finalizeMosqueReport()">📄 JADIKAN / PERBARUI LAPORAN</button>
+ </div>
+ <iframe id="mosqueReportFrame" title="Pratinjau laporan keuangan masjid" style="width:100%;height:75vh;border:1px solid #ccd5ce;border-radius:10px;background:#fff"></iframe>
+</div>
 <!-- Elemen kompatibilitas dipertahankan agar fungsi lama yang tidak lagi ditampilkan tetap aman. -->
 <input type="month" id="ledgerPeriod" class="hidden">
 <div id="ledgerTablesPanel" class="hidden"><div id="ledgerTableCards" class="hidden"></div><div id="ledgerIncomePanel" class="hidden"></div><div id="ledgerExpensePanel" class="hidden"></div><div id="ledgerIncomeList"></div><div id="ledgerExpenseList"></div></div>
 
+<h2>Buat Laporan Akhir Bulan</h2>
+<div id="ledgerPreview" class="msg">Pilih periode, lalu periksa hasil laporan sebelum menetapkannya.</div>
+<div class="ledger-table-cards" style="margin:12px 0">
+ <button class="ledger-table-card" type="button" id="finalizeMosqueReportBtn" onclick="finalizeMosqueReport()">📄<br><b>JADIKAN LAPORAN SEBAGAI LAPORAN AKHIR PERIODE INI</b><small>Periode mengikuti bulan laporan yang sedang dipilih.</small></button>
+</div>
 <hr><h2>Pengaturan Penandatangan Laporan</h2>
 <div class="ledger-table-cards" style="margin:12px 0">
 <button class="ledger-table-card" type="button" onclick="openSignerEditor('amir')">✍️<br><b>EDIT NAMA AMIR</b><small>Ubah nama dan tanda tangan Amir Masjid</small></button>
@@ -382,36 +405,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <p class="small">Tanda tangan Masjid disimpan ke Supabase agar laporan Admin dan Web Pelanggan menggunakan data terbaru yang sama.</p>
 <div id="signerMsg" class="msg hidden"></div>
 </div>
-<h2>Buat Laporan Akhir Bulan</h2>
-<div id="ledgerPreview" class="msg">Pilih periode, lalu periksa hasil laporan sebelum menetapkannya.</div>
-<div class="ledger-table-cards" style="margin:12px 0">
- <button class="ledger-table-card" type="button" onclick="previewMosqueReport()">🔍<br><b>PERIKSA HASIL LAPORAN</b><small>Periksa isi laporan sebelum dijadikan laporan akhir bulan.</small></button>
- <button class="ledger-table-card" type="button" id="finalizeMosqueReportBtn" onclick="finalizeMosqueReport()">📄<br><b>JADIKAN LAPORAN</b><small>Tetapkan laporan setelah hasilnya diperiksa.</small></button>
- <button class="ledger-table-card" type="button" id="shareMosquePdfBtn" onclick="shareMosquePdf()">📲<br><b>SHARE PDF KE WHATSAPP</b><small>Pilih salah satu dari tiga kontak Admin sebagai penerima.</small></button>
-</div>
-<div id="mosqueSharePanel" class="panel hidden">
- <h3>Pilih penerima laporan</h3>
- <label for="mosqueReportRecipient">Kirim laporan kepada</label>
- <select id="mosqueReportRecipient"><option value="">Memuat daftar kontak...</option></select>
- <div class="toolbar">
-  <button type="button" onclick="shareMosquePdf()">BUAT & BAGIKAN PDF</button>
-  <button type="button" class="secondary" onclick="shareMosqueRaw()">BAGIKAN LAPORAN MENTAHAN VIA WHATSAPP</button>
- </div>
- <p class="small">Jika perangkat mendukung berbagi file, PDF akan dibagikan langsung. Jika tidak, PDF akan diunduh dan WhatsApp dibuka ke nomor pilihan agar file dapat dilampirkan.</p>
-</div>
-<div id="mosqueReportPreview" class="panel hidden">
- <div class="toolbar" style="justify-content:space-between;align-items:center">
-  <h3 style="margin:0">Pratinjau Laporan sesuai Periode</h3>
-  <button type="button" class="secondary" onclick="returnFromMosqueReportPreview()">← KEMBALI</button>
- </div>
- <p class="small" id="mosquePreviewPeriodLabel"></p>
- <div class="toolbar">
-  <button type="button" class="secondary" onclick="editMosqueReportTransactions()">✏️ EDIT / UBAH DATA PERIODE INI</button>
-  <button type="button" onclick="previewMosqueReport()">🔄 PERBARUI PRATINJAU</button>
-  <button type="button" onclick="finalizeMosqueReport()">📄 JADIKAN / PERBARUI LAPORAN</button>
- </div>
- <iframe id="mosqueReportFrame" title="Pratinjau laporan keuangan masjid" style="width:100%;height:75vh;border:1px solid #ccd5ce;border-radius:10px;background:#fff"></iframe>
-</div>
+<div id="mosqueSharePanel" class="hidden"></div>
 <div id="ledgerMsg" class="msg hidden"></div>
 </div>
 </div>
@@ -758,9 +752,15 @@ async function refreshDashboard(){
   if($("mosqueSelectedLabel"))$("mosqueSelectedLabel").textContent="Saldo "+monthName.charAt(0).toUpperCase()+monthName.slice(1);
   if(chosen.error){$("statMosqueBefore").textContent="Gagal memuat";$("mosqueDashMsg").textContent="Gagal membaca laporan periode: "+chosen.error.message;}
   else if(chosen.data){
-   const report=chosen.data;
-   // Dashboard menampilkan saldo akhir persis dari laporan periode tersimpan.
-   $("statMosqueBefore").textContent=money(Number(report.closing_balance||0));
+   const report=chosen.data,summary=String(report.summary||"");
+   // Gunakan saldo awal + total pemasukan - total pengeluaran.
+   // Kolom closing_balance lama bisa berisi saldo awal yang belum diperbarui,
+   // sementara pratinjau laporan sudah menghitung saldo akhir dengan benar.
+   const openingMatch=summary.match(/\\[SALDO_AWAL=(\\d+(?:\\.\\d+)?)\\]/);
+   const opening=openingMatch?Number(openingMatch[1]):null;
+   const income=Number(report.total_income||0),expense=Number(report.total_expense||0);
+   const closing=opening!==null?opening+income-expense:Number(report.closing_balance||0);
+   $("statMosqueBefore").textContent=money(closing);
    $("mosqueDashMsg").textContent="";
   }
   else{$("statMosqueBefore").textContent="Laporan belum tersedia";$("mosqueDashMsg").textContent="";}
@@ -1415,7 +1415,9 @@ async function refreshLedger(){
   if(pr.error)throw pr.error;
   const opening=Number(pr.data?.closing_balance||0),closing=opening+inc-exp;
   $("ledgerPreview").textContent=`Saldo awal ${money(opening)} | Pemasukan ${money(inc)} | Pengeluaran ${money(exp)} | SALDO AKHIR ${money(closing)}`;
-  window.ledgerCalc={period,y,m,opening,inc,exp,closing};return true;
+  window.ledgerCalc={period,y,m,opening,inc,exp,closing};
+  $("ledgerMsg").classList.add("hidden");
+  return true;
  }catch(e){msg("ledgerMsg","Gagal memuat laporan "+period+": "+(e.message||e),true);return false;}
 }
 
@@ -1469,9 +1471,9 @@ function renderSimpleLedgerTables(){
  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const inc=ledgerIncomeRows||[],exp=ledgerExpenseRows||[];
  const action=(id,type)=>`<div class="row-actions"><button type="button" class="secondary" onclick="editSimpleLedgerRow('${safe(id)}','${type}')">EDIT</button><button type="button" class="danger" onclick="deleteSimpleLedgerRow('${safe(id)}','${type}')">HAPUS</button></div>`;
- const head='<thead><tr><th>No.</th><th>Tanggal</th><th>Pemberi / Penerima</th><th>Keterangan</th><th>Nominal</th><th>No. Referensi</th><th>Aksi</th></tr></thead>';
- $("simpleIncomeTable").innerHTML=inc.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${inc.map((x,i)=>`<tr><td>${i+1}</td><td>${safe(x.income_date)}</td><td>${safe(x.source||"—")}</td><td>${safe(x.description||"—")}</td><td>${money(x.amount)}</td><td>${safe(x.income_number||"—")}</td><td>${action(x.id,"income")}</td></tr>`).join("")}</tbody></table></div>`:'<p class="small">Belum ada pemasukan pada periode ini.</p>';
- $("simpleExpenseTable").innerHTML=exp.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${exp.map((x,i)=>{const raw=String(x.description||"");const m=raw.match(/^Pemberi\/Penerima:\s*(.*?)\s*\|\s*([\s\S]*)$/);return `<tr><td>${i+1}</td><td>${safe(x.expense_date)}</td><td>${safe(m?m[1]:"—")}</td><td>${safe(m?m[2]:raw)}</td><td>${money(x.amount)}</td><td>${safe(x.expense_number||"—")}</td><td>${action(x.id,"expense")}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="small">Belum ada pengeluaran pada periode ini.</p>';
+ const head='<thead><tr><th>Aksi</th><th>No.</th><th>Tanggal</th><th>Pemberi / Penerima</th><th>Keterangan</th><th>Nominal</th></tr></thead>';
+ $("simpleIncomeTable").innerHTML=inc.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${inc.map((x,i)=>`<tr><td>${action(x.id,"income")}</td><td>${i+1}</td><td>${safe(x.income_date)}</td><td>${safe(x.source||"—")}</td><td>${safe(x.description||"—")}</td><td>${money(x.amount)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="small">Belum ada pemasukan pada periode ini.</p>';
+ $("simpleExpenseTable").innerHTML=exp.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${exp.map((x,i)=>{const raw=String(x.description||"");const m=raw.match(/^Pemberi\/Penerima:\s*(.*?)\s*\|\s*([\s\S]*)$/);return `<tr><td>${action(x.id,"expense")}</td><td>${i+1}</td><td>${safe(x.expense_date)}</td><td>${safe(m?m[1]:"—")}</td><td>${safe(m?m[2]:raw)}</td><td>${money(x.amount)}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="small">Belum ada pengeluaran pada periode ini.</p>';
 }
 
 async function saveLedgerIncome(){
