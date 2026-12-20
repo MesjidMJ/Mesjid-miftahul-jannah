@@ -32,6 +32,11 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:580px;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f5f8f6}
 .msg{padding:10px;border-radius:8px;background:#f2f6f3;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.msg.error{background:#fff0f0;color:#9b1c2a}.msg.ok{background:#eaf7ee;color:#176b4b}
 .announcement-item{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#fbfdfb}.announcement-item h3{margin-bottom:6px}.announcement-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.feedback-actions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.feedback-action-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:7px}.feedback-action-card strong{font-size:13px;line-height:1.3}.feedback-action-card .current-status{font-weight:bold;font-size:14px;overflow-wrap:anywhere}.feedback-action-card select{padding:9px;font-size:13px}.feedback-action-card button{width:100%;margin:0;padding:9px 6px;font-size:12px;white-space:normal;line-height:1.25}.feedback-action-card.delete-card{border-color:#f0caca;background:#fffafa}.feedback-action-card.delete-card button{background:var(--red)} 
+.simple-ledger-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.simple-ledger-wrap table{width:100%;min-width:760px;table-layout:auto;border-collapse:collapse}
+.simple-ledger-wrap th,.simple-ledger-wrap td{white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+.simple-ledger-wrap .row-actions{display:flex;gap:5px;flex-wrap:wrap;min-width:120px}
+.simple-ledger-wrap .row-actions button{padding:7px 9px;font-size:12px;white-space:nowrap}
 .ledger-simple-entry{margin:14px 0;background:#f8fbf9}
 .ledger-simple-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ledger-simple-grid>div{min-width:0}
@@ -332,7 +337,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <section class="panel ledger-entry ledger-simple-entry">
 <h3>INPUT PEMASUKAN / PENGELUARAN BARU</h3>
 <div class="small" style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap">No. referensi transaksi: <b id="ledgerNewReference">Otomatis saat disimpan</b></div>
-<div class="ledger-simple-grid">
+<input type="hidden" id="simpleLedgerIncomeId"><input type="hidden" id="simpleLedgerExpenseId"><div class="ledger-simple-grid">
  <div><label for="simpleLedgerDate">Tanggal</label><input id="simpleLedgerDate" type="date"></div>
  <div><label for="simpleLedgerPayer">Pemberi</label><input id="simpleLedgerPayer" placeholder="Nama pemberi / penerima"></div>
  <div><label for="simpleLedgerNote">Keterangan</label><input id="simpleLedgerNote" placeholder="Keperluan transaksi"></div>
@@ -351,31 +356,13 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div id="dailyExpenseForm" class="panel ledger-entry hidden"></div>
 
 <div class="panel" style="text-align:center;margin-top:14px">
-<button class="ledger-main-button" onclick="toggleLedgerTables()">✏️ EDIT TABEL LAPORAN KEUANGAN BENDAHARA MASJID BULAN INI</button>
+<button class="ledger-main-button" type="button" onclick="previewMosqueReport()">🔍 PERIKSA HASIL LAPORAN SEBELUM DICETAK</button>
+<p class="small">Buka dokumen laporan lengkap beserta tanda tangan dan saldo akhir.</p>
 </div>
+<!-- Elemen kompatibilitas dipertahankan agar fungsi lama yang tidak lagi ditampilkan tetap aman. -->
+<input type="month" id="ledgerPeriod" class="hidden">
+<div id="ledgerTablesPanel" class="hidden"><div id="ledgerTableCards" class="hidden"></div><div id="ledgerIncomePanel" class="hidden"></div><div id="ledgerExpensePanel" class="hidden"></div><div id="ledgerIncomeList"></div><div id="ledgerExpenseList"></div></div>
 
-<div id="ledgerTablesPanel" class="hidden">
-<div class="toolbar">
- <button class="secondary" onclick="closeLedgerTables()">← KEMBALI KE PENCATATAN HARIAN</button>
- <button type="button" onclick="returnToMosqueReportPreview()">📄 KEMBALI KE PRATINJAU LAPORAN</button>
-</div>
-<div class="toolbar">
-<label style="margin:0">Pilih periode laporan:</label>
-<input id="ledgerPeriod" type="month" onchange="refreshLedger()" style="max-width:190px">
-</div>
-<h3>Pilih tabel yang ingin dibuka / diedit</h3>
-<div id="ledgerTableCards" class="ledger-table-cards">
-<button class="ledger-table-card income" onclick="showLedgerTable('income')">📥<br><b>TABEL PEMASUKAN</b><small>Lihat dan edit seluruh data pemasukan</small></button>
-<button class="ledger-table-card expense" onclick="showLedgerTable('expense')">📤<br><b>TABEL PENGELUARAN</b><small>Lihat dan edit seluruh data pengeluaran</small></button>
-</div>
-<div id="ledgerIncomePanel" class="hidden">
-<div class="toolbar"><button class="secondary" onclick="backToLedgerTableCards()">← KEMBALI KE PILIHAN TABEL</button></div>
-<h3>Daftar Pemasukan</h3><div id="ledgerIncomeList"></div>
-</div>
-<div id="ledgerExpensePanel" class="hidden">
-<div class="toolbar"><button class="secondary" onclick="backToLedgerTableCards()">← KEMBALI KE PILIHAN TABEL</button></div>
-<h3>Daftar Pengeluaran</h3><div id="ledgerExpenseList"></div>
-</div>
 <hr><h2>Pengaturan Penandatangan Laporan</h2>
 <div class="ledger-table-cards" style="margin:12px 0">
 <button class="ledger-table-card" type="button" onclick="openSignerEditor('amir')">✍️<br><b>EDIT NAMA AMIR</b><small>Ubah nama dan tanda tangan Amir Masjid</small></button>
@@ -690,7 +677,11 @@ function canWarung(){return roleIs("super_admin","operator_warung","admin_warung
 function canFinance(){return roleIs("super_admin","treasurer","bendahara","admin_keuangan")}
 function requireRole(kind){return true}
 function goBackFromAdminPage(){
- if(window.adminView){showPage("dashboardPage");return;}
+ const utilityIds=["announcementAdmin","contactAdmin","feedbackAdmin","customerOrdersAdmin"];
+ const openUtility=utilityIds.some(id=>$(id)&&!$(id).classList.contains("hidden"));
+ if(openUtility){returnToAdminMenu();return;}
+ const openPage=[...document.querySelectorAll(".page")].find(el=>el.id!=="dashboardPage"&&!el.classList.contains("hidden"));
+ if(openPage&&window.adminView){showPage("dashboardPage");return;}
  returnToAdminMenu();
 }
 function ensureAdminTopBackButtons(){
@@ -767,13 +758,9 @@ async function refreshDashboard(){
   if($("mosqueSelectedLabel"))$("mosqueSelectedLabel").textContent="Saldo "+monthName.charAt(0).toUpperCase()+monthName.slice(1);
   if(chosen.error){$("statMosqueBefore").textContent="Gagal memuat";$("mosqueDashMsg").textContent="Gagal membaca laporan periode: "+chosen.error.message;}
   else if(chosen.data){
-   const report=chosen.data,raw=String(report.summary||"");
-   const openingMatch=raw.match(/\[SALDO_AWAL=([\d.]+)\]/);
-   const opening=openingMatch?Number(openingMatch[1]):null;
-   const income=Number(report.total_income||0),expense=Number(report.total_expense||0);
-   // Gunakan angka dari isi laporan yang tersimpan; kolom closing_balance lama bisa tertinggal dari hasil laporan.
-   const calculated=opening!==null?opening+income-expense:Number(report.closing_balance||0);
-   $("statMosqueBefore").textContent=money(calculated);
+   const report=chosen.data;
+   // Dashboard menampilkan saldo akhir persis dari laporan periode tersimpan.
+   $("statMosqueBefore").textContent=money(Number(report.closing_balance||0));
    $("mosqueDashMsg").textContent="";
   }
   else{$("statMosqueBefore").textContent="Laporan belum tersedia";$("mosqueDashMsg").textContent="";}
@@ -979,7 +966,7 @@ async function saveWarungIncome(){
  }finally{savingWarungIncome=false;if(saveButton)saveButton.disabled=false;}
 }
 async function deleteWarungIncome(id){if(!requireRole("warung"))return;if(!confirm("Hapus catatan pemasukan ini? Pastikan transaksi yang dipilih benar."))return;const {error}=await db.from("warung_incomes").delete().eq("id",id);if(error)return msg("warungIncomeMsg","Gagal menghapus pemasukan: "+error.message,true);await loadWarungIncomes();await refreshDashboard();}
-async function loadWarungExpenses(){const {data,error}=await db.from("warung_expenses").select("id,expense_date,category,description,amount").order("expense_date",{ascending:false}).limit(100);if(error){$("warungExpenseTable").textContent=error.message;return}$("warungExpenseTable").innerHTML=table(["Tanggal","Kategori","Keterangan","Jumlah"],(data||[]).map(x=>[x.expense_date,warungExpenseCategoryLabel(x.category),x.description,money(x.amount)]))}
+async function loadWarungExpenses(){const {data,error}=await db.from("warung_expenses").select("id,expense_number,expense_date,category,description,amount").order("expense_date",{ascending:false}).limit(100);if(error){$("warungExpenseTable").textContent=error.message;return}$("warungExpenseTable").innerHTML=table(["Tanggal","Kategori","Keterangan","Jumlah"],(data||[]).map(x=>[x.expense_date,warungExpenseCategoryLabel(x.category),x.description,money(x.amount)]))}
 async function saveWarungExpense(){if(!requireRole("warung"))return;const desc=$("we_desc").value.trim(),amount=Number($("we_amount").value);if(!desc||!(amount>0))return alert("Isi deskripsi dan jumlah biaya.");const {error}=await db.from("warung_expenses").insert({expense_number:"WRG-OUT-"+Date.now(),expense_date:$("we_date").value||today(),category:$("we_cat").value.trim()||null,description:desc,amount,notes:$("we_notes").value.trim()||null,created_by:currentUser.id});if(error)return msg("warungExpenseMsg","Gagal: "+error.message,true);msg("warungExpenseMsg","Biaya warung tersimpan.");await loadWarungExpenses();await refreshDashboard()}
 
 let activeWarungInput="";
@@ -1412,7 +1399,7 @@ async function refreshLedger(){
   const [y,m]=period.split("-").map(Number),from=period+"-01",next=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
   msg("ledgerMsg","Memuat transaksi periode "+period+"...");
   const [a,b]=await withAdminTimeout(Promise.all([
-   db.from("mosque_income").select("id,income_date,source,description,amount,source_type").gte("income_date",from).lt("income_date",next).order("income_date"),
+   db.from("mosque_income").select("id,income_number,income_date,source,description,amount,source_type").gte("income_date",from).lt("income_date",next).order("income_date"),
    db.from("mosque_expenses").select("id,expense_date,category,description,amount").gte("expense_date",from).lt("expense_date",next).order("expense_date")
   ]),"Memuat transaksi bendahara");
   if(a.error||b.error)throw new Error(a.error?.message||b.error?.message);
@@ -1435,6 +1422,7 @@ async function refreshLedger(){
 function resetSimpleLedgerForm(){
  $("simpleLedgerDate").value=today();$("simpleLedgerPayer").value="";$("simpleLedgerNote").value="";
  $("simpleLedgerAmount").value="";$("simpleLedgerKind").value="income";
+ $("simpleLedgerIncomeId").value="";$("simpleLedgerExpenseId").value="";
  $("ledgerNewReference").textContent="Otomatis saat disimpan";
 }
 async function saveSimpleLedgerTransaction(){
@@ -1445,22 +1433,45 @@ async function saveSimpleLedgerTransaction(){
  const ref=(kind==="income"?"MSK-IN-":"MSK-OUT-")+Date.now();
  $("ledgerNewReference").textContent=ref;
  let result;
+ const incomeId=$("simpleLedgerIncomeId").value,expenseId=$("simpleLedgerExpenseId").value;
  if(kind==="income"){
-  result=await db.from("mosque_income").insert({income_number:ref,income_date:date,source:payer,description:note,amount,source_type:"other",created_by:currentUser.id});
+  const payload={income_number:incomeId?(ledgerIncomeRows.find(x=>String(x.id)===incomeId)?.income_number||ref):ref,income_date:date,source:payer,description:note,amount,source_type:"other",created_by:currentUser.id};
+  result=incomeId?await db.from("mosque_income").update(payload).eq("id",incomeId):await db.from("mosque_income").insert(payload);
  }else{
-  // Tabel pengeluaran lama tidak memiliki kolom pemberi terpisah; simpan kedua informasi di description agar tidak mengubah skema database.
-  result=await db.from("mosque_expenses").insert({expense_number:ref,expense_date:date,category:"umum",description:"Pemberi/Penerima: "+payer+" | "+note,amount,created_by:currentUser.id});
+  const payload={expense_number:expenseId?(ledgerExpenseRows.find(x=>String(x.id)===expenseId)?.expense_number||ref):ref,expense_date:date,category:"umum",description:"Pemberi/Penerima: "+payer+" | "+note,amount,created_by:currentUser.id};
+  result=expenseId?await db.from("mosque_expenses").update(payload).eq("id",expenseId):await db.from("mosque_expenses").insert(payload);
  }
  if(result.error)return msg("simpleLedgerMsg","Gagal menyimpan transaksi: "+result.error.message,true);
  msg("simpleLedgerMsg","Transaksi berhasil disimpan. Nomor referensi: "+ref);
  await refreshLedger();
  resetSimpleLedgerForm();
 }
+function editSimpleLedgerRow(id,type){
+ const rows=type==="income"?ledgerIncomeRows:ledgerExpenseRows;
+ const x=rows.find(r=>String(r.id)===String(id));if(!x)return;
+ $("simpleLedgerIncomeId").value=type==="income"?String(x.id):"";
+ $("simpleLedgerExpenseId").value=type==="expense"?String(x.id):"";
+ $("simpleLedgerDate").value=type==="income"?x.income_date:x.expense_date;
+ $("simpleLedgerKind").value=type;$("simpleLedgerAmount").value=x.amount;
+ if(type==="income"){$("simpleLedgerPayer").value=x.source||"";$("simpleLedgerNote").value=x.description||"";$("ledgerNewReference").textContent=x.income_number||"—";}
+ else{const m=String(x.description||"").match(/^Pemberi\/Penerima:\s*(.*?)\s*\|\s*([\s\S]*)$/);$("simpleLedgerPayer").value=m?m[1]:"";$("simpleLedgerNote").value=m?m[2]:x.description||"";$("ledgerNewReference").textContent=x.expense_number||"—";}
+ $("simpleLedgerMsg").classList.add("hidden");$("simpleLedgerDate").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function deleteSimpleLedgerRow(id,type){
+ if(!confirm("Hapus transaksi ini?"))return;
+ const table=type==="income"?"mosque_income":"mosque_expenses";
+ const {error}=await db.from(table).delete().eq("id",id);
+ if(error)return msg("simpleLedgerMsg","Gagal menghapus transaksi: "+error.message,true);
+ await refreshLedger();msg("simpleLedgerMsg","Transaksi berhasil dihapus.");
+}
+
 function renderSimpleLedgerTables(){
  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const inc=ledgerIncomeRows||[],exp=ledgerExpenseRows||[];
- $("simpleIncomeTable").innerHTML=inc.length?'<table><thead><tr><th>Tanggal</th><th>Pemberi</th><th>Keterangan</th><th>Nominal</th><th>No. Referensi</th></tr></thead><tbody>'+inc.map(x=>`<tr><td>${safe(x.income_date)}</td><td>${safe(x.source||"—")}</td><td>${safe(x.description||"—")}</td><td>${money(x.amount)}</td><td>${safe(x.income_number||"—")}</td></tr>`).join("")+'</tbody></table>':'<p class="small">Belum ada pemasukan pada periode ini.</p>';
- $("simpleExpenseTable").innerHTML=exp.length?'<table><thead><tr><th>Tanggal</th><th>Pemberi / Penerima</th><th>Keterangan</th><th>Nominal</th><th>No. Referensi</th></tr></thead><tbody>'+exp.map(x=>{const raw=String(x.description||"");const m=raw.match(/^Pemberi\/Penerima:\s*(.*?)\s*\|\s*([\s\S]*)$/);return `<tr><td>${safe(x.expense_date)}</td><td>${safe(m?m[1]:"—")}</td><td>${safe(m?m[2]:raw)}</td><td>${money(x.amount)}</td><td>${safe(x.expense_number||"—")}</td></tr>`}).join("")+'</tbody></table>':'<p class="small">Belum ada pengeluaran pada periode ini.</p>';
+ const action=(id,type)=>`<div class="row-actions"><button type="button" class="secondary" onclick="editSimpleLedgerRow('${safe(id)}','${type}')">EDIT</button><button type="button" class="danger" onclick="deleteSimpleLedgerRow('${safe(id)}','${type}')">HAPUS</button></div>`;
+ const head='<thead><tr><th>No.</th><th>Tanggal</th><th>Pemberi / Penerima</th><th>Keterangan</th><th>Nominal</th><th>No. Referensi</th><th>Aksi</th></tr></thead>';
+ $("simpleIncomeTable").innerHTML=inc.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${inc.map((x,i)=>`<tr><td>${i+1}</td><td>${safe(x.income_date)}</td><td>${safe(x.source||"—")}</td><td>${safe(x.description||"—")}</td><td>${money(x.amount)}</td><td>${safe(x.income_number||"—")}</td><td>${action(x.id,"income")}</td></tr>`).join("")}</tbody></table></div>`:'<p class="small">Belum ada pemasukan pada periode ini.</p>';
+ $("simpleExpenseTable").innerHTML=exp.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${exp.map((x,i)=>{const raw=String(x.description||"");const m=raw.match(/^Pemberi\/Penerima:\s*(.*?)\s*\|\s*([\s\S]*)$/);return `<tr><td>${i+1}</td><td>${safe(x.expense_date)}</td><td>${safe(m?m[1]:"—")}</td><td>${safe(m?m[2]:raw)}</td><td>${money(x.amount)}</td><td>${safe(x.expense_number||"—")}</td><td>${action(x.id,"expense")}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="small">Belum ada pengeluaran pada periode ini.</p>';
 }
 
 async function saveLedgerIncome(){
