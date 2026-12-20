@@ -24,7 +24,7 @@
 .public-period-list{display:grid;gap:10px;margin:14px 0}
 .public-period-item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:13px;background:#eaf1ec;color:var(--ink);font:inherit;cursor:pointer}
 .public-period-item b,.public-period-item small{display:block}.public-period-item small{margin-top:5px;color:var(--muted)}.public-period-item strong{white-space:nowrap;color:var(--green2)}
-#publicReportDocument[hidden]{display:none!important}.public-report-toolbar{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:14px 0}.public-report-paper{background:#fff;color:#111;padding:18px 12px;border:1px solid #cbd5d0;border-radius:8px;max-width:900px;margin:0 auto;box-shadow:0 2px 10px #00000012;font-family:Arial,sans-serif}.public-report-logo{text-align:center;margin:0 0 10px}.public-report-logo img{max-width:150px;max-height:90px;object-fit:contain}.public-report-paper>h2{text-align:center;font-size:18px;line-height:1.35;text-decoration:underline;margin:8px 0 14px;color:#111}.public-ledger{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;margin:8px 0 14px}.public-ledger th,.public-ledger td{border:1px solid #444;padding:5px 4px;vertical-align:middle;overflow-wrap:anywhere}.public-ledger th{background:#e8ecef;text-align:center}.public-ledger th:nth-child(1){width:8%}.public-ledger th:nth-child(2){width:42%}.public-ledger th:nth-child(3){width:30%}.public-ledger th:nth-child(4){width:20%}.public-ledger .p-no{text-align:center}.public-ledger .p-amount{text-align:right;white-space:nowrap}.public-ledger .p-section td{background:#dfe7ec;font-weight:bold}.public-ledger .p-total td{background:#f0f0f0;font-weight:bold}.public-ledger.p-abon th:nth-child(1){width:10%}.public-ledger.p-abon th:nth-child(2){width:55%}.public-ledger.p-abon th:nth-child(3){width:35%}.public-ledger.p-ending th{background:#9bd65c;text-align:left;font-size:14px}.public-ledger.p-ending .p-amount{text-align:right;white-space:nowrap}.p-date{text-align:right;margin:20px 4px}.p-signatures{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center;font-size:12px}.p-sign-space{height:58px}.p-note{font-size:12px;color:#444;margin-top:18px}
+#publicReportDocument[hidden]{display:none!important}.public-report-toolbar{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:14px 0}.public-report-paper{background:#fff;color:#111;padding:18px 12px;border:1px solid #cbd5d0;border-radius:8px;max-width:900px;margin:0 auto;box-shadow:0 2px 10px #00000012;font-family:Arial,sans-serif}.public-report-logo{text-align:center;margin:0 0 10px}.public-report-logo img{max-width:150px;max-height:90px;object-fit:contain}.public-report-paper>h2{text-align:center;font-size:18px;line-height:1.35;text-decoration:underline;margin:8px 0 14px;color:#111}.public-ledger{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;margin:8px 0 14px}.public-ledger th,.public-ledger td{border:1px solid #444;padding:5px 4px;vertical-align:middle;overflow-wrap:anywhere}.public-ledger th{background:#e8ecef;text-align:center}.public-ledger th:nth-child(1){width:8%}.public-ledger th:nth-child(2){width:42%}.public-ledger th:nth-child(3){width:30%}.public-ledger th:nth-child(4){width:20%}.public-ledger .p-no{text-align:center}.public-ledger .p-amount{text-align:right;white-space:nowrap}.public-ledger .p-section td{background:#dfe7ec;font-weight:bold}.public-ledger .p-total td{background:#f0f0f0;font-weight:bold}.public-ledger.p-abon th:nth-child(1){width:10%}.public-ledger.p-abon th:nth-child(2){width:55%}.public-ledger.p-abon th:nth-child(3){width:35%}.public-ledger.p-ending th{background:#9bd65c;text-align:left;font-size:14px}.public-ledger.p-ending .p-amount{text-align:right;white-space:nowrap}.p-date{text-align:right;margin:20px 4px}.p-signatures{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center;font-size:12px}.p-sign-space{height:58px}.p-sign-image{display:block;width:auto;max-width:150px;height:58px;object-fit:contain;margin:0 auto}.p-note{font-size:12px;color:#444;margin-top:18px}
 @media(max-width:520px){.public-report-paper{padding:10px 6px}.public-ledger{font-size:10px}.public-ledger th,.public-ledger td{padding:4px 2px}.public-report-paper>h2{font-size:15px}.public-ledger .p-amount{white-space:normal}.public-period-item{padding:13px;font-size:13px}}
 @media print{body *{visibility:hidden!important}#publicReportDocument,#publicReportDocument *{visibility:visible!important}#publicReportDocument{position:absolute;left:0;top:0;width:100%;display:block!important}#publicReportDocument .public-report-toolbar{display:none!important}.public-report-paper{border:0;box-shadow:none;max-width:none;margin:0;padding:8mm;color:#000}@page{size:A4;margin:10mm}}
 </style><style>.card,.primary,button{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35}.card b,.card small{display:block;white-space:normal;overflow-wrap:anywhere}</style></head>
@@ -233,7 +233,7 @@ function parsePublicReport(r){
  const note=raw.replace(/\[SALDO_AWAL=[^\]]+\]/,'').replace(/\[DETAIL_LAPORAN=[\s\S]*?\](?=\s|$)/,'').trim();
  return {details,opening,note};
 }
-function showPublicReport(id){
+async function showPublicReport(id){
  const r=(window.publicReportRows||[]).find(x=>String(x.id)===String(id));if(!r)return;
  const parsed=parsePublicReport(r),details=parsed.details||[],period=publicPeriod(r.report_year,r.report_month);
  const income=details.filter(x=>/pemasukan|income/i.test(String(x.kind||'')));
@@ -244,6 +244,16 @@ function showPublicReport(id){
  const totalAbon=abon.reduce((a,x)=>a+Number(x.amount||0),0);
  const dateText=r.published_at?new Date(r.published_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):period;
  const logo=document.querySelector('header .logo')?.src||'';
+ let signer={};
+ try{
+  const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key','mj_report_signatures').maybeSingle();
+  if(error)throw error;
+  signer=data?.setting_value||{};
+ }catch(e){console.error('Gagal memuat tanda tangan laporan masjid:',e);alert('Data tanda tangan terbaru belum dapat dimuat dari database. Periksa izin SELECT publik pada site_settings.');return;}
+ const amirName=esc(signer.amir_name||'SUDARMAN');
+ const treasurerName=esc(signer.treasurer_name||'M. ANGGA GUMILAR');
+ const amirSignature=signer.amir_signature||'';
+ const treasurerSignature=signer.treasurer_signature||'';
  const html=`<div class="public-report-toolbar"><button type="button" class="back" onclick="closePublicReport()">← Kembali ke daftar periode</button><button type="button" class="primary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>
  <article class="public-report-paper"><div class="public-report-logo">${logo?`<img src="${logo}" alt="Logo Masjid Miftahul Jannah">`:''}</div><h2>LAPORAN KEUANGAN MASJID MIFTAHUL JANNAH BULAN ${esc(period).toUpperCase()}</h2>
  <table class="public-ledger"><thead><tr><th>NO.</th><th>KETERANGAN</th><th>PEMASUKAN &amp; PENGELUARAN</th><th>SALDO</th></tr></thead><tbody>
@@ -259,7 +269,7 @@ function showPublicReport(id){
  </tbody></table>
  <table class="public-ledger p-abon"><thead><tr><th>NO.</th><th>RINCIAN ABONEMEN BLN. ${esc(period).toUpperCase()}</th><th>TERBILANG / NOMINAL</th></tr></thead><tbody>${abon.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.label||x.description||'-')}</td><td class="p-amount">${publicMoney(x.amount)}</td></tr>`).join('')}<tr class="p-total"><td><b>TOTAL</b></td><td></td><td class="p-amount"><b>${publicMoney(totalAbon)}</b></td></tr></tbody></table>
  <table class="public-ledger p-ending"><tr><th>B. TOTAL SISA SALDO AKHIR BLN. ${esc(period).toUpperCase()}</th><th class="p-amount">${publicMoney(r.closing_balance)}</th></tr></table>
- <p class="p-date">${esc(dateText)}</p><div class="p-signatures"><div><b>AMIR MASJID MIFTAHUL JANNAH</b><div class="p-sign-space"></div><b>SUDARMAN</b></div><div><b>BENDAHARA MASJID</b><div class="p-sign-space"></div><b>PENGURUS MASJID</b></div></div>
+ <p class="p-date">${esc(dateText)}</p><div class="p-signatures"><div><b>AMIR MASJID MIFTAHUL JANNAH</b>${amirSignature?`<img class="p-sign-image" src="${amirSignature}" alt="Tanda tangan Amir">`:'<div class="p-sign-space"></div>'}<b>${amirName}</b></div><div><b>BENDAHARA MASJID</b>${treasurerSignature?`<img class="p-sign-image" src="${treasurerSignature}" alt="Tanda tangan Bendahara">`:'<div class="p-sign-space"></div>'}<b>${treasurerName}</b></div></div>
  ${parsed.note?`<p class="p-note">${esc(parsed.note)}</p>`:''}</article>`;
  $('publicReportDocument').innerHTML=html;$('publicReportDocument').hidden=false;$('publicReports').hidden=true;
  $('publicReportDocument').scrollIntoView({behavior:'smooth',block:'start'});
@@ -341,3 +351,6 @@ async function lookupMyOrder(){
 
 loadAccounts();loadAnnouncements();loadProfile();loadReports();
 </script></body></html>
+
+
+
