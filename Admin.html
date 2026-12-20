@@ -391,6 +391,10 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
  </div>
  <p class="small" id="mosquePreviewPeriodLabel"></p>
  <iframe id="mosqueReportFrame" title="Dokumen laporan keuangan masjid" style="width:100%;height:82vh;min-height:720px;border:1px solid #ccd5ce;border-radius:10px;background:#fff"></iframe>
+ <section class="panel" id="mosquePreviewSaveCard" style="margin-top:14px;text-align:center">
+  <button type="button" class="ledger-main-button" id="mosquePreviewSaveBtn" onclick="finalizeMosqueReport()">💾 SIMPAN / TETAPKAN LAPORAN PERIODE INI</button>
+  <p class="small" id="mosquePreviewSaveHint">Setelah hasil laporan diperiksa, tekan tombol ini untuk menyimpan atau memperbarui laporan ke arsip. Perubahan transaksi yang sudah tersimpan otomatis tetap dipertahankan.</p>
+ </section>
  <section class="panel" id="archiveCorrectionCard" style="margin-top:14px;text-align:center">
   <button type="button" class="ledger-main-button" onclick="openArchiveCorrection()">✏️ KOREKSI LAPORAN BULAN <span id="archiveCorrectionPeriod">TERPILIH</span></button>
   <p class="small">Edit atau hapus pemasukan dan pengeluaran pada periode ini.</p>
