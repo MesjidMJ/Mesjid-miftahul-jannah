@@ -69,10 +69,22 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .ledger-table-card b{display:block;margin:7px 0;font-size:14px;color:#12352d}
 .ledger-table-card small{display:block;opacity:1;color:#52665c;font-size:12px;line-height:1.5;font-weight:400}
 
-/* Tabel transaksi Bendahara: kolom referensi dihilangkan, aksi rata kiri. */
-.simple-ledger-wrap table{min-width:680px}
-.simple-ledger-wrap th:first-child,.simple-ledger-wrap td:first-child{min-width:150px;text-align:left}
-.simple-ledger-wrap .row-actions{justify-content:flex-start;flex-direction:row;flex-wrap:nowrap}
+/* Tabel transaksi Bendahara: kartu baris pada HP agar aksi tidak menimpa nomor/tanggal. */
+.simple-ledger-wrap{overflow:visible}
+.simple-ledger-wrap table{width:100%;min-width:0;table-layout:fixed}
+.simple-ledger-wrap th,.simple-ledger-wrap td{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.simple-ledger-wrap th:first-child,.simple-ledger-wrap td:first-child{min-width:0;text-align:left}
+.simple-ledger-wrap .row-actions{display:flex;justify-content:flex-start;flex-direction:row;flex-wrap:wrap;gap:6px;min-width:0}
+.simple-ledger-wrap .row-actions button{margin:0;padding:8px 10px;font-size:12px}
+@media(max-width:600px){
+ .simple-ledger-wrap table,.simple-ledger-wrap tbody{display:block;width:100%}
+ .simple-ledger-wrap thead{display:none}
+ .simple-ledger-wrap tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+ .simple-ledger-wrap td{display:flex;flex-direction:column;min-width:0;padding:3px 2px;border:0;font-size:13px;line-height:1.35}
+ .simple-ledger-wrap td::before{content:attr(data-label);font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+ .simple-ledger-wrap td:first-child{grid-column:1/-1}
+ .simple-ledger-wrap .row-actions{flex-wrap:nowrap}
+}
 </style>
 
 <style>
@@ -747,23 +759,36 @@ async function refreshDashboard(){
  else if(latest.data){if($("statInfaq"))$("statInfaq").textContent=money(latest.data.closing_balance);}
  else {if($("statInfaq"))$("statInfaq").textContent="Laporan belum tersedia";}
  const selected=$("mosqueMonth")?.value;
- if(selected){const [yy,mm]=selected.split("-").map(Number);const chosen=await db.from("monthly_reports").select("summary,total_income,total_expense,closing_balance").eq("report_type","mosque").eq("report_year",yy).eq("report_month",mm).order("published_at",{ascending:false}).limit(1).maybeSingle();
+ if(selected){
+  const [yy,mm]=selected.split("-").map(Number);
   const monthName=new Date(yy,mm-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
   if($("mosqueSelectedLabel"))$("mosqueSelectedLabel").textContent="Saldo "+monthName.charAt(0).toUpperCase()+monthName.slice(1);
-  if(chosen.error){$("statMosqueBefore").textContent="Gagal memuat";$("mosqueDashMsg").textContent="Gagal membaca laporan periode: "+chosen.error.message;}
-  else if(chosen.data){
-   const report=chosen.data,summary=String(report.summary||"");
-   // Gunakan saldo awal + total pemasukan - total pengeluaran.
-   // Kolom closing_balance lama bisa berisi saldo awal yang belum diperbarui,
-   // sementara pratinjau laporan sudah menghitung saldo akhir dengan benar.
-   const openingMatch=summary.match(/\\[SALDO_AWAL=(\\d+(?:\\.\\d+)?)\\]/);
-   const opening=openingMatch?Number(openingMatch[1]):null;
-   const income=Number(report.total_income||0),expense=Number(report.total_expense||0);
-   const closing=opening!==null?opening+income-expense:Number(report.closing_balance||0);
+  const from=selected+"-01";
+  const next=new Date(Date.UTC(yy,mm,1)).toISOString().slice(0,10);
+  const prevDate=new Date(Date.UTC(yy,mm-2,1));
+  const py=prevDate.getUTCFullYear(),pm=prevDate.getUTCMonth()+1;
+  const [incomeRows,expenseRows,previousReport]=await Promise.all([
+   db.from("mosque_income").select("amount").gte("income_date",from).lt("income_date",next),
+   db.from("mosque_expenses").select("amount").gte("expense_date",from).lt("expense_date",next),
+   db.from("monthly_reports").select("summary,total_income,total_expense,closing_balance").eq("report_type","mosque").eq("report_year",py).eq("report_month",pm).order("published_at",{ascending:false}).limit(1).maybeSingle()
+  ]);
+  if(incomeRows.error||expenseRows.error||previousReport.error){
+   $("statMosqueBefore").textContent="—";
+   $("mosqueDashMsg").textContent="Gagal menghitung saldo periode: "+(incomeRows.error?.message||expenseRows.error?.message||previousReport.error?.message);
+  }else{
+   const previous=previousReport.data;
+   let opening=0;
+   if(previous){
+    const previousSummary=String(previous.summary||"");
+    const previousOpeningMatch=previousSummary.match(/\\[SALDO_AWAL=(\\d+(?:\\.\\d+)?)\\]/);
+    opening=previousOpeningMatch?Number(previousOpeningMatch[1])+Number(previous.total_income||0)-Number(previous.total_expense||0):Number(previous.closing_balance||0);
+   }
+   const income=(incomeRows.data||[]).reduce((sum,row)=>sum+Number(row.amount||0),0);
+   const expense=(expenseRows.data||[]).reduce((sum,row)=>sum+Number(row.amount||0),0);
+   const closing=opening+income-expense;
    $("statMosqueBefore").textContent=money(closing);
    $("mosqueDashMsg").textContent="";
   }
-  else{$("statMosqueBefore").textContent="Laporan belum tersedia";$("mosqueDashMsg").textContent="";}
  }else if($("statMosqueBefore")){$("statMosqueBefore").textContent="Pilih periode";}
  const month=$("warungMonth")?.value;
  if(month){const boundary=month+"-01";const [incomes,expenses]=await Promise.all([db.from("warung_incomes").select("amount,income_date").gte("income_date",boundary),db.from("warung_expenses").select("amount,expense_date").gte("expense_date",boundary)]);
@@ -1460,20 +1485,27 @@ function editSimpleLedgerRow(id,type){
  $("simpleLedgerMsg").classList.add("hidden");$("simpleLedgerDate").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function deleteSimpleLedgerRow(id,type){
- if(!confirm("Hapus transaksi ini?"))return;
+ if(!requireRole("finance"))return;
+ if(!confirm("Hapus transaksi ini? Tindakan ini tidak dapat dibatalkan."))return;
  const table=type==="income"?"mosque_income":"mosque_expenses";
- const {error}=await db.from(table).delete().eq("id",id);
- if(error)return msg("simpleLedgerMsg","Gagal menghapus transaksi: "+error.message,true);
- await refreshLedger();msg("simpleLedgerMsg","Transaksi berhasil dihapus.");
+ try{
+  const {data,error}=await db.from(table).delete().eq("id",id).select("id");
+  if(error)throw error;
+  if(!data||data.length===0)throw new Error("Tidak ada data yang terhapus. Periksa izin DELETE/RLS Supabase untuk admin aktif.");
+  await refreshLedger();
+  await refreshDashboard();
+  msg("simpleLedgerMsg","Transaksi berhasil dihapus dan saldo telah diperbarui.");
+ }catch(e){msg("simpleLedgerMsg","Gagal menghapus transaksi: "+(e.message||e),true)}
 }
 
 function renderSimpleLedgerTables(){
  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const inc=ledgerIncomeRows||[],exp=ledgerExpenseRows||[];
  const action=(id,type)=>`<div class="row-actions"><button type="button" class="secondary" onclick="editSimpleLedgerRow('${safe(id)}','${type}')">EDIT</button><button type="button" class="danger" onclick="deleteSimpleLedgerRow('${safe(id)}','${type}')">HAPUS</button></div>`;
+ const cell=(label,value)=>`<td data-label="${label}">${value}</td>`;
  const head='<thead><tr><th>Aksi</th><th>No.</th><th>Tanggal</th><th>Pemberi / Penerima</th><th>Keterangan</th><th>Nominal</th></tr></thead>';
- $("simpleIncomeTable").innerHTML=inc.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${inc.map((x,i)=>`<tr><td>${action(x.id,"income")}</td><td>${i+1}</td><td>${safe(x.income_date)}</td><td>${safe(x.source||"—")}</td><td>${safe(x.description||"—")}</td><td>${money(x.amount)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="small">Belum ada pemasukan pada periode ini.</p>';
- $("simpleExpenseTable").innerHTML=exp.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${exp.map((x,i)=>{const raw=String(x.description||"");const m=raw.match(/^Pemberi\/Penerima:\s*(.*?)\s*\|\s*([\s\S]*)$/);return `<tr><td>${action(x.id,"expense")}</td><td>${i+1}</td><td>${safe(x.expense_date)}</td><td>${safe(m?m[1]:"—")}</td><td>${safe(m?m[2]:raw)}</td><td>${money(x.amount)}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="small">Belum ada pengeluaran pada periode ini.</p>';
+ $("simpleIncomeTable").innerHTML=inc.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${inc.map((x,i)=>`<tr>${cell("Aksi",action(x.id,"income"))}${cell("No.",i+1)}${cell("Tanggal",safe(x.income_date))}${cell("Pemberi",safe(x.source||"—"))}${cell("Keterangan",safe(x.description||"—"))}${cell("Nominal",money(x.amount))}</tr>`).join("")}</tbody></table></div>`:'<p class="small">Belum ada pemasukan pada periode ini.</p>';
+ $("simpleExpenseTable").innerHTML=exp.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${exp.map((x,i)=>{const raw=String(x.description||"");const m=raw.match(/^Pemberi\/Penerima:\s*(.*?)\s*\|\s*([\s\S]*)$/);return `<tr>${cell("Aksi",action(x.id,"expense"))}${cell("No.",i+1)}${cell("Tanggal",safe(x.expense_date))}${cell("Pemberi / Penerima",safe(m?m[1]:"—"))}${cell("Keterangan",safe(m?m[2]:raw||"—"))}${cell("Nominal",money(x.amount))}</tr>`}).join("")}</tbody></table></div>`:'<p class="small">Belum ada pengeluaran pada periode ini.</p>';
 }
 
 async function saveLedgerIncome(){
