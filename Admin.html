@@ -381,7 +381,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button type="button" onclick="saveSignerSettings()">SIMPAN NAMA & TANDA TANGAN</button>
 <button type="button" class="secondary" onclick="closeSignerEditor()">BATAL</button>
 </div>
-<p class="small">Tanda tangan tersimpan di browser/perangkat ini dan akan digunakan otomatis pada laporan berikutnya.</p>
+<p class="small">Tanda tangan Masjid disimpan ke Supabase agar laporan Admin dan Web Pelanggan menggunakan data terbaru yang sama.</p>
 <div id="signerMsg" class="msg hidden"></div>
 </div>
 <h2>Buat Laporan Akhir Bulan</h2>
@@ -1479,23 +1479,23 @@ function saveWarungSignerSettings(){
 }
 
 let activeSignerType="amir", signerDrawing=false, signerHasInk=false, signerLastPoint=null;
-function openSignerEditor(type){
+async function openSignerEditor(type){
  activeSignerType=["amir","treasurer","warung_amir","warung_treasurer"].includes(type)?type:"amir";
  const isAmir=activeSignerType.endsWith("amir"), isWarung=activeSignerType.startsWith("warung_");
  const nameKey=isWarung?(isAmir?"warung_report_amir_name":"warung_report_treasurer_name"):(isAmir?"mj_report_amir_name":"mj_report_treasurer_name");
  const sigKey=isWarung?(isAmir?"warung_report_amir_signature":"warung_report_treasurer_signature"):(isAmir?"mj_report_amir_signature":"mj_report_treasurer_signature");
  $("signerEditorTitle").textContent=isWarung?(isAmir?"EDIT NAMA AMIR":"EDIT NAMA BENDAHARA WARUNG"):(isAmir?"EDIT NAMA AMIR":"EDIT NAMA BENDAHARA");
- $("signerNameInput").value=localStorage.getItem(nameKey)||(isAmir?"SUDARMAN":"M. ANGGA GUMILAR");
- $("signerEditor").classList.remove("hidden");
- $("signerMsg").classList.add("hidden");
- const canvas=$("signerCanvas"),ctx=canvas.getContext("2d");
- ctx.clearRect(0,0,canvas.width,canvas.height);
- const saved=localStorage.getItem(sigKey);
- if(saved){
-  const img=new Image();
-  img.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);signerHasInk=true};
-  img.src=saved;signerHasInk=true;
- }else{signerHasInk=false}
+ $("signerEditor").classList.remove("hidden");$("signerMsg").classList.add("hidden");
+ const canvas=$("signerCanvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);signerHasInk=false;
+ let remote=null;
+ if(!isWarung){
+  try{const {data,error}=await db.from("site_settings").select("setting_value").eq("setting_key","mj_report_signatures").maybeSingle();if(error)throw error;remote=data?.setting_value||null;}catch(e){$("signerMsg").textContent="Data online belum dapat dimuat. Menampilkan data tersimpan di perangkat: "+e.message;$("signerMsg").classList.remove("hidden");}
+ }
+ const remoteName=isAmir?remote?.amir_name:remote?.treasurer_name;
+ const remoteSig=isAmir?remote?.amir_signature:remote?.treasurer_signature;
+ $("signerNameInput").value=remoteName||localStorage.getItem(nameKey)||(isAmir?"SUDARMAN":"M. ANGGA GUMILAR");
+ const saved=isWarung?localStorage.getItem(sigKey):(remoteSig||localStorage.getItem(sigKey));
+ if(saved){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);signerHasInk=true};img.src=saved;}
  canvas.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function closeSignerEditor(){$("signerEditor").classList.add("hidden");signerDrawing=false}
@@ -1514,17 +1514,30 @@ function signerPoint(e){
  const stop=()=>{signerDrawing=false;signerLastPoint=null};
  c.addEventListener("pointerup",stop);c.addEventListener("pointercancel",stop);c.addEventListener("lostpointercapture",stop);
 })();
-function saveSignerSettings(){
+async function saveSignerSettings(){
  const name=$("signerNameInput").value.trim();if(!name)return alert("Nama penandatangan wajib diisi.");
  if(!signerHasInk)return alert("Buat tanda tangan terlebih dahulu pada area putih.");
  const isWarung=activeSignerType.startsWith("warung_"),isAmir=activeSignerType.endsWith("amir");
  const nameKey=isWarung?(isAmir?"warung_report_amir_name":"warung_report_treasurer_name"):(isAmir?"mj_report_amir_name":"mj_report_treasurer_name");
  const sigKey=isWarung?(isAmir?"warung_report_amir_signature":"warung_report_treasurer_signature"):(isAmir?"mj_report_amir_signature":"mj_report_treasurer_signature");
- try{
-  localStorage.setItem(nameKey,name);
-  localStorage.setItem(sigKey,$("signerCanvas").toDataURL("image/png"));
- }catch(e){return alert("Gagal menyimpan tanda tangan. Penyimpanan browser mungkin penuh.");}
- $("signerMsg").textContent="Nama dan tanda tangan berhasil disimpan.";
+ const signature=$("signerCanvas").toDataURL("image/png");
+ try{localStorage.setItem(nameKey,name);localStorage.setItem(sigKey,signature);}catch(e){return alert("Gagal menyimpan salinan lokal: "+e.message);}
+ if(!isWarung){
+  $("signerMsg").textContent="Menyimpan tanda tangan ke database...";
+  $("signerMsg").classList.remove("hidden");
+  try{
+   const {data:existing,error:readError}=await db.from("site_settings").select("setting_value").eq("setting_key","mj_report_signatures").maybeSingle();
+   if(readError)throw readError;
+   const old=existing?.setting_value||{};
+   const payload={...old,[isAmir?"amir_name":"treasurer_name"]:isAmir?(old.treasurer_name||"M. ANGGA GUMILAR"):name,[isAmir?"amir_signature":"treasurer_signature"]:isAmir?(old.treasurer_signature||""):signature,updated_at:new Date().toISOString()};
+   if(isAmir){payload.amir_name=name;payload.amir_signature=signature;}else{payload.treasurer_name=name;payload.treasurer_signature=signature;}
+   let result;
+   if(existing)result=await db.from("site_settings").update({setting_value:payload,is_public:true,updated_at:new Date().toISOString()}).eq("setting_key","mj_report_signatures");
+   else result=await db.from("site_settings").insert({setting_key:"mj_report_signatures",setting_value:payload,is_public:true,updated_at:new Date().toISOString()});
+   if(result.error)throw result.error;
+  }catch(e){$("signerMsg").textContent="Tersimpan di perangkat, tetapi gagal disinkronkan ke Supabase: "+e.message;$("signerMsg").classList.remove("hidden");return;}
+ }
+ $("signerMsg").textContent=isWarung?"Nama dan tanda tangan Warung berhasil disimpan.":"Nama dan tanda tangan Masjid berhasil disimpan dan disinkronkan. Web Pelanggan akan memakai data terbaru ini.";
  $("signerMsg").classList.remove("hidden");
 }
 async function buildMosquePdf(){
