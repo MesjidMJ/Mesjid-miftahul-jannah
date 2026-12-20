@@ -121,11 +121,10 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button style="min-height:90px;font-size:17px" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG<br><small>Dashboard Warung Pahala</small></button>
 <button style="min-height:90px;font-size:17px" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID<br><small>Dashboard Infaq Masjid</small></button>
 </div>
-<button type="button" class="customer-check-card" style="width:100%;cursor:pointer" onclick="openCustomerOrders()"><strong>👥 PERIKSA PESANAN PELANGGAN</strong><span>Lihat pesanan masuk dari website, konfirmasi, dan ubah status pesanan.</span></button>
 <div class="grid admin-quick-menu" style="margin-top:12px">
-<button type="button" class="customer-check-card" onclick="openAdminUtility('announcementAdmin')"><strong>📢 Pengumuman & Kegiatan Masjid</strong><span>Edit pengumuman yang ditampilkan kepada jamaah.</span></button>
-<button type="button" class="customer-check-card" onclick="openAdminUtility('contactAdmin')"><strong>☎️ Kontak / Konsultasi Masjid</strong><span>Atur sampai tiga kontak fleksibel untuk jamaah.</span></button>
-<button type="button" class="customer-check-card" onclick="openAdminUtility('feedbackAdmin')"><strong>💬 PERIKSA Masukan / Keluhan / Konfirmasi Pembayaran Jamaah</strong><span>Periksa pesan dan konfirmasi pembayaran.</span></button>
+<button type="button" class="customer-check-card" onclick="openAdminUtility('announcementAdmin')"><strong>📢 EDIT PENGUMUMAN & KEGIATAN MASJID</strong><span>Tambah dan ubah pengumuman yang ditampilkan kepada jamaah.</span></button>
+<button type="button" class="customer-check-card" onclick="openAdminUtility('contactAdmin')"><strong>☎️ EDIT KONTAK / KONSULTASI MASJID</strong><span>Atur sampai tiga kontak dan nomor WhatsApp untuk jamaah.</span></button>
+<button type="button" class="customer-check-card" onclick="openAdminUtility('complaintsAdmin')"><strong>💬 PERIKSA MASUKAN DAN KELUHAN JAMAAH</strong><span>Periksa pesan, masukan, dan keluhan yang dikirim jamaah.</span></button>
 </div>
 </section>
 
@@ -166,18 +165,25 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div class="toolbar"><button onclick="saveContactCard()">SIMPAN 3 KONTAK</button><button class="secondary" onclick="loadContactCard()">MUAT ULANG</button></div><div id="contactAdminMsg" class="msg hidden"></div>
 <div class="admin-bottom-menu"></div>
 </section>
+<section id="complaintsAdmin" class="panel hidden">
+<div class="toolbar"><button type="button" class="secondary" onclick="returnToAdminMenu()">← KEMBALI</button></div>
+<h2>💬 Daftar Masukan dan Keluhan Jamaah</h2>
+<p class="small">Halaman ini hanya menampilkan masukan, keluhan, dan konsultasi. Konfirmasi pembayaran infak/lelang dikelola terpisah melalui Dashboard Bendahara Masjid.</p>
+<div class="toolbar"><button onclick="loadComplaintsAdmin()">MUAT ULANG MASUKAN</button></div>
+<div id="complaintsAdminMsg" class="msg hidden"></div><div id="complaintsAdminList"><p class="small">Memuat masukan...</p></div>
+</section>
 <section id="feedbackAdmin" class="panel hidden">
 <h2>💬 Daftar Konfirmasi Pemberi Infak/Lelang</h2>
 <p class="small">Daftar ini hanya menampilkan konfirmasi pembayaran donasi jamaah, seperti infak dan lelang. Masukan, keluhan, serta konsultasi tidak ditampilkan di halaman bendahara.</p>
 <div class="toolbar"><button onclick="loadFeedbackAdmin()">MUAT ULANG KONFIRMASI</button></div>
 <div id="feedbackAdminMsg" class="msg hidden"></div><div id="feedbackAdminList"><p class="small">Memuat konfirmasi...</p></div>
-<div class="admin-bottom-menu"></div>
 </section>
 <div id="adminWorkspace" class="hidden">
 <div class="panel" id="dashboardSummaryPanel">
 <h2 id="welcome">Selamat datang</h2><div class="small hidden" id="roleLabel"></div>
 <div id="warungDashboard" class="hidden">
 <h3>Ringkasan Warung Pahala</h3>
+<button type="button" class="customer-check-card" style="width:100%;margin:12px 0;cursor:pointer" onclick="openCustomerOrders()"><strong>👥 PERIKSA PESANAN PELANGGAN</strong><span>Lihat pesanan masuk dari website, konfirmasi, dan ubah status pesanan Warung Pahala.</span></button>
 <div class="stats" style="margin-top:13px">
 <div class="stat"><span>Produk aktif Warung</span><strong id="statProducts">—</strong></div>
 <div class="stat stat-click" role="button" tabindex="0" onclick="openStockFilter('low')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStockFilter('low')}"><span>Stok Menipis · klik untuk periksa</span><strong id="statLow">—</strong></div>
@@ -551,7 +557,7 @@ async function verifyAdmin(user){
 function chooseAdminView(view,restorePage=null,skipHistory=false){
  if(view!=="warung"&&view!=="masjid")return;
  window.adminView=view;
- $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("contactAdmin").classList.add("hidden");$("feedbackAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
+ $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("contactAdmin").classList.add("hidden");$("feedbackAdmin").classList.add("hidden");$("complaintsAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
  $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
  $("welcome").textContent=view==="warung"?"Selamat datang, ADMIN WARUNG":"Selamat datang, ADMIN BENDAHARA MASJID";$("welcome").classList.toggle("mosque-welcome",view==="masjid");
  $("roleLabel").textContent="";
@@ -573,7 +579,7 @@ function configureWarungNavigation(view){
  });
 }
 
-function backToAdminChoice(skipHistory=false){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("contactAdmin").classList.remove("hidden");$("feedbackAdmin").classList.remove("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");if(!skipHistory)recordAdminNavigation(true)}
+function backToAdminChoice(skipHistory=false){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("contactAdmin").classList.remove("hidden");$("feedbackAdmin").classList.remove("hidden");$("complaintsAdmin").classList.add("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");if(!skipHistory)recordAdminNavigation(true)}
 async function logout(){const key=adminNavKey();await db.auth.signOut();if(key){try{localStorage.removeItem(key)}catch(e){}}currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden");history.replaceState(null,"",location.href)}
 
 async function openCustomerOrders(){
@@ -643,8 +649,8 @@ async function saveContactCard(){
  const payload={items,updated_at:new Date().toISOString()};let result;if(existing)result=await db.from("site_settings").update({setting_value:payload,is_public:true,updated_at:new Date().toISOString()}).eq("setting_key",MOSQUE_CONTACTS_KEY);else result=await db.from("site_settings").insert({setting_key:MOSQUE_CONTACTS_KEY,setting_value:payload,is_public:true,updated_at:new Date().toISOString()});
  if(result.error){msg("contactAdminMsg","Gagal menyimpan kontak: "+result.error.message,true);return}msg("contactAdminMsg","Tiga slot kontak berhasil disimpan.");
 }
-function openAdminUtility(id){ensureAdminTopBackButtons();const ids=["announcementAdmin","contactAdmin","feedbackAdmin"];if(!ids.includes(id))return;$("adminChoice").classList.add("hidden");$("customerOrdersAdmin").classList.add("hidden");$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");ids.forEach(x=>$(x).classList.toggle("hidden",x!==id));$("headerActions").classList.remove("hidden");$("switchDashboardBtn").classList.add("hidden");$("adminModeLabel").textContent="MENU ADMIN MASJID";if(id==="announcementAdmin")loadAnnouncements();if(id==="contactAdmin")loadContactCard();if(id==="feedbackAdmin")loadFeedbackAdmin();}
-function returnToAdminMenu(){["announcementAdmin","contactAdmin","feedbackAdmin","customerOrdersAdmin"].forEach(id=>$(id).classList.add("hidden"));$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("headerActions").classList.add("hidden");}
+function openAdminUtility(id){ensureAdminTopBackButtons();const ids=["announcementAdmin","contactAdmin","feedbackAdmin","complaintsAdmin"];if(!ids.includes(id))return;$("adminChoice").classList.add("hidden");$("customerOrdersAdmin").classList.add("hidden");$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");ids.forEach(x=>$(x).classList.toggle("hidden",x!==id));$("headerActions").classList.remove("hidden");$("switchDashboardBtn").classList.add("hidden");$("adminModeLabel").textContent="MENU ADMIN MASJID";if(id==="announcementAdmin")loadAnnouncements();if(id==="contactAdmin")loadContactCard();if(id==="feedbackAdmin")loadFeedbackAdmin();if(id==="complaintsAdmin")loadComplaintsAdmin();}
+function returnToAdminMenu(){["announcementAdmin","contactAdmin","feedbackAdmin","complaintsAdmin","customerOrdersAdmin"].forEach(id=>$(id).classList.add("hidden"));$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("headerActions").classList.add("hidden");}
 function renderAdminBottomMenus(){const html=`<button type="button" class="secondary" onclick="returnToAdminMenu()">🏠 MENU UTAMA ADMIN</button><button type="button" class="secondary" onclick="openCustomerOrders()">👥 PERIKSA PESANAN PELANGGAN</button><button type="button" class="secondary" onclick="openAdminUtility('announcementAdmin')">📢 Pengumuman & Kegiatan Masjid</button><button type="button" class="secondary" onclick="openAdminUtility('contactAdmin')">☎️ Kontak / Konsultasi Masjid</button><button type="button" class="secondary" onclick="openAdminUtility('feedbackAdmin')">💬 Masukan / Keluhan / Konfirmasi</button><button type="button" class="secondary" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG</button><button type="button" class="secondary" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID</button>`;document.querySelectorAll(".admin-bottom-menu").forEach(el=>el.innerHTML=html);}
 
 async function loadFeedbackAdmin(){
@@ -655,6 +661,17 @@ async function loadFeedbackAdmin(){
  if(!rows.length){box.innerHTML='<p class="small">Belum ada konfirmasi infak/lelang dari jamaah.</p>';return}
  box.innerHTML=rows.map((x,index)=>{const id=String(x.id),status=x.status||"baru",parsed=parsePaymentConfirmation(x.message||"");const amount=parsed.amount?money(parsed.amount):"Nominal belum dicantumkan";const kind=parsed.category||"Donasi";const sender=parsed.name||x.customer_name||"Tanpa nama";const detail=parsed.detail||"—";const statusLabel=status==="diinput"?"Sudah masuk pemasukan":status==="selesai"?"Selesai":status==="diproses"?"Sedang ditangani":"Baru";const inputCard=`<div class="feedback-action-card" style="border-color:#b7d9c2;background:#f2fbf4"><strong>Input ke pemasukan</strong><span class="small">${status==="diinput"?"Sudah diinput":"Belum masuk laporan"}</span>${status==="diinput"?`<button type="button" class="secondary" onclick="cancelPaymentIncomeInput('${esc(id)}')">BATALKAN</button>`:`<button type="button" onclick="inputPaymentIncome('${esc(id)}')">INPUT</button>`}</div>`;return `<article class="donation-confirmation"><div class="donation-confirmation-head"><h3>${index+1}. ${esc(kind)} · ${esc(sender)}</h3><span class="donation-confirmation-meta">${x.created_at?new Date(x.created_at).toLocaleDateString("id-ID"):""}</span></div><div class="donation-confirmation-detail"><b>Untuk:</b> ${esc(detail)}<br><b>Nominal:</b> ${esc(amount)}</div><div class="donation-confirmation-actions"><div class="feedback-action-card"><strong>Status saat ini</strong><span class="current-status">${statusLabel}</span></div><div class="feedback-action-card"><strong>Ubah status</strong><select id="feedbackStatus_${esc(id)}"><option value="baru" ${status==="baru"?"selected":""}>Baru</option><option value="diproses" ${status==="diproses"?"selected":""}>Ditangani</option><option value="selesai" ${status==="selesai"?"selected":""}>Selesai</option></select><button type="button" onclick="updateFeedbackStatus('${esc(id)}')">SIMPAN</button></div><div class="feedback-action-card delete-card"><strong>Hapus konfirmasi</strong><button type="button" onclick="deleteFeedback('${esc(id)}')">HAPUS</button></div>${inputCard}</div></article>`}).join("");
 }
+async function loadComplaintsAdmin(){
+ const box=$("complaintsAdminList");if(!box)return;box.innerHTML='<p class="small">Memuat masukan...</p>';
+ const {data,error}=await db.from("customer_feedback").select("id,customer_name,customer_contact,category,message,status,created_at").order("created_at",{ascending:false}).limit(300);
+ if(error){box.innerHTML='<div class="msg error">Gagal memuat masukan: '+esc(error.message)+'</div>';return}
+ const rows=(data||[]).filter(x=>String(x.category||"").trim().toLowerCase()!=="konfirmasi pembayaran");
+ if(!rows.length){box.innerHTML='<p class="small">Belum ada masukan atau keluhan dari jamaah.</p>';return}
+ box.innerHTML=rows.map((x,index)=>{const id=String(x.id),status=x.status||"baru",statusLabel=status==="selesai"?"Selesai":status==="diproses"?"Sedang ditangani":"Baru";return `<article class="donation-confirmation"><div class="donation-confirmation-head"><h3>${index+1}. ${esc(x.category||"Masukan / Keluhan")}</h3><span class="donation-confirmation-meta">${esc(x.customer_name||"Tanpa nama")} · ${x.created_at?new Date(x.created_at).toLocaleDateString("id-ID"):""}</span></div><div class="donation-confirmation-detail">${esc(x.message||"—")}<br><b>Kontak:</b> ${esc(x.customer_contact||"Tidak dicantumkan")}</div><div class="donation-confirmation-actions"><div class="feedback-action-card"><strong>Status saat ini</strong><span class="current-status">${statusLabel}</span></div><div class="feedback-action-card"><strong>Ubah status</strong><select id="feedbackStatus_${esc(id)}"><option value="baru" ${status==="baru"?"selected":""}>Baru</option><option value="diproses" ${status==="diproses"?"selected":""}>Ditangani</option><option value="selesai" ${status==="selesai"?"selected":""}>Selesai</option></select><button type="button" onclick="updateComplaintStatus('${esc(id)}')">SIMPAN</button></div><div class="feedback-action-card delete-card"><strong>Hapus masukan</strong><button type="button" onclick="deleteComplaint('${esc(id)}')">HAPUS</button></div></div></article>`}).join("");
+}
+async function updateComplaintStatus(id){const status=$("feedbackStatus_"+id)?.value;if(!status)return;const {error}=await db.from("customer_feedback").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("complaintsAdminMsg","Gagal memperbarui status: "+error.message,true);return}msg("complaintsAdminMsg","Status masukan berhasil diperbarui.");await loadComplaintsAdmin()}
+async function deleteComplaint(id){if(!confirm("Hapus masukan/keluhan ini secara permanen?"))return;const {error}=await db.from("customer_feedback").delete().eq("id",id);if(error){msg("complaintsAdminMsg","Gagal menghapus masukan: "+error.message,true);return}msg("complaintsAdminMsg","Masukan/keluhan berhasil dihapus.");await loadComplaintsAdmin()}
+
 function parsePaymentConfirmation(message){
  const values={};
  String(message||"").split(/\r?\n/).forEach(line=>{const pos=line.indexOf(":");if(pos<0)return;const key=line.slice(0,pos).trim().toLowerCase();values[key]=line.slice(pos+1).trim();});
