@@ -123,7 +123,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .warung-actions-grid .warung-dash-card{min-height:100px}
 @media(max-width:420px){.warung-top-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.warung-stats-grid{gap:6px}.warung-dash-card{padding:10px;border-radius:13px}.warung-dash-card strong{font-size:13px}.warung-dash-card span,.warung-dash-card small{font-size:11px}.warung-dash-card.stat-card strong{font-size:23px}.warung-balance-card{padding:9px}}
 
-</style>
+.order-admin-card{padding:12px;margin:10px 0}.order-admin-card h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}.handled-orders{margin-top:22px;padding-top:14px;border-top:1px solid var(--line,#dbe4de)}.handled-order-row{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-bottom:1px solid #e1e8e3;font-size:12px;line-height:1.25}.handled-order-row b,.handled-order-row span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#adminChoice .grid>button{font-size:clamp(13px,3.2vw,16px)!important;line-height:1.22;overflow-wrap:anywhere;word-break:normal}</style>
 
 <style>
 .admin-bottom-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:22px;padding-top:16px;border-top:1px solid #ddd}.admin-bottom-menu button,.admin-quick-menu button{min-height:62px;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.admin-quick-menu .customer-check-card{display:flex;flex-direction:column;gap:6px}.admin-quick-menu .customer-check-card span{font-size:12px;font-weight:400}.admin-bottom-menu button{font-size:13px}
@@ -144,8 +144,8 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <h2>Pilih Halaman Admin</h2>
 <p class="small">Pilih dashboard yang ingin dibuka. Login tetap menggunakan akun yang sama.</p>
 <div class="grid">
-<button style="min-height:90px;font-size:17px" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG<br><small>Dashboard Warung Pahala</small></button>
-<button style="min-height:90px;font-size:17px" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID<br><small>Dashboard Infaq Masjid</small></button>
+<button style="min-height:90px;font-size:clamp(13px,3.2vw,16px);line-height:1.22;overflow-wrap:anywhere" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG<br><small>Dashboard Warung Pahala</small></button>
+<button style="min-height:90px;font-size:clamp(13px,3.2vw,16px);line-height:1.22;overflow-wrap:anywhere" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID<br><small>Dashboard Infaq Masjid</small></button>
 </div>
 <div class="grid admin-quick-menu" style="margin-top:12px">
 <button type="button" class="customer-check-card" onclick="openAdminUtility('announcementAdmin')"><strong>📢 EDIT PENGUMUMAN & KEGIATAN MASJID</strong><span>Tambah dan ubah pengumuman yang ditampilkan kepada jamaah.</span></button>
@@ -157,7 +157,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <section id="customerOrdersAdmin" class="panel hidden">
  <div class="toolbar"><button class="secondary" onclick="closeCustomerOrders()">← KEMBALI KE PILIHAN ADMIN</button><button onclick="loadCustomerOrders()">MUAT ULANG PESANAN</button></div>
  <h2>👥 Periksa Pesanan Pelanggan</h2><p class="small">Pesanan yang dikirim dari website pelanggan tampil di sini. Perubahan status dan catatan akan terlihat pada menu Periksa Pesananku.</p>
- <div id="customerOrdersMsg" class="msg hidden"></div><div id="customerOrdersList"><p class="small">Memuat pesanan...</p></div><div class="admin-bottom-menu"></div>
+ <div id="customerOrdersMsg" class="msg hidden"></div><div id="customerOrdersList"><p class="small">Memuat pesanan...</p></div>
 </section>
 <section id="announcementAdmin" class="panel hidden">
 <h2>📢 Pengumuman & Kegiatan Masjid</h2>
@@ -352,47 +352,6 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div class="panel" style="margin-top:16px">
 <h3>Riwayat Pengeluaran Warung Pahala</h3>
 <div id="warungExpenseTable"></div>
-</div>
-<div class="panel" style="margin-top:20px">
-<h3>Buat/Jadikan Laporan Keuangan Warung Bulan Ini</h3>
-<p class="small">Laporan merangkum pemasukan yang dicatat manual satu per satu, pengeluaran belanja warung, konsumsi jamaah, konsumsi penghuni tetap, serta catatan hutang piutang.</p>
-<div class="formgrid"><div><label>Bulan laporan</label><input id="warungReportMonth" type="month"></div></div>
-<div class="ledger-table-cards" style="margin:12px 0">
-<button class="ledger-table-card" type="button" onclick="openWarungSignerEditor('amir')">✍️<br><b>EDIT TANDA TANGAN AMIR</b><small>Nama dan tanda tangan khusus laporan Warung</small></button>
-<button class="ledger-table-card" type="button" onclick="openWarungSignerEditor('treasurer')">✍️<br><b>EDIT TANDA TANGAN BENDAHARA WARUNG</b><small>Nama dan tanda tangan khusus laporan Warung</small></button>
-</div>
-<div id="warungSignerEditor" class="panel hidden" style="margin-top:12px">
-<h3 id="warungSignerEditorTitle">Edit Penandatangan Warung</h3>
-<label for="warungSignerNameInput">Nama penandatangan</label>
-<input id="warungSignerNameInput" type="text" maxlength="100" placeholder="Masukkan nama lengkap">
-<label>Tanda tangan (gambar langsung di area putih)</label>
-<canvas id="warungSignerCanvas" width="900" height="300" style="width:100%;max-width:650px;height:180px;border:1px solid #9aa99f;border-radius:8px;background:#fff;touch-action:none;display:block"></canvas>
-<div class="toolbar">
-<button type="button" class="secondary" onclick="clearWarungSignerCanvas()">HAPUS TANDA TANGAN</button>
-<button type="button" onclick="saveWarungSignerSettings()">SIMPAN NAMA & TANDA TANGAN</button>
-<button type="button" class="secondary" onclick="closeWarungSignerEditor()">BATAL</button>
-</div>
-<p class="small">Nama dan tanda tangan laporan Warung disimpan terpisah dari laporan Bendahara Masjid.</p>
-<div id="warungSignerMsg" class="msg hidden"></div>
-</div>
-<button type="button" onclick="buildWarungMonthlyReport()">PERIKSA / BUAT / CETAK LAPORAN KEUANGAN WARUNG BULAN INI</button>
-<div id="warungReportMsg" class="msg hidden"></div>
-<div id="warungReportPreview" class="panel hidden" style="margin-top:16px">
- <h3>🔍 HASIL PEMERIKSAAN LAPORAN WARUNG</h3>
- <p class="small">Periksa tabel laporan di bawah ini. Setelah sesuai, simpan agar periode masuk ke daftar laporan terdahulu.</p>
- <iframe id="warungReportFrame" title="Pratinjau laporan keuangan Warung" style="width:100%;height:82vh;min-height:720px;border:1px solid #ccd5ce;border-radius:10px;background:#fff"></iframe>
- <div class="ledger-table-cards" style="margin-top:14px">
-  <button type="button" class="ledger-table-card" onclick="openWarungReportCorrection('income')">📥<br><b>KOREKSI PEMASUKAN</b><small>Periksa dan ubah pemasukan periode ini</small></button>
-  <button type="button" class="ledger-table-card expense" onclick="openWarungReportCorrection('expense')">📤<br><b>KOREKSI PENGELUARAN</b><small>Periksa dan ubah pengeluaran periode ini</small></button>
- </div>
- <div id="warungReportCorrectionPanel" class="panel hidden" style="margin-top:12px">
-  <div class="toolbar"><button type="button" class="secondary" onclick="closeWarungReportCorrection()">← KEMBALI KE HASIL LAPORAN</button></div>
-  <h3 id="warungReportCorrectionTitle">Koreksi transaksi</h3><div id="warungReportCorrectionList"></div>
- </div>
- <div class="panel" style="margin-top:14px;text-align:center">
-  <button type="button" class="ledger-main-button" id="warungReportSaveBtn" onclick="saveWarungMonthlyReport()">💾 SIMPAN / TETAPKAN LAPORAN PERIODE INI</button>
-  <p class="small">Laporan akan disimpan atau diperbarui pada periode yang sama, lalu otomatis muncul di arsip laporan terdahulu.</p>
- </div>
 </div>
 </div>
 </section>
@@ -626,9 +585,9 @@ function chooseAdminView(view,restorePage=null,skipHistory=false){
  placeReportEditorForAdminView(view);
  $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("contactAdmin").classList.add("hidden");$("feedbackAdmin").classList.add("hidden");$("complaintsAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
  $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
- $("welcome").textContent=view==="warung"?"Selamat datang, ADMIN WARUNG":"Selamat datang, ADMIN BENDAHARA MASJID";$("welcome").classList.toggle("mosque-welcome",view==="masjid");
+ $("welcome").textContent=view==="warung"?"Selamat datang, ADMIN WARUNG PAHALA":"Selamat datang, ADMIN BENDAHARA MASJID";$("welcome").classList.toggle("mosque-welcome",view==="masjid");
  $("roleLabel").textContent="";
- $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG":"ANDA SEDANG MASUK SEBAGAI ADMIN MASJID";$("switchDashboardBtn").classList.remove("hidden");
+ $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG PAHALA":"ANDA SEDANG MASUK SEBAGAI ADMIN BENDAHARA MASJID";$("switchDashboardBtn").classList.remove("hidden");
  $("app")?.removeAttribute("data-active-admin-page");configureWarungNavigation(view);$("accountsPage").querySelector("h2").textContent=view==="warung"?"Rekening Warung Saat Ini":"Rekening Masjid Saat Ini";$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Daftar Laporan Bulan Terdahulu";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("warungReportsArchive")?.classList.add("hidden");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="masjid");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage(restorePage||"dashboardPage",null,true);refreshDashboard();
  if(!skipHistory)recordAdminNavigation(true);
 }
@@ -660,9 +619,11 @@ async function loadCustomerOrders(){
  $('customerOrdersList').innerHTML='<p class="small">Memuat pesanan...</p>';
  const {data,error}=await db.from('customer_orders').select('*').order('created_at',{ascending:false}).limit(200);
  if(error){$('customerOrdersList').innerHTML='<div class="msg error">Gagal memuat pesanan: '+esc(error.message)+'<br>Pastikan SQL tabel dan kebijakan akses sudah dijalankan di Supabase.</div>';return}
- const rows=data||[];if(!rows.length){$('customerOrdersList').innerHTML='<p class="small">Belum ada pesanan pelanggan yang masuk.</p>';return}
+ const rows=data||[],active=rows.filter(o=>String(o.status||'').toLowerCase()!=='selesai'),handled=rows.filter(o=>String(o.status||'').toLowerCase()==='selesai');
  const labels={menunggu:'Menunggu konfirmasi',dikonfirmasi:'Dikonfirmasi',diproses:'Sedang diproses',siap_diambil:'Siap diambil / dikirim',selesai:'Selesai',ditolak:'Ditolak',dibatalkan:'Dibatalkan'};
- $('customerOrdersList').innerHTML=rows.map(o=>`<article class="announcement-item"><h3>${esc(o.tracking_code)} · ${esc(o.customer_name)}</h3><div class="small">${new Date(o.created_at).toLocaleString('id-ID')} · ${esc(o.customer_phone)}</div><p>${esc(o.customer_address||'Tanpa alamat')}</p>${(o.items||[]).map(i=>`<div class="small">${esc(i.product_name)} × ${esc(i.quantity)} ${esc(i.unit||'')} — ${money(i.line_total)}</div>`).join('')}<p><b>Total: ${money(o.total_amount)}</b></p><label>Status pesanan</label><select id="orderStatus_${esc(o.id)}">${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${o.status===v?'selected':''}>${l}</option>`).join('')}</select><label>Catatan / konfirmasi untuk pelanggan</label><textarea id="orderNote_${esc(o.id)}" rows="2" placeholder="Contoh: Pesanan diterima, silakan menunggu.">${esc(o.admin_note||'')}</textarea><div class="toolbar"><button onclick="saveCustomerOrder('${esc(o.id)}')">SIMPAN KONFIRMASI</button></div></article>`).join('');
+ const renderActive=o=>`<article class="announcement-item order-admin-card"><h3>${esc(o.customer_name||'Pelanggan')}</h3><div class="small">${esc(o.customer_phone||'Nomor WA tidak tersedia')} · ${new Date(o.created_at).toLocaleString('id-ID')}</div><p>${esc(o.customer_address||'Tanpa alamat')}</p>${(o.items||[]).map(i=>`<div class="small">${esc(i.product_name)} × ${esc(i.quantity)} ${esc(i.unit||'')} — ${money(i.line_total)}</div>`).join('')}<p><b>Total: ${money(o.total_amount)}</b></p><label>Status pesanan</label><select id="orderStatus_${esc(o.id)}">${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${o.status===v?'selected':''}>${l}</option>`).join('')}</select><label>Catatan / konfirmasi untuk pelanggan</label><textarea id="orderNote_${esc(o.id)}" rows="2" placeholder="Contoh: Pesanan diterima, silakan menunggu.">${esc(o.admin_note||'')}</textarea><div class="toolbar"><button onclick="saveCustomerOrder('${esc(o.id)}')">SIMPAN KONFIRMASI</button></div></article>`;
+ const renderHandled=o=>`<div class="handled-order-row"><b>${esc(o.customer_name||'Pelanggan')}</b><span>${esc(o.customer_phone||'—')} · ${labels[o.status]||esc(o.status)} · ${new Date(o.created_at).toLocaleDateString('id-ID')}</span></div>`;
+ $('customerOrdersList').innerHTML=`<h3>Pesanan yang perlu ditangani (${active.length})</h3>`+(active.length?active.map(renderActive).join(''):'<p class="small">Tidak ada pesanan yang perlu ditangani.</p>')+`<section class="handled-orders"><h3>Daftar Pesanan yang Sudah Ditangani (${handled.length})</h3>`+(handled.length?handled.map(renderHandled).join(''):'<p class="small">Belum ada pesanan yang selesai ditangani.</p>')+'</section>';
 }
 async function saveCustomerOrder(id){const status=$('orderStatus_'+id).value,note=$('orderNote_'+id).value.trim();const {error}=await db.from('customer_orders').update({status,admin_note:note,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('Gagal menyimpan konfirmasi: '+error.message);return}msg('customerOrdersMsg','Konfirmasi pesanan berhasil disimpan.');await loadCustomerOrders()}
 
@@ -718,7 +679,7 @@ async function saveContactCard(){
 }
 function openAdminUtility(id){ensureAdminTopBackButtons();const ids=["announcementAdmin","contactAdmin","feedbackAdmin","complaintsAdmin"];if(!ids.includes(id))return;$("adminChoice").classList.add("hidden");$("customerOrdersAdmin").classList.add("hidden");$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");ids.forEach(x=>$(x).classList.toggle("hidden",x!==id));$("headerActions").classList.remove("hidden");$("switchDashboardBtn").classList.add("hidden");$("adminModeLabel").textContent="MENU ADMIN MASJID";if(id==="announcementAdmin")loadAnnouncements();if(id==="contactAdmin")loadContactCard();if(id==="feedbackAdmin")loadFeedbackAdmin();if(id==="complaintsAdmin")loadComplaintsAdmin();}
 function returnToAdminMenu(){["announcementAdmin","contactAdmin","feedbackAdmin","complaintsAdmin","customerOrdersAdmin"].forEach(id=>$(id).classList.add("hidden"));$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("headerActions").classList.add("hidden");}
-function renderAdminBottomMenus(){const html=`<button type="button" class="secondary" onclick="returnToAdminMenu()">🏠 MENU UTAMA ADMIN</button><button type="button" class="secondary" onclick="openCustomerOrders()">👥 PERIKSA PESANAN PELANGGAN</button><button type="button" class="secondary" onclick="openAdminUtility('announcementAdmin')">📢 Pengumuman & Kegiatan Masjid</button><button type="button" class="secondary" onclick="openAdminUtility('contactAdmin')">☎️ Kontak / Konsultasi Masjid</button><button type="button" class="secondary" onclick="openAdminUtility('feedbackAdmin')">💬 Masukan / Keluhan / Konfirmasi</button><button type="button" class="secondary" onclick="chooseAdminView('warung')">🏪 ADMIN WARUNG</button><button type="button" class="secondary" onclick="chooseAdminView('masjid')">🕌 ADMIN BENDAHARA MASJID</button>`;document.querySelectorAll(".admin-bottom-menu").forEach(el=>el.innerHTML=html);}
+function renderAdminBottomMenus(){document.querySelectorAll(".admin-bottom-menu").forEach(el=>el.remove());}
 
 async function loadFeedbackAdmin(){
  const box=$("feedbackAdminList");if(!box)return;box.innerHTML='<p class="small">Memuat konfirmasi...</p>';
@@ -1165,7 +1126,7 @@ async function loadWarungIncomes(){
  const {data,error}=await db.from("warung_incomes").select("id,income_date,source,description,amount,notes").order("income_date",{ascending:false}).limit(200);
  const el=$("warungIncomeTable");if(!el)return;
  if(error){el.innerHTML='<p class="small">Gagal memuat pemasukan Warung: '+esc(error.message)+'. Pastikan SQL tabel warung_incomes sudah dijalankan.</p>';return;}
- const rows=data||[];el.innerHTML='<h3>Riwayat Pemasukan Warung Pahala</h3>'+(rows.length?'<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Sumber</th><th>Keterangan</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.income_date)+'</td><td>'+esc(x.source)+'</td><td>'+esc([x.description,x.notes].filter(Boolean).join(' — '))+'</td><td>'+money(x.amount)+'</td><td><button class="danger" type="button" onclick="deleteWarungIncome(\''+x.id+'\')">HAPUS</button></td></tr>').join('')+'</tbody></table></div>':'<p class="small">Belum ada pemasukan yang dicatat.</p>');
+ const rows=data||[];el.innerHTML=(rows.length?'<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Sumber</th><th>Keterangan</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.income_date)+'</td><td>'+esc(x.source)+'</td><td>'+esc([x.description,x.notes].filter(Boolean).join(' — '))+'</td><td>'+money(x.amount)+'</td><td><button class="secondary" type="button" onclick="editWarungIncome(\''+x.id+'\')">EDIT</button> <button class="danger" type="button" onclick="deleteWarungIncome(\''+x.id+'\')">HAPUS</button></td></tr>').join('')+'</tbody></table></div>':'<p class="small">Belum ada pemasukan yang dicatat.</p>');
 }
 function openWarungIncomeForm(){closeWarungInput();$("warungIncomePanel").classList.remove("hidden");if($("wi_date")&&!$("wi_date").value)$("wi_date").value=today();$("warungIncomePanel").scrollIntoView({behavior:"smooth",block:"start"});}
 function closeWarungIncomeForm(){$("warungIncomePanel").classList.add("hidden");$("warungInputCards").classList.remove("hidden");}
@@ -1185,7 +1146,7 @@ async function loadWarungExpenses(){
  const el=$("warungExpenseTable");if(!el)return;
  if(error){el.innerHTML='<p class="small">Gagal memuat riwayat pengeluaran: '+esc(error.message)+'</p>';return;}
  const rows=data||[];
- el.innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.expense_date)+'</td><td>'+esc(warungExpenseCategoryLabel(x.category))+'</td><td>'+esc(x.description||"—")+'</td><td>'+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">Belum ada pengeluaran Warung yang tercatat.</p>';
+ el.innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.expense_date)+'</td><td>'+esc(x.description||"—")+'</td><td>'+money(x.amount)+'</td><td><button type="button" class="secondary" onclick="editWarungExpense(\''+x.id+'\')">EDIT</button> <button class="danger" type="button" onclick="deleteWarungExpense(\''+x.id+'\')">HAPUS</button></td></tr>').join('')+'</tbody></table></div>':'<p class="small">Belum ada pengeluaran Warung yang tercatat.</p>';
 }
 async function deleteWarungExpense(id){
  if(!requireRole("warung"))return;
@@ -1228,14 +1189,38 @@ async function saveWarungDebt(){
  msg("warungDebtMsg","Catatan hutang piutang berhasil disimpan.");["wd_name","wd_paid","wd_remaining"].forEach(id=>$(id).value="");await loadWarungDebts();
 }
 async function deleteWarungDebt(id){if(!confirm("Hapus catatan hutang piutang ini?"))return;const {error}=await db.from("warung_debts").delete().eq("id",id);if(error)return msg("warungDebtMsg","Gagal menghapus: "+error.message,true);await loadWarungDebts();}
+
+async function editWarungIncome(id){
+ const {data,error}=await db.from("warung_incomes").select("id,income_date,source,description,amount").eq("id",id).single();
+ if(error)return alert("Gagal memuat pemasukan: "+error.message);
+ $("wu_date").value=data.income_date||today();$("wu_type").value="income";$("wu_type").disabled=true;$("wu_name").value=data.source||"";$("wu_desc").value=data.description||"";$("wu_amount").value=data.amount||"";
+ window.editingWarungTransaction={id,type:"income"};$("wu_msg").textContent="Mode edit pemasukan. Tekan SIMPAN PERUBAHAN setelah selesai.";$("wu_msg").classList.remove("hidden");
+ const b=document.querySelector('#warungUnifiedEntry button[onclick="saveWarungUnifiedTransaction()"]');if(b)b.textContent="SIMPAN PERUBAHAN";$("warungUnifiedEntry").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function editWarungExpense(id){
+ const {data,error}=await db.from("warung_expenses").select("id,expense_date,category,description,amount").eq("id",id).single();
+ if(error)return alert("Gagal memuat pengeluaran: "+error.message);
+ $("wu_date").value=data.expense_date||today();$("wu_type").value="expense";$("wu_type").disabled=true;$("wu_name").value=data.description||"";$("wu_desc").value="";$("wu_amount").value=data.amount||"";
+ window.editingWarungTransaction={id,type:"expense"};$("wu_msg").textContent="Mode edit pengeluaran. Tekan SIMPAN PERUBAHAN setelah selesai.";$("wu_msg").classList.remove("hidden");
+ const b=document.querySelector('#warungUnifiedEntry button[onclick="saveWarungUnifiedTransaction()"]');if(b)b.textContent="SIMPAN PERUBAHAN";$("warungUnifiedEntry").scrollIntoView({behavior:"smooth",block:"start"});
+}
 async function saveWarungUnifiedTransaction(){
- if(!requireRole("warung"))return;const date=$("wu_date").value||today(),type=$("wu_type").value,name=$("wu_name").value.trim(),desc=$("wu_desc").value.trim(),amount=Number($("wu_amount").value);
+ if(!requireRole("warung"))return;
+ const date=$("wu_date").value||today(),type=$("wu_type").value,name=$("wu_name").value.trim(),desc=$("wu_desc").value.trim(),amount=Number($("wu_amount").value);
  if(!date||!name||!(amount>0))return msg("wu_msg","Lengkapi tanggal, nama transaksi, dan nominal lebih dari nol.",true);
- const stamp=Date.now();let result;
- if(type==="income")result=await db.from("warung_incomes").insert({income_number:"WRG-IN-"+stamp,income_date:date,source:name,description:desc||name,amount,notes:null,created_by:currentUser.id});
- else result=await db.from("warung_expenses").insert({expense_number:"WRG-OUT-"+stamp,expense_date:date,category:"manual",description:name+(desc?" — "+desc:""),amount,notes:null,created_by:currentUser.id});
+ const editing=window.editingWarungTransaction;let result;
+ if(editing&&editing.type===type){
+  if(type==="income")result=await db.from("warung_incomes").update({income_date:date,source:name,description:desc||name,amount}).eq("id",editing.id);
+  else result=await db.from("warung_expenses").update({expense_date:date,category:"manual",description:name+(desc?" — "+desc:""),amount}).eq("id",editing.id);
+ }else{
+  const stamp=Date.now();
+  if(type==="income")result=await db.from("warung_incomes").insert({income_number:"WRG-IN-"+stamp,income_date:date,source:name,description:desc||name,amount,notes:null,created_by:currentUser.id});
+  else result=await db.from("warung_expenses").insert({expense_number:"WRG-OUT-"+stamp,expense_date:date,category:"manual",description:name+(desc?" — "+desc:""),amount,notes:null,created_by:currentUser.id});
+ }
  if(result.error)return msg("wu_msg","Gagal menyimpan transaksi: "+result.error.message,true);
- $("wu_name").value="";$("wu_desc").value="";$("wu_amount").value="";msg("wu_msg","Transaksi berhasil disimpan dan otomatis masuk ke laporan "+(type==="income"?"pemasukan.":"pengeluaran."));
+ window.editingWarungTransaction=null;$("wu_type").disabled=false;$("wu_name").value="";$("wu_desc").value="";$("wu_amount").value="";
+ const b=document.querySelector('#warungUnifiedEntry button[onclick="saveWarungUnifiedTransaction()"]');if(b)b.textContent="SIMPAN TRANSAKSI";
+ msg("wu_msg",editing?"Perubahan transaksi berhasil disimpan.":"Transaksi berhasil disimpan dan otomatis masuk ke laporan.");
  await loadWarungIncomes();await loadWarungExpenses();await refreshDashboard();
 }
 async function openWarungReportCorrection(type){
