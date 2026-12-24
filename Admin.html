@@ -333,7 +333,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 
 <section id="warungExpensePage" class="page panel hidden">
 <h2>Input Pemasukan dan Pengeluaran Warung</h2>
-<p class="small">Pilih jenis pencatatan terlebih dahulu. Pemasukan Warung dicatat manual satu per satu oleh admin agar tidak tercatat ganda.</p>
+<p class="small">Catat pemasukan atau pengeluaran melalui satu form. Pilih jenis transaksi; riwayat dan laporan akan diperbarui otomatis.</p>
 <div class="panel" id="warungUnifiedEntry" style="margin:14px 0">
 <h3>Input Transaksi Warung</h3>
 <div class="formgrid">
@@ -345,34 +345,14 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </div>
 <button type="button" onclick="saveWarungUnifiedTransaction()">SIMPAN TRANSAKSI</button><div id="wu_msg" class="msg hidden"></div>
 </div>
-<div id="warungInputCards" class="ledger-table-cards">
-<button class="ledger-table-card expense" type="button" onclick="openWarungInput('belanja')">🛒<br><b>CATAT PENGELUARAN BELANJA WARUNG</b><small>Pembelian stok dan kebutuhan warung</small></button>
-<button class="ledger-table-card expense" type="button" onclick="openWarungInput('jamaah')">🍱<br><b>CATAT KONSUMSI JAMAAH</b><small>Pengeluaran konsumsi jamaah</small></button>
-<button class="ledger-table-card expense" type="button" onclick="openWarungInput('penghuni')">🍽️<br><b>CATAT KONSUMSI PENGHUNI TETAP</b><small>Pengeluaran konsumsi penghuni tetap</small></button>
-<button class="ledger-table-card" type="button" onclick="openWarungInput('hutang')">🧾<br><b>CATAT HUTANG PIUTANG</b><small>Nama, nominal bayar, dan sisa hutang</small></button>
-<button class="ledger-table-card income" type="button" onclick="openWarungIncomeForm()">💰<br><b>CATAT PEMASUKAN WARUNG PAHALA</b><small>Input pemasukan satu per satu secara manual oleh admin</small></button>
+<div class="panel" style="margin-top:16px">
+<h3>Riwayat Pemasukan Warung Pahala</h3>
+<div id="warungIncomeTable"></div>
 </div>
-<div id="warungIncomePanel" class="panel hidden" style="margin-top:16px">
-<div class="toolbar"><button class="secondary" type="button" onclick="closeWarungIncomeForm()">← KEMBALI KE PILIHAN PENCATATAN</button></div>
-<h3>Catat Pemasukan Warung Pahala</h3>
-<p class="small">Setiap pemasukan dicatat satu kali oleh admin. Data ini menjadi sumber pemasukan laporan Warung Pahala.</p>
-<div class="formgrid"><div><label>Tanggal Pemasukan *</label><input id="wi_date" type="date"></div><div><label>Sumber Pemasukan *</label><select id="wi_source"><option value="Penjualan Warung">Penjualan Warung</option><option value="Penjualan Produk">Penjualan Produk</option><option value="Pemasukan Lainnya">Pemasukan Lainnya</option></select></div><div class="field full"><label>Keterangan *</label><textarea id="wi_desc" placeholder="Contoh: hasil penjualan warung tanggal ini"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="wi_amount" type="number" min="1" inputmode="numeric" placeholder="Masukkan nominal"></div><div class="field full"><label>Catatan (opsional)</label><textarea id="wi_notes" placeholder="Catatan tambahan bila diperlukan"></textarea></div></div>
-<button type="button" onclick="saveWarungIncome()">SIMPAN PEMASUKAN WARUNG</button><div id="warungIncomeMsg" class="msg hidden"></div>
+<div class="panel" style="margin-top:16px">
+<h3>Riwayat Pengeluaran Warung Pahala</h3>
+<div id="warungExpenseTable"></div>
 </div>
-<div id="warungInputPanel" class="panel hidden" style="margin-top:16px">
-<div class="toolbar"><button class="secondary" type="button" onclick="closeWarungInput()">← KEMBALI KE PILIHAN PENCATATAN</button></div>
-<h3 id="warungInputTitle">Catat Pengeluaran</h3>
-<div id="warungExpenseFormPanel" class="hidden">
-<div class="formgrid"><div><label>Tanggal *</label><input id="we_date" type="date"></div><div class="field full"><label>Deskripsi *</label><textarea id="we_desc" placeholder="Contoh: belanja beras, minyak, dan kebutuhan lainnya"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="we_amount" type="number" min="1" inputmode="numeric"></div><div class="field full"><label>Catatan (opsional)</label><textarea id="we_notes"></textarea></div></div>
-<button type="button" onclick="saveWarungExpense()">SIMPAN CATATAN PENGELUARAN</button><div id="warungExpenseMsg" class="msg hidden"></div>
-</div>
-<div id="warungDebtFormPanel" class="hidden">
-<div class="formgrid"><div class="field full"><label>Nama *</label><input id="wd_name" type="text" maxlength="150" placeholder="Nama orang"></div><div><label>Nominal Bayar (₩ Won) *</label><input id="wd_paid" type="number" min="0" inputmode="numeric"></div><div><label>Sisa Hutang (angka saja) *</label><input id="wd_remaining" type="number" min="0" inputmode="numeric" placeholder="Contoh: 50000"></div></div>
-<button type="button" onclick="saveWarungDebt()">SIMPAN HUTANG PIUTANG</button><div id="warungDebtMsg" class="msg hidden"></div><div id="warungDebtTable"></div>
-</div>
-</div>
-<div id="warungIncomeTable" style="margin-top:16px"></div>
-<div id="warungExpenseTable" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:20px">
 <h3>Buat/Jadikan Laporan Keuangan Warung Bulan Ini</h3>
 <p class="small">Laporan merangkum pemasukan yang dicatat manual satu per satu, pengeluaran belanja warung, konsumsi jamaah, konsumsi penghuni tetap, serta catatan hutang piutang.</p>
@@ -392,10 +372,10 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button type="button" onclick="saveWarungSignerSettings()">SIMPAN NAMA & TANDA TANGAN</button>
 <button type="button" class="secondary" onclick="closeWarungSignerEditor()">BATAL</button>
 </div>
-<p class="small">Nama dan tanda tangan tersimpan di browser/perangkat ini, terpisah dari laporan Bendahara Masjid.</p>
+<p class="small">Nama dan tanda tangan laporan Warung disimpan terpisah dari laporan Bendahara Masjid.</p>
 <div id="warungSignerMsg" class="msg hidden"></div>
 </div>
-<button type="button" onclick="buildWarungMonthlyReport()">BUAT / CETAK LAPORAN KEUANGAN WARUNG BULAN INI</button>
+<button type="button" onclick="buildWarungMonthlyReport()">PERIKSA / BUAT / CETAK LAPORAN KEUANGAN WARUNG BULAN INI</button>
 <div id="warungReportMsg" class="msg hidden"></div>
 <div id="warungReportPreview" class="panel hidden" style="margin-top:16px">
  <h3>🔍 HASIL PEMERIKSAAN LAPORAN WARUNG</h3>
@@ -1200,7 +1180,20 @@ async function saveWarungIncome(){
  }finally{savingWarungIncome=false;if(saveButton)saveButton.disabled=false;}
 }
 async function deleteWarungIncome(id){if(!requireRole("warung"))return;if(!confirm("Hapus catatan pemasukan ini? Pastikan transaksi yang dipilih benar."))return;const {error}=await db.from("warung_incomes").delete().eq("id",id);if(error)return msg("warungIncomeMsg","Gagal menghapus pemasukan: "+error.message,true);await loadWarungIncomes();await refreshDashboard();}
-async function loadWarungExpenses(){const {data,error}=await db.from("warung_expenses").select("id,expense_number,expense_date,category,description,amount").order("expense_date",{ascending:false}).limit(100);if(error){$("warungExpenseTable").textContent=error.message;return}$("warungExpenseTable").innerHTML=table(["Tanggal","Kategori","Keterangan","Jumlah"],(data||[]).map(x=>[x.expense_date,warungExpenseCategoryLabel(x.category),x.description,money(x.amount)]))}
+async function loadWarungExpenses(){
+ const {data,error}=await db.from("warung_expenses").select("id,expense_number,expense_date,category,description,amount").order("expense_date",{ascending:false}).limit(200);
+ const el=$("warungExpenseTable");if(!el)return;
+ if(error){el.innerHTML='<p class="small">Gagal memuat riwayat pengeluaran: '+esc(error.message)+'</p>';return;}
+ const rows=data||[];
+ el.innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.expense_date)+'</td><td>'+esc(warungExpenseCategoryLabel(x.category))+'</td><td>'+esc(x.description||"—")+'</td><td>'+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">Belum ada pengeluaran Warung yang tercatat.</p>';
+}
+async function deleteWarungExpense(id){
+ if(!requireRole("warung"))return;
+ if(!confirm("Hapus transaksi pengeluaran ini?"))return;
+ const {error}=await db.from("warung_expenses").delete().eq("id",id);
+ if(error)return alert("Gagal menghapus pengeluaran: "+error.message);
+ await loadWarungExpenses();await refreshDashboard();
+}
 async function saveWarungExpense(){if(!requireRole("warung"))return;const desc=$("we_desc").value.trim(),amount=Number($("we_amount").value);if(!desc||!(amount>0))return alert("Isi deskripsi dan jumlah biaya.");const {error}=await db.from("warung_expenses").insert({expense_number:"WRG-OUT-"+Date.now(),expense_date:$("we_date").value||today(),category:$("we_cat").value.trim()||null,description:desc,amount,notes:$("we_notes").value.trim()||null,created_by:currentUser.id});if(error)return msg("warungExpenseMsg","Gagal: "+error.message,true);msg("warungExpenseMsg","Biaya warung tersimpan.");await loadWarungExpenses();await refreshDashboard()}
 
 let activeWarungInput="";
