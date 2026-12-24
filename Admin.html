@@ -386,12 +386,21 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </div>
 <button type="button" onclick="buildWarungMonthlyReport()">BUAT / CETAK LAPORAN KEUANGAN WARUNG BULAN INI</button>
 <div id="warungReportMsg" class="msg hidden"></div>
+<div id="warungReportPreview" class="panel hidden" style="margin-top:16px">
+ <h3>🔍 HASIL PEMERIKSAAN LAPORAN WARUNG</h3>
+ <p class="small">Periksa tabel laporan di bawah ini. Setelah sesuai, simpan agar periode masuk ke daftar laporan terdahulu.</p>
+ <iframe id="warungReportFrame" title="Pratinjau laporan keuangan Warung" style="width:100%;height:82vh;min-height:720px;border:1px solid #ccd5ce;border-radius:10px;background:#fff"></iframe>
+ <div class="panel" style="margin-top:14px;text-align:center">
+  <button type="button" class="ledger-main-button" id="warungReportSaveBtn" onclick="saveWarungMonthlyReport()">💾 SIMPAN / TETAPKAN LAPORAN PERIODE INI</button>
+  <p class="small">Laporan akan disimpan atau diperbarui pada periode yang sama, lalu otomatis muncul di arsip laporan terdahulu.</p>
+ </div>
+</div>
 </div>
 </section>
 
 <section id="reportsPage" class="page panel hidden">
 <section id="warungReportsArchive" class="hidden">
- <div class="toolbar"><button type="button" class="secondary" onclick="showPage('dashboardPage')">← KEMBALI KE DASHBOARD WARUNG</button></div>
+ <div class="toolbar"><button type="button" class="secondary" onclick="backToPreviousAdminPage('dashboardPage')">← KEMBALI</button></div>
  <h2>Daftar Laporan Keuangan Warung Terdahulu</h2>
  <p class="small">Pilih periode laporan yang sudah disimpan. Halaman ini hanya berisi daftar periode, tanpa form input atau laporan bulanan baru.</p>
  <div id="warungReportHistoryList"><p class="small">Memuat daftar laporan...</p></div>
@@ -557,6 +566,11 @@ function restoreAdminNavigation(state){
   else backToAdminChoice(true);
   persistAdminNavigation(getAdminNavigationState());
  }finally{restoringAdminNavigation=false}
+}
+function backToPreviousAdminPage(fallback="dashboardPage"){
+ // Gunakan entri riwayat internal sebelumnya; popstate akan memulihkan view dan halaman.
+ if(currentUser&&history.state?.mjAdminNavigation===true&&history.state.userId===currentUser.id&&history.length>1){history.back();return;}
+ showPage(fallback);
 }
 const money=n=>"₩"+Number(n||0).toLocaleString("ko-KR");
 const today=()=>new Date().toLocaleDateString("en-CA");
@@ -903,7 +917,10 @@ async function refreshWarungBalance(){
  const opening=Number(previous.data?.[0]?.closing_balance||0);
  const income=(incomes.data||[]).reduce((sum,row)=>sum+Number(row.amount||0),0);
  const expense=(expenses.data||[]).reduce((sum,row)=>sum+Number(row.amount||0),0);
- target.textContent=money(opening+income-expense);
+ const {data:savedReport,error:savedError}=await db.from("monthly_reports").select("closing_balance").eq("report_type","warung").eq("report_year",year).eq("report_month",month).limit(1).maybeSingle();
+ if(savedError){target.textContent="—";if($("dashMsg"))$("dashMsg").textContent="Gagal menyinkronkan arsip saldo: "+savedError.message;return;}
+ // Periode yang sudah ditetapkan memakai saldo akhir arsip; periode yang belum ditetapkan dihitung langsung dari transaksi.
+ target.textContent=money(savedReport?Number(savedReport.closing_balance||0):opening+income-expense);
  if($("dashMsg"))$("dashMsg").textContent="Saldo otomatis dihitung dari saldo akhir periode sebelumnya ditambah pemasukan dan dikurangi pengeluaran periode yang dipilih.";
 }
 async function loadAccounts(){
@@ -1240,7 +1257,33 @@ async function buildWarungMonthlyReport(){
  <table class="closing-table" style="margin-top:5mm"><colgroup><col style="width:74%"><col style="width:26%"></colgroup><tbody><tr class="grand"><td>B. TOTAL SISA SALDO AKHIR BULAN ${escH(monthName).toUpperCase()}</td><td class="amount">${fmt(closing)}</td></tr></tbody></table>
  <div class="date">${todayText}</div><section class="signatures"><div><div class="sign-role">AMIR</div>${sigA?`<img class="signature" src="${sigA}" alt="Tanda tangan Amir">`:'<div class="signature"></div>'}<div class="sign-name">${nameA}</div></div><div><div class="sign-role">BENDAHARA WARUNG PAHALA</div>${sigT?`<img class="signature" src="${sigT}" alt="Tanda tangan Bendahara">`:'<div class="signature"></div>'}<div class="sign-name">${nameT}</div></div></section>
  </main><\/body></html>`;
- const win=window.open("","_blank");if(!win)return msg("warungReportMsg","Izinkan pop-up browser untuk membuka laporan.",true);win.document.open();win.document.write(html);win.document.close();msg("warungReportMsg","Laporan Warung Pahala berhasil disiapkan. Periksa hasil cetak sebelum menyimpan sebagai PDF.");
+ window.warungReportHtml=html;
+ window.warungReportPeriod={year:y,month:m,label:monthName,opening,income,expense:expenseTotal,closing};
+ const frame=$("warungReportFrame");if(frame)frame.srcdoc=html;
+ $("warungReportPreview").classList.remove("hidden");
+ $("warungReportPreview").scrollIntoView({behavior:"smooth",block:"start"});
+ msg("warungReportMsg","Pratinjau laporan "+monthName+" berhasil dibuat. Periksa tabelnya, lalu tekan SIMPAN / TETAPKAN LAPORAN PERIODE INI.");
+}
+
+async function saveWarungMonthlyReport(){
+ if(!requireRole("warung"))return;
+ const html=window.warungReportHtml,p=window.warungReportPeriod;
+ if(!html||!p?.year||!p?.month)return msg("warungReportMsg","Klik BUAT / CETAK LAPORAN terlebih dahulu untuk membuat pratinjau.",true);
+ const btn=$("warungReportSaveBtn");if(btn){btn.disabled=true;btn.textContent="MENYIMPAN LAPORAN...";}
+ try{
+  const stamp=new Date().toISOString();
+  // HTML laporan disimpan bersama ringkasan agar arsip menampilkan dokumen final yang sama,
+  // bukan ringkasan angka yang dibuat ulang dari transaksi yang mungkin sudah berubah.
+  const summary=`[SALDO_AWAL=${Number(p.opening||0)}]\n[WARUNG_REPORT_HTML=${encodeURIComponent(html)}]\nLaporan keuangan Warung Pahala periode ${p.label} telah diperiksa dan ditetapkan.`;
+  const payload={report_year:Number(p.year),report_month:Number(p.month),report_type:"warung",title:`Laporan Keuangan Warung Pahala ${p.label}`,summary,total_income:Number(p.income||0),total_expense:Number(p.expense||0),closing_balance:Number(p.closing||0),is_published:true,published_at:stamp,created_by:currentUser.id};
+  const {data:existing,error:findError}=await db.from("monthly_reports").select("id").eq("report_type","warung").eq("report_year",payload.report_year).eq("report_month",payload.report_month).limit(1).maybeSingle();
+  if(findError)throw findError;
+  const result=existing?.id?await db.from("monthly_reports").update(payload).eq("id",existing.id):await db.from("monthly_reports").insert(payload);
+  if(result.error)throw result.error;
+  msg("warungReportMsg",`Laporan ${p.label} berhasil disimpan. Periode sudah masuk arsip dan saldo dashboard diperbarui.`);
+  await loadReports();await refreshWarungBalance();
+ }catch(e){msg("warungReportMsg","Gagal menyimpan laporan Warung: "+(e.message||e),true);}
+ finally{if(btn){btn.disabled=false;btn.textContent="💾 SIMPAN / TETAPKAN LAPORAN PERIODE INI";}}
 }
 
 let reportRows=[];
@@ -1309,7 +1352,12 @@ async function openArchivedReport(id){
   const period=new Date(Number(x.report_year),Number(x.report_month)-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
   const detail=$("warungReportReadOnlyDetail");
   if(!detail)return;
-  detail.innerHTML=`<div class="toolbar"><button type="button" class="secondary" onclick="$('warungReportReadOnlyDetail').classList.add('hidden');$('warungReportHistoryList').classList.remove('hidden')">← KEMBALI KE DAFTAR PERIODE</button></div><h3>${esc(x.title||"Laporan Warung Pahala")}</h3><p class="small">Periode ${esc(period)} · ${x.is_published?"Dipublikasikan":"Draft"}</p><div class="panel"><p>${esc(x.summary||"Tidak ada ringkasan laporan.")}</p><p>Saldo awal: <b>${money(x.opening_balance??0)}</b></p><p>Total pemasukan: <b>${money(x.total_income??0)}</b></p><p>Total pengeluaran: <b>${money(x.total_expense??0)}</b></p><p>Saldo akhir: <b>${money(x.closing_balance??0)}</b></p></div>`;
+  const htmlMatch=String(x.summary||"").match(/\[WARUNG_REPORT_HTML=([\s\S]*?)\]/);
+  let savedHtml="";if(htmlMatch){try{savedHtml=decodeURIComponent(htmlMatch[1]);}catch(e){savedHtml="";}}
+  const openingMatch=String(x.summary||"").match(/\[SALDO_AWAL=(\d+(?:\.\d+)?)\]/);
+  const opening=openingMatch?Number(openingMatch[1]):0;
+  detail.innerHTML=`<div class="toolbar"><button type="button" class="secondary" onclick="$('warungReportReadOnlyDetail').classList.add('hidden');$('warungReportHistoryList').classList.remove('hidden')">← KEMBALI KE DAFTAR PERIODE</button></div><h3>${esc(x.title||"Laporan Warung Pahala")}</h3><p class="small">Periode ${esc(period)} · ${x.is_published?"Dipublikasikan":"Draft"}</p>${savedHtml?'<iframe title="Laporan Warung '+esc(period)+'" style="width:100%;height:82vh;min-height:720px;border:1px solid #ccd5ce;border-radius:10px;background:#fff"></iframe>':`<div class="panel"><p>Saldo awal: <b>${money(opening)}</b></p><p>Total pemasukan: <b>${money(x.total_income??0)}</b></p><p>Total pengeluaran: <b>${money(x.total_expense??0)}</b></p><p>Saldo akhir: <b>${money(x.closing_balance??0)}</b></p><p class="small">Arsip lama ini belum memiliki salinan tabel lengkap. Buat ulang pratinjau dari halaman Input Laporan Warung untuk menyimpan dokumen lengkap.</p></div>`}`;
+  if(savedHtml){const frame=detail.querySelector("iframe");if(frame)frame.srcdoc=savedHtml;}
   $("warungReportHistoryList").classList.add("hidden");detail.classList.remove("hidden");detail.scrollIntoView({behavior:"smooth",block:"start"});return;
  }
  const period=String(x.report_year)+"-"+String(x.report_month).padStart(2,"0");
