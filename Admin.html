@@ -390,6 +390,13 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </section>
 
 <section id="reportsPage" class="page panel hidden">
+<section id="warungReportsArchive" class="hidden">
+ <div class="toolbar"><button type="button" class="secondary" onclick="showPage('dashboardPage')">← KEMBALI KE DASHBOARD WARUNG</button></div>
+ <h2>Daftar Laporan Keuangan Warung Terdahulu</h2>
+ <p class="small">Pilih periode laporan yang sudah disimpan. Halaman ini hanya berisi daftar periode, tanpa form input atau laporan bulanan baru.</p>
+ <div id="warungReportHistoryList"><p class="small">Memuat daftar laporan...</p></div>
+ <div id="warungReportReadOnlyDetail" class="hidden"></div>
+</section>
 <div id="mosqueReportChoices" class="hidden">
 <h2>Daftar Laporan Bulan Terdahulu</h2>
 <p class="small">Pilih periode untuk membuka dokumen laporan akhir yang sudah tersimpan.</p>
@@ -590,15 +597,26 @@ async function verifyAdmin(user){
   else persistAdminNavigation(navState);
  }
 }
+function placeReportEditorForAdminView(view){
+ // Form Laporan Bulanan Warung hanya berada di halaman INPUT LAPORAN WARUNG.
+ // Untuk Bendahara Masjid, elemen bersama tetap berada di halaman laporan Masjid.
+ const editor=$("reportEditor"),warungPage=$("warungExpensePage"),reportsPage=$("reportsPage");
+ if(!editor||!warungPage||!reportsPage)return;
+ const destination=view==="warung"?warungPage:reportsPage;
+ if(editor.parentElement!==destination)destination.appendChild(editor);
+ if(view==="warung")editor.classList.add("hidden");
+}
+
 function chooseAdminView(view,restorePage=null,skipHistory=false){
  if(view!=="warung"&&view!=="masjid")return;
  window.adminView=view;
+ placeReportEditorForAdminView(view);
  $("adminChoice").classList.add("hidden");$("announcementAdmin").classList.add("hidden");$("contactAdmin").classList.add("hidden");$("feedbackAdmin").classList.add("hidden");$("complaintsAdmin").classList.add("hidden");$("adminWorkspace").classList.remove("hidden");$("nav").classList.remove("hidden");$("headerActions").classList.remove("hidden");
  $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
  $("welcome").textContent=view==="warung"?"Selamat datang, ADMIN WARUNG":"Selamat datang, ADMIN BENDAHARA MASJID";$("welcome").classList.toggle("mosque-welcome",view==="masjid");
  $("roleLabel").textContent="";
  $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG":"ANDA SEDANG MASUK SEBAGAI ADMIN MASJID";$("switchDashboardBtn").classList.remove("hidden");
- $("app")?.removeAttribute("data-active-admin-page");configureWarungNavigation(view);$("accountsPage").querySelector("h2").textContent=view==="warung"?"Rekening Warung Saat Ini":"Rekening Masjid Saat Ini";$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Daftar Laporan Bulan Terdahulu";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="masjid");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage(restorePage||"dashboardPage",null,true);refreshDashboard();
+ $("app")?.removeAttribute("data-active-admin-page");configureWarungNavigation(view);$("accountsPage").querySelector("h2").textContent=view==="warung"?"Rekening Warung Saat Ini":"Rekening Masjid Saat Ini";$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Daftar Laporan Bulan Terdahulu";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("warungReportsArchive")?.classList.add("hidden");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="masjid");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage(restorePage||"dashboardPage",null,true);refreshDashboard();
  if(!skipHistory)recordAdminNavigation(true);
 }
 function configureWarungNavigation(view){
@@ -786,6 +804,7 @@ function showPage(id,button,skipHistory=false){
  ensureAdminTopBackButtons();
  const target=$(id);if(!target)return;
  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));target.classList.remove("hidden");
+ if(window.adminView==="warung"){ $("reportEditor")?.classList.toggle("hidden",id!=="warungExpensePage"); if(id!=="reportsPage")$("warungReportsArchive")?.classList.add("hidden"); }
  $("app")?.setAttribute("data-active-admin-page",id);
  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
  if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");
@@ -809,7 +828,7 @@ async function loadPage(id){
  if(id==="mosqueIncomePage"){if(!requireRole("finance"))return;await loadMosqueIncome()}
  if(id==="mosqueExpensePage"){if(!requireRole("finance"))return;await loadMosqueExpenses()}
  if(id==="warungExpensePage"){if(!requireRole("warung"))return;await loadWarungExpenses();await loadWarungIncomes();await loadWarungDebts()}
- if(id==="reportsPage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;if(window.adminView==="masjid"){showReportMenu()}else await loadReports()}
+ if(id==="reportsPage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;if(window.adminView==="masjid"){ $("warungReportsArchive")?.classList.add("hidden"); showReportMenu(); }else{ $("mosqueReportChoices")?.classList.add("hidden"); $("mosqueLedger")?.classList.add("hidden"); $("reportEditor")?.classList.add("hidden"); $("warungReportsArchive")?.classList.remove("hidden"); $("warungReportReadOnlyDetail")?.classList.add("hidden"); await loadReports(); }}
  if(id==="archivePage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;await loadArchive()}
  if(id==="profilePage"){await loadProfile()}
 }
@@ -1235,6 +1254,7 @@ async function loadReports(){
  const html=!rows.length?'<p class="small">Belum ada laporan tersimpan.</p>':'<div class="period-list">'+rows.map((x,i)=>'<button class="secondary" style="display:flex;width:100%;justify-content:space-between;align-items:center;margin:8px 0;text-align:left" onclick="openArchivedReport(\''+esc(x.id)+'\')"><span><b>'+(i+1).toString().padStart(2,"0")+' — '+esc(fmtPeriod(x))+'</b><small style="display:block">'+esc(x.title||"Laporan bulanan")+' · '+(x.is_published?"Dipublikasikan":"Draft")+'</small></span><b>BUKA →</b></button>').join("")+'</div>';
  $("reportsTable").innerHTML=html;
  if($("reportHistoryTable"))$("reportHistoryTable").innerHTML=html;
+ if($("warungReportHistoryList"))$("warungReportHistoryList").innerHTML=window.adminView==="warung"?html:"";
 }
 async function openArchiveCorrection(){
  const period=window.activeMosquePreviewPeriod||$("ledgerPeriod").value;
@@ -1285,6 +1305,13 @@ async function syncArchivedReportAfterCorrection(){
 
 async function openArchivedReport(id){
  const x=reportRows.find(r=>String(r.id)===String(id));if(!x)return;
+ if(window.adminView==="warung"){
+  const period=new Date(Number(x.report_year),Number(x.report_month)-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  const detail=$("warungReportReadOnlyDetail");
+  if(!detail)return;
+  detail.innerHTML=`<div class="toolbar"><button type="button" class="secondary" onclick="$('warungReportReadOnlyDetail').classList.add('hidden');$('warungReportHistoryList').classList.remove('hidden')">← KEMBALI KE DAFTAR PERIODE</button></div><h3>${esc(x.title||"Laporan Warung Pahala")}</h3><p class="small">Periode ${esc(period)} · ${x.is_published?"Dipublikasikan":"Draft"}</p><div class="panel"><p>${esc(x.summary||"Tidak ada ringkasan laporan.")}</p><p>Saldo awal: <b>${money(x.opening_balance??0)}</b></p><p>Total pemasukan: <b>${money(x.total_income??0)}</b></p><p>Total pengeluaran: <b>${money(x.total_expense??0)}</b></p><p>Saldo akhir: <b>${money(x.closing_balance??0)}</b></p></div>`;
+  $("warungReportHistoryList").classList.add("hidden");detail.classList.remove("hidden");detail.scrollIntoView({behavior:"smooth",block:"start"});return;
+ }
  const period=String(x.report_year)+"-"+String(x.report_month).padStart(2,"0");
  window.activeMosqueArchiveId=x.id;
  window.mosquePreviewReturnTo="archive";
