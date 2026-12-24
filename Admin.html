@@ -21,7 +21,9 @@ label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
 input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:8px;background:#fff;color:#18352d;font-size:15px}
 textarea{min-height:80px;resize:vertical}button{border:0;border-radius:8px;background:var(--green);color:white;padding:11px 14px;font-weight:bold;cursor:pointer;margin:4px 3px 4px 0}
 button.secondary{background:#e9efeb;color:#234438}button.danger{background:var(--red)}button:disabled{opacity:.55}
-.hidden{display:none!important}.muted,.small{color:var(--muted)}.small{font-size:12px;line-height:1.5}
+.hidden{display:none!important}
+#app[data-active-admin-page] .page{display:none!important}
+#app[data-active-admin-page="dashboardPage"] #dashboardPage,#app[data-active-admin-page="productsPage"] #productsPage,#app[data-active-admin-page="categoriesPage"] #categoriesPage,#app[data-active-admin-page="accountsPage"] #accountsPage,#app[data-active-admin-page="donationsPage"] #donationsPage,#app[data-active-admin-page="mosqueIncomePage"] #mosqueIncomePage,#app[data-active-admin-page="mosqueExpensePage"] #mosqueExpensePage,#app[data-active-admin-page="warungExpensePage"] #warungExpensePage,#app[data-active-admin-page="reportsPage"] #reportsPage,#app[data-active-admin-page="archivePage"] #archivePage,#app[data-active-admin-page="profilePage"] #profilePage{display:block!important}.muted,.small{color:var(--muted)}.small{font-size:12px;line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1/-1}
 .mosque-dashboard-toprow{display:grid;grid-template-columns:minmax(0,1fr) minmax(118px,150px);gap:10px;align-items:stretch;margin-bottom:10px}.mosque-dashboard-toprow .mosque-current-balance{margin:0;min-width:0;display:flex;flex-direction:column;justify-content:center}.mosque-dashboard-toprow .mosque-current-balance strong{font-size:clamp(18px,4.8vw,27px)}.mosque-infaq-card{width:100%;min-width:0;margin:0;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.3;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px #163b2b0a}.mosque-infaq-card strong{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}.mosque-infaq-card span{display:block;font-size:11px;line-height:1.4;color:var(--muted);font-weight:400}.mosque-infaq-card:active{transform:scale(.99)}@media(max-width:380px){.mosque-dashboard-toprow{grid-template-columns:minmax(0,1fr) minmax(105px,125px);gap:7px}.mosque-infaq-card{padding:10px 8px}.mosque-infaq-card strong{font-size:12px}}
@@ -99,6 +101,8 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 #archiveCorrectionPanel .tablewrap{max-width:100%;overflow-x:auto}
 
 #productFormGrid>.hidden{display:none!important}
+#app[data-active-admin-page] .page{display:none!important}
+#app[data-active-admin-page="dashboardPage"] #dashboardPage,#app[data-active-admin-page="productsPage"] #productsPage,#app[data-active-admin-page="categoriesPage"] #categoriesPage,#app[data-active-admin-page="accountsPage"] #accountsPage,#app[data-active-admin-page="donationsPage"] #donationsPage,#app[data-active-admin-page="mosqueIncomePage"] #mosqueIncomePage,#app[data-active-admin-page="mosqueExpensePage"] #mosqueExpensePage,#app[data-active-admin-page="warungExpensePage"] #warungExpensePage,#app[data-active-admin-page="reportsPage"] #reportsPage,#app[data-active-admin-page="archivePage"] #archivePage,#app[data-active-admin-page="profilePage"] #profilePage{display:block!important}
 /* Dashboard Warung Pahala mengikuti susunan kartu pada sketsa admin. */
 .warung-dashboard-title{margin:4px 0 14px}
 .warung-top-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;align-items:stretch}
@@ -277,7 +281,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <h3 id="productsListHeading">Daftar Produk</h3><div id="productsTable"></div>
 <div id="productFormPanel" class="panel" style="margin-top:16px;background:#f8fbf9;box-shadow:none"><h3 id="productFormTitle">Tambah / Perbarui Produk</h3>
 <div class="formgrid" id="productFormGrid">
-<div class="field"><label>Nama produk *</label><input id="p_name" placeholder="Nama produk"></div>
+<div class="field"><label>Nama produk *</label><select id="p_name" onchange="onProductPickerChange()"><option value="">Pilih produk dari daftar</option><option value="__new__">＋ Tambah produk baru</option></select><input id="p_new_name" class="hidden" placeholder="Masukkan nama produk baru" style="margin-top:8px"></div>
 <div class="field"><label>Kategori</label><select id="p_category">
 <option value="">Pilih kategori</option>
 <option value="Makanan pokok">Makanan pokok</option>
@@ -594,7 +598,7 @@ function chooseAdminView(view,restorePage=null,skipHistory=false){
  $("welcome").textContent=view==="warung"?"Selamat datang, ADMIN WARUNG":"Selamat datang, ADMIN BENDAHARA MASJID";$("welcome").classList.toggle("mosque-welcome",view==="masjid");
  $("roleLabel").textContent="";
  $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG":"ANDA SEDANG MASUK SEBAGAI ADMIN MASJID";$("switchDashboardBtn").classList.remove("hidden");
- configureWarungNavigation(view);$("accountsPage").querySelector("h2").textContent=view==="warung"?"Rekening Warung Saat Ini":"Rekening Masjid Saat Ini";$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Daftar Laporan Bulan Terdahulu";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="masjid");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage(restorePage||"dashboardPage",null,true);refreshDashboard();
+ $("app")?.removeAttribute("data-active-admin-page");configureWarungNavigation(view);$("accountsPage").querySelector("h2").textContent=view==="warung"?"Rekening Warung Saat Ini":"Rekening Masjid Saat Ini";$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Daftar Laporan Bulan Terdahulu";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="masjid");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage(restorePage||"dashboardPage",null,true);refreshDashboard();
  if(!skipHistory)recordAdminNavigation(true);
 }
 function configureWarungNavigation(view){
@@ -782,6 +786,7 @@ function showPage(id,button,skipHistory=false){
  ensureAdminTopBackButtons();
  const target=$(id);if(!target)return;
  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));target.classList.remove("hidden");
+ $("app")?.setAttribute("data-active-admin-page",id);
  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
  if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");
  // Saat memeriksa stok, tampilkan halaman stok secara penuh tanpa kartu ringkasan dashboard.
@@ -958,13 +963,14 @@ async function loadProducts(){
  const {data,error}=await db.from("products").select("*,categories(category_name)").order("product_name");
  if(error){$("productsTable").textContent="Gagal memuat: "+error.message;return}
  products=data||[];
+ populateProductPicker($("p_id")?.value||"");
  const visibleProducts=products.filter(p=>{if(!p.is_active)return false;if(stockFilter==="empty")return Number(p.current_stock||0)<=0;if(stockFilter==="low")return Number(p.current_stock||0)>0&&Number(p.current_stock||0)<=10;return true;});
  $("productsTable").innerHTML=
  '<div class="tablewrap"><table><thead><tr>'+
  ["Produk","Kategori","Stok tersedia","Harga jual","Status stok","Aksi"].map(h=>`<th>${esc(h)}</th>`).join("")+
  '</tr></thead><tbody>'+
  visibleProducts.map(p=>`<tr>
- <td>${esc(p.product_name)}</td>
+ <td><button type="button" class="linklike" onclick="editProduct('${esc(p.id)}')">${esc(p.product_name)}</button></td>
  <td>${esc(p.categories?.category_name||"-")}</td>
  <td>${esc(p.current_stock)}</td>
  <td>${money(p.selling_price)}</td>
@@ -977,6 +983,37 @@ async function loadProducts(){
   console.error("Gagal memuat produk Admin:",e);
   $("productsTable").innerHTML='<div class="msg error">Gagal memuat produk: '+esc(e?.message||String(e))+'. Periksa koneksi jaringan, layanan Supabase, dan izin baca tabel products. Data tidak diubah. <button class="secondary" type="button" onclick="loadProducts()">COBA LAGI</button></div>';
  }
+}
+function populateProductPicker(selectedId=""){
+ const sel=$("p_name");if(!sel)return;
+ const keepNew=productEditorMode==="all";
+ sel.innerHTML='<option value="">Pilih produk dari daftar</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.product_name)}</option>`).join("")+(keepNew?'<option value="__new__">＋ Tambah produk baru</option>':"");
+ if(selectedId)sel.value=String(selectedId);
+ const newName=$("p_new_name");if(newName)newName.classList.toggle("hidden",sel.value!=="__new__");
+}
+function onProductPickerChange(){
+ const sel=$("p_name"),id=sel?.value||"";
+ $("p_id").value="";
+ if($("p_new_name"))$("p_new_name").classList.toggle("hidden",id!=="__new__");
+ if(id==="__new__"){
+  ["p_category","p_unit","p_cost","p_profit","p_sell","p_stock","p_desc"].forEach(k=>{if($(k))$(k).value=k==="p_unit"?"pcs":"";});
+  if($("p_sell"))$("p_sell").value="0";
+  return;
+ }
+ if(!id){return;}
+ fillProductEditor(products.find(p=>String(p.id)===String(id)));
+}
+function fillProductEditor(p){
+ if(!p)return;
+ $("p_id").value=p.id;
+ $("p_category").value=p.categories?.category_name||"";
+ $("p_unit").value=p.unit||"pcs";
+ $("p_cost").value=p.purchase_price??0;
+ $("p_profit").value=String(Number(p.minimum_stock)>=1&&Number(p.minimum_stock)<=100?Number(p.minimum_stock):10);
+ $("p_sell").value=p.selling_price??0;
+ $("p_stock").value=p.current_stock??0;
+ $("p_desc").value=p.description||"";
+ if($("p_new_name"))$("p_new_name").classList.add("hidden");
 }
 function configureProductEditor(){
  const grid=$("productFormGrid");if(!grid)return;
@@ -993,14 +1030,16 @@ function configureProductEditor(){
  if(productEditorMode==="price"){
   [category,unit,stock,desc,autoStatus].forEach(el=>el?.classList.add("hidden"));
   [name,cost,profit,price].forEach(el=>el?.classList.remove("hidden"));
-  $("productFormTitle").textContent="Form Update Harga Produk";$("saveProductBtn").textContent="SIMPAN HARGA";
+  $("productFormTitle").textContent="Form Update Harga Produk";$("saveProductBtn").textContent="SIMPAN / PERBARUI HARGA";
  }else if(productEditorMode==="stock"){
   [category,unit,cost,profit,price,desc,autoStatus].forEach(el=>el?.classList.add("hidden"));
   [name,stock].forEach(el=>el?.classList.remove("hidden"));
-  $("productFormTitle").textContent="Form Update Stok Produk";$("saveProductBtn").textContent="SIMPAN STOK";
+  $("productFormTitle").textContent="Form Update Stok Produk";$("saveProductBtn").textContent="SIMPAN / PERBARUI STOK";
  }else{
+  [name,category,unit,cost,profit,price,stock,desc,autoStatus].forEach(el=>el?.classList.remove("hidden"));
   $("productFormTitle").textContent="Form Tambah / Perbarui Produk";$("saveProductBtn").textContent="SIMPAN PRODUK";
  }
+ populateProductPicker($("p_id")?.value||"");
  $("productsListHeading").textContent=stockFilter==="low"?"Daftar Produk dengan Stok Menipis":stockFilter==="empty"?"Daftar Produk Kosong":"Daftar Produk Warung";
 }
 function calculateProductSellingPrice(){
@@ -1021,35 +1060,25 @@ function returnToWarungDashboard(){stockFilter="all";productEditorMode="all";sho
 function editProduct(id){
  const p=products.find(x=>String(x.id)===String(id));
  if(!p)return alert("Produk tidak ditemukan.");
- $("p_id").value=p.id;
- $("p_name").value=p.product_name||"";
- const existingCategory=p.categories?.category_name||"";
- if(existingCategory&&!PRODUCT_CATEGORY_OPTIONS.includes(existingCategory)&&![...$("p_category").options].some(o=>o.value===existingCategory)){
-  const legacyOption=document.createElement("option");legacyOption.value=existingCategory;legacyOption.textContent=existingCategory;$("p_category").appendChild(legacyOption);
- }
- $("p_category").value=existingCategory;
- $("p_unit").value=p.unit||"pcs";
- $("p_cost").value=p.purchase_price??0;
- $("p_profit").value=String(Number(p.minimum_stock)>=1&&Number(p.minimum_stock)<=100?Number(p.minimum_stock):10);
- $("p_sell").value=p.selling_price??0;
- $("p_stock").value=p.current_stock??0;
- $("p_desc").value=p.description||"";
-
- $("saveProductBtn").textContent="SIMPAN PERUBAHAN";
- msg("productsMsg","Mode edit: "+p.product_name);
+ if(productEditorMode==="all")productEditorMode="all";
+ populateProductPicker(p.id);
+ fillProductEditor(p);
+ $("p_name").value=String(p.id);
+ $("saveProductBtn").textContent=productEditorMode==="stock"?"SIMPAN / PERBARUI STOK":productEditorMode==="price"?"SIMPAN / PERBARUI HARGA":"SIMPAN PERUBAHAN PRODUK";
+ msg("productsMsg","Produk dipilih: "+p.product_name+". Data sudah dimuat dan siap diperbarui.");
  window.scrollTo({top:$("productsPage").offsetTop-70,behavior:"smooth"});
 }
 function resetProduct(){
- ["p_id","p_name","p_sell","p_stock","p_cost","p_desc"].forEach(id=>$(id).value="");
- $("p_unit").value="pcs";
- $("p_profit").value="";
- $("p_category").value="";
- $("saveProductBtn").textContent="SIMPAN PRODUK";
+ ["p_id","p_sell","p_stock","p_cost","p_desc"].forEach(id=>$(id).value="");
+ $("p_name").value="";$("p_new_name").value="";$("p_new_name").classList.add("hidden");
+ $("p_unit").value="pcs";$("p_profit").value="";$("p_category").value="";
+ $("saveProductBtn").textContent=productEditorMode==="stock"?"SIMPAN / PERBARUI STOK":productEditorMode==="price"?"SIMPAN / PERBARUI HARGA":"SIMPAN PRODUK";
  hideMsg("productsMsg");
 }
 async function saveProduct(){
  if(!requireRole("warung"))return;
- const name=$("p_name").value.trim();
+ const picked=$("p_name").value;
+ const name=picked==="__new__"?$("p_new_name").value.trim():(products.find(p=>String(p.id)===String(picked))?.product_name||"");
  if(!name)return alert("Nama produk wajib diisi.");
  const stock=Number($("p_stock").value);
  const cost=Number($("p_cost").value);
@@ -1058,8 +1087,8 @@ async function saveProduct(){
  if(!Number.isFinite(stock)||stock<0||!Number.isFinite(cost)||cost<0||!Number.isFinite(profit)||profit<1||profit>100){
   return alert("Isi stok, harga dasar, dan persentase keuntungan 1–100% dengan benar.");
  }
- const id=$("p_id").value;
- if((productEditorMode==="price"||productEditorMode==="stock")&&!id){return alert("Pilih tombol EDIT pada produk yang ingin diperbarui terlebih dahulu.");}
+ const id=$("p_id").value||((picked&&picked!=="__new__")?picked:"");
+ if((productEditorMode==="price"||productEditorMode==="stock")&&!id){return alert("Pilih produk dari daftar terlebih dahulu agar datanya otomatis terisi.");}
  const categoryName=$("p_category").value;
  let categoryId=null;
  try{categoryId=await resolveProductCategoryId(categoryName)}catch(e){return msg("productsMsg","Gagal menyimpan kategori: "+e.message,true)}
