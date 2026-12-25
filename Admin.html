@@ -243,7 +243,8 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </div>
 <div class="warung-actions-grid">
  <button type="button" class="warung-dash-card" onclick="showPage('warungExpensePage')"><strong>🧾 INPUT LAPORAN WARUNG</strong><span>Pemasukan, pengeluaran, dan hutang piutang.</span></button>
- <button type="button" class="warung-dash-card" onclick="openStockEditor()"><strong>📦 UPDATE STOK</strong><span>Tambah atau koreksi jumlah stok produk.</span></button>
+ <button type="button" class="warung-dash-card" onclick="openNewProductForm()"><strong>➕ TAMBAH PRODUK BARU</strong><span>Daftarkan barang atau jajanan baru agar masuk katalog penjualan pelanggan.</span></button>
+ <button type="button" class="warung-dash-card" onclick="openStockEditor()"><strong>📦 UPDATE STOK</strong><span>Tambah atau koreksi jumlah stok produk yang sudah terdaftar.</span></button>
  <button type="button" class="warung-dash-card" onclick="openWarungPriceEditor()"><strong>🏷️ UPDATE HARGA</strong><span>Perbarui harga jual produk Warung Pahala.</span></button>
  <button type="button" class="warung-dash-card" onclick="showPage('reportsPage')"><strong>📊 DAFTAR LAPORAN KEUANGAN TERDAHULU</strong><span>Buka dan periksa laporan keuangan Warung.</span></button>
  <button type="button" class="warung-dash-card" onclick="showPage('accountsPage')"><strong>🏦 EDIT NO. REKENING</strong><span>Periksa dan perbarui rekening Warung.</span></button>
@@ -302,9 +303,9 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <section id="productsPage" class="page panel hidden">
 <h2 id="productsPageTitle">Periksa Stok Warung</h2><div class="stock-page-toolbar"><button class="secondary" type="button" onclick="returnToWarungDashboard()">← KEMBALI KE DASHBOARD</button></div><p id="stockFilterDescription" class="small stock-filter-title">Menampilkan seluruh produk aktif.</p><div id="productsMsg" class="msg hidden"></div>
 <h3 id="productsListHeading">Daftar Produk</h3><div id="productsTable"></div>
-<div id="productFormPanel" class="panel" style="margin-top:16px;background:#f8fbf9;box-shadow:none"><h3 id="productFormTitle">＋ Form Tambah Produk Baru</h3>
-<p class="small">Untuk mendaftarkan barang yang belum ada, pilih “TAMBAH PRODUK BARU”, isi nama dan kategori, lalu tentukan harga dasar serta persentase keuntungan. Harga jual dihitung otomatis. Fitur Update Stok tetap menggunakan sistem lama.</p><div class="formgrid" id="productFormGrid">
-<div class="field"><label>Nama produk *</label><select id="p_name" onchange="onProductPickerChange()"><option value="">Pilih produk dari daftar</option><option value="__new__">＋ TAMBAH PRODUK BARU</option></select><input id="p_new_name" class="hidden" placeholder="Masukkan nama produk baru" style="margin-top:8px"></div>
+<div id="productFormPanel" class="panel" style="margin-top:16px;background:#f8fbf9;box-shadow:none"><h3 id="productFormTitle">Tambah / Perbarui Produk</h3>
+<div class="formgrid" id="productFormGrid">
+<div class="field"><label>Nama produk *</label><select id="p_name" onchange="onProductPickerChange()"><option value="">Pilih produk dari daftar</option><option value="__new__">＋ Tambah produk baru</option></select><input id="p_new_name" class="hidden" placeholder="Masukkan nama produk baru" style="margin-top:8px"></div>
 <div class="field"><label>Kategori</label><select id="p_category">
 <option value="">Pilih kategori</option>
 <option value="Makanan pokok">Makanan pokok</option>
@@ -326,6 +327,189 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div class="toolbar"><button id="saveProductBtn" onclick="saveProduct()">SIMPAN PRODUK</button><button class="secondary" onclick="resetProduct()">BATAL / KOSONGKAN</button></div>
 </div><div class="toolbar"><button class="secondary" onclick="loadProducts()">MUAT ULANG DAFTAR PRODUK</button></div>
 </section>
+
+<section id="categoriesPage" class="page panel hidden"><h2>Kategori Produk</h2><label>Nama kategori</label><input id="cat_name" placeholder="Contoh: Minuman"><button onclick="saveCategory()">SIMPAN KATEGORI</button><div id="categoriesMsg" class="msg hidden"></div><div id="categoriesTable"></div></section>
+
+<section id="accountsPage" class="page panel hidden">
+<h2>Rekening Masjid Saat Ini</h2>
+<p class="small">Daftar seluruh rekening Masjid yang saat ini terdaftar.</p>
+<div class="toolbar"><button type="button" onclick="openNewMosqueAccount()">＋ TAMBAH REKENING MASJID</button></div>
+<h3>Daftar Rekening Masjid</h3><div id="accountsTable"></div>
+<div id="accountFormPanel" class="panel hidden" style="background:#f8fbf9;box-shadow:none">
+<h3 id="accountFormTitle">Tambah Rekening Masjid</h3>
+<input type="hidden" id="fa_id">
+<div class="formgrid">
+<div class="field full"><label>Rekening untuk</label><select id="fa_type"><option value="mosque_infaq">Rekening Masjid / Infaq</option></select></div>
+<div class="field full"><label>Nama bank</label><input id="fa_bank" placeholder="Contoh: IBK, BCA, BRI"></div>
+<div class="field full"><label>Nama rekening / atas nama</label><input id="fa_name" placeholder="Masukkan nama pemilik rekening"></div>
+<div class="field full"><label>Nomor rekening</label><input id="fa_number" inputmode="numeric" placeholder="Masukkan nomor rekening"></div>
+</div>
+<div class="toolbar"><button onclick="saveAccountDetails()">SIMPAN REKENING</button><button class="secondary" onclick="closeAccountForm()">BATAL / KEMBALI</button></div>
+<div id="accountsMsg" class="msg hidden"></div>
+</div>
+</section>
+
+<section id="donationsPage" class="page panel hidden"><h2>Catat Infaq</h2><div class="formgrid"><div><label>Tanggal</label><input id="d_date" type="datetime-local"></div><div><label>Nama pemberi (opsional)</label><input id="d_donor"></div><div><label>Jenis</label><select id="d_type"><option value="infaq">Infaq</option><option value="zakat">Zakat</option><option value="sedekah">Sedekah</option><option value="wakaf">Wakaf</option><option value="other">Lainnya</option></select></div><div><label>Jumlah (₩ Won) *</label><input id="d_amount" type="number" min="1"></div><div><label>Rekening tujuan</label><select id="d_account"></select></div><div><label>Metode pembayaran</label><input id="d_method" placeholder="Tunai / transfer / QRIS"></div><div class="field full"><label>Catatan</label><textarea id="d_notes"></textarea></div></div><button onclick="saveDonation()">SIMPAN INFAQ</button><div id="donationsMsg" class="msg hidden"></div><div id="donationsTable"></div></section>
+
+<section id="mosqueIncomePage" class="page panel hidden"><h2>Pemasukan Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="mi_date" type="date"></div><div><label>Pilih sumber pemasukan *</label><select id="mi_type"><option value="other" data-source="Jamaah">Infaq dari Jamaah</option><option value="warung_transfer" data-source="Warung Pahala">Transfer dari Warung Pahala</option><option value="other" data-source="Lainnya">Pemasukan lainnya</option></select></div><div><label>Jumlah (₩ Won) *</label><input id="mi_amount" type="number" min="1" inputmode="numeric" placeholder="Masukkan nominal"></div><div class="field full"><label>Deskripsi (opsional)</label><textarea id="mi_desc" placeholder="Catatan tambahan jika diperlukan"></textarea></div></div><button onclick="saveMosqueIncome()">SIMPAN PEMASUKAN</button><div id="mosqueIncomeMsg" class="msg hidden"></div><div id="mosqueIncomeTable"></div></section>
+
+<section id="mosqueExpensePage" class="page panel hidden"><h2>Pengeluaran Masjid</h2><div class="formgrid"><div><label>Tanggal</label><input id="me_date" type="date"></div><div><label>Kategori</label><input id="me_cat"></div><div class="field full"><label>Deskripsi *</label><textarea id="me_desc"></textarea></div><div><label>Jumlah (₩ Won) *</label><input id="me_amount" type="number" min="1"></div></div><button onclick="saveMosqueExpense()">SIMPAN PENGELUARAN</button><div id="mosqueExpenseMsg" class="msg hidden"></div><div id="mosqueExpenseTable"></div></section>
+
+<section id="warungExpensePage" class="page panel hidden">
+<h2>Input Pemasukan dan Pengeluaran Warung</h2>
+<p class="small">Catat pemasukan atau pengeluaran melalui satu form. Pilih jenis transaksi; riwayat dan laporan akan diperbarui otomatis.</p>
+<div class="panel" id="warungUnifiedEntry" style="margin:14px 0">
+<h3>Input Transaksi Warung</h3>
+<div class="formgrid">
+ <div><label>Tanggal *</label><input id="wu_date" type="date"></div>
+ <div><label>Jenis *</label><select id="wu_type"><option value="income">Uang Masuk</option><option value="expense">Uang Keluar</option></select></div>
+ <div><label>Nama transaksi *</label><input id="wu_name" maxlength="160" placeholder="Contoh: Penjualan beras / Belanja stok"></div>
+ <div class="field full"><label>Keterangan</label><textarea id="wu_desc" placeholder="Keterangan transaksi"></textarea></div>
+ <div><label>Nominal (₩ Won) *</label><input id="wu_amount" type="number" min="1" inputmode="numeric"></div>
+</div>
+<button type="button" onclick="saveWarungUnifiedTransaction()">SIMPAN TRANSAKSI</button><div id="wu_msg" class="msg hidden"></div>
+</div>
+<div class="panel" style="margin-top:16px">
+<h3>Riwayat Pemasukan Warung Pahala</h3>
+<div id="warungIncomeTable"></div>
+</div>
+<div class="panel" style="margin-top:16px">
+<h3>Riwayat Pengeluaran Warung Pahala</h3>
+<div id="warungExpenseTable"></div>
+</div>
+</div>
+</section>
+
+<section id="reportsPage" class="page panel hidden">
+<section id="warungReportsArchive" class="hidden">
+ <div class="toolbar"><button type="button" class="secondary" onclick="backToPreviousAdminPage('dashboardPage')">← KEMBALI</button></div>
+ <h2>Daftar Laporan Keuangan Warung Terdahulu</h2>
+ <p class="small">Pilih periode laporan yang sudah disimpan. Halaman ini hanya berisi daftar periode, tanpa form input atau laporan bulanan baru.</p>
+ <div id="warungReportHistoryList"><p class="small">Memuat daftar laporan...</p></div>
+ <div id="warungReportReadOnlyDetail" class="hidden"></div>
+</section>
+<div id="mosqueReportChoices" class="hidden">
+<h2>Daftar Laporan Bulan Terdahulu</h2>
+<p class="small">Pilih periode untuk membuka dokumen laporan akhir yang sudah tersimpan.</p>
+<div class="toolbar"><button class="secondary" onclick="openCurrentReport(this)">📝 BUKA LAPORAN BULAN INI</button></div>
+<div id="previousReportsPanel" class="hidden">
+<div class="toolbar"><button class="secondary" onclick="showReportMenu()">← KEMBALI KE PILIHAN</button></div>
+<h3>Daftar Laporan Bulan Terdahulu</h3><p class="small">Pilih periode untuk membuka dokumen laporan akhir.</p>
+<div id="reportHistoryTable"></div><div id="archiveReportDetail" class="hidden"></div>
+</div>
+</div>
+
+<div id="mosqueLedger" class="hidden">
+<div class="toolbar"><button class="secondary" onclick="returnLedgerMenu()">← KEMBALI</button></div>
+<h2>Keuangan Bendahara Masjid</h2>
+<p class="small">Pilih pencatatan yang ingin dilakukan hari ini.</p>
+
+<section class="panel ledger-entry ledger-simple-entry">
+<h3>INPUT PEMASUKAN / PENGELUARAN BARU</h3>
+<div class="small" style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap">No. referensi transaksi: <b id="ledgerNewReference">Otomatis saat disimpan</b></div>
+<input type="hidden" id="simpleLedgerIncomeId"><input type="hidden" id="simpleLedgerExpenseId"><div class="ledger-simple-grid">
+ <div><label for="simpleLedgerDate">Tanggal</label><input id="simpleLedgerDate" type="date"></div>
+ <div><label for="simpleLedgerPayer">Pemberi</label><input id="simpleLedgerPayer" placeholder="Nama pemberi / penerima"></div>
+ <div><label for="simpleLedgerNote">Keterangan</label><input id="simpleLedgerNote" placeholder="Keperluan transaksi"></div>
+ <div><label for="simpleLedgerAmount">Nominal (₩ Won)</label><input id="simpleLedgerAmount" type="number" min="1" inputmode="numeric" placeholder="Nominal"></div>
+ <div><label for="simpleLedgerKind">Jenis</label><select id="simpleLedgerKind"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div>
+</div>
+<div class="toolbar"><button type="button" onclick="saveSimpleLedgerTransaction()">SIMPAN TRANSAKSI</button><button type="button" class="secondary" onclick="resetSimpleLedgerForm()">KOSONGKAN</button></div>
+<div id="simpleLedgerMsg" class="msg hidden"></div>
+</section>
+<section class="panel ledger-simple-lists">
+<h3>TABEL LAPORAN PEMASUKAN BULAN INI</h3><div id="simpleIncomeTable" class="tablewrap"><p class="small">Memuat data...</p></div>
+<h3>TABEL LAPORAN PENGELUARAN BULAN INI</h3><div id="simpleExpenseTable" class="tablewrap"><p class="small">Memuat data...</p></div>
+</section>
+
+<div id="dailyIncomeForm" class="panel ledger-entry hidden"></div>
+<div id="dailyExpenseForm" class="panel ledger-entry hidden"></div>
+
+<div class="panel" style="text-align:center;margin-top:14px">
+<button class="ledger-main-button" type="button" onclick="previewMosqueReport()">🔍 PERIKSA HASIL LAPORAN SEBELUM DICETAK</button>
+<p class="small">Buka dokumen laporan lengkap beserta tanda tangan dan saldo akhir.</p>
+</div>
+<div id="mosqueReportPreview" class="panel hidden">
+ <div class="toolbar" style="justify-content:space-between;align-items:center">
+  <h3 style="margin:0">Pratinjau Laporan sesuai Periode</h3>
+  <button type="button" class="secondary" onclick="returnFromMosqueReportPreview()">← KEMBALI</button>
+ </div>
+ <p class="small" id="mosquePreviewPeriodLabel"></p>
+ <iframe id="mosqueReportFrame" title="Dokumen laporan keuangan masjid" style="width:100%;height:82vh;min-height:720px;border:1px solid #ccd5ce;border-radius:10px;background:#fff"></iframe>
+ <section class="panel" id="mosquePreviewSaveCard" style="margin-top:14px;text-align:center">
+  <button type="button" class="ledger-main-button" id="mosquePreviewSaveBtn" onclick="finalizeMosqueReport()">💾 SIMPAN / TETAPKAN LAPORAN PERIODE INI</button>
+  <p class="small" id="mosquePreviewSaveHint">Setelah hasil laporan diperiksa, tekan tombol ini untuk menyimpan atau memperbarui laporan ke arsip. Perubahan transaksi yang sudah tersimpan otomatis tetap dipertahankan.</p>
+ </section>
+ <section class="panel" id="archiveCorrectionCard" style="margin-top:14px;text-align:center">
+  <button type="button" class="ledger-main-button" onclick="openArchiveCorrection()">✏️ KOREKSI LAPORAN BULAN <span id="archiveCorrectionPeriod">TERPILIH</span></button>
+  <p class="small">Edit atau hapus pemasukan dan pengeluaran pada periode ini.</p>
+ </section>
+ <section class="panel hidden" id="archiveCorrectionPanel" style="margin-top:14px">
+  <div class="toolbar"><button type="button" class="secondary" onclick="closeArchiveCorrection()">← KEMBALI KE LAPORAN</button></div>
+  <h3 id="archiveCorrectionHeading">Koreksi Laporan</h3>
+  <div id="archiveCorrectionEntryHost"></div>
+  <div id="archiveCorrectionTablesHost"></div>
+ </section>
+</div>
+<!-- Elemen kompatibilitas dipertahankan agar fungsi lama yang tidak lagi ditampilkan tetap aman. -->
+<input type="month" id="ledgerPeriod" class="hidden">
+<div id="ledgerTablesPanel" class="hidden"><div id="ledgerTableCards" class="hidden"></div><div id="ledgerIncomePanel" class="hidden"></div><div id="ledgerExpensePanel" class="hidden"></div><div id="ledgerIncomeList"></div><div id="ledgerExpenseList"></div></div>
+
+<h2>Buat Laporan Akhir Bulan</h2>
+<div id="ledgerPreview" class="msg">Pilih periode, lalu periksa hasil laporan sebelum menetapkannya.</div>
+<div class="ledger-table-cards" style="margin:12px 0">
+ <button class="ledger-table-card" type="button" id="finalizeMosqueReportBtn" onclick="finalizeMosqueReport()">📄<br><b>JADIKAN LAPORAN SEBAGAI LAPORAN AKHIR PERIODE INI</b><small>Periode mengikuti bulan laporan yang sedang dipilih.</small></button>
+</div>
+<hr><h2>Pengaturan Penandatangan Laporan</h2>
+<div class="ledger-table-cards" style="margin:12px 0">
+<button class="ledger-table-card" type="button" onclick="openSignerEditor('amir')">✍️<br><b>EDIT NAMA AMIR</b><small>Ubah nama dan tanda tangan Amir Masjid</small></button>
+<button class="ledger-table-card" type="button" onclick="openSignerEditor('treasurer')">✍️<br><b>EDIT NAMA BENDAHARA</b><small>Ubah nama dan tanda tangan Bendahara</small></button>
+</div>
+<div id="signerEditor" class="panel hidden">
+<h3 id="signerEditorTitle">Edit Penandatangan</h3>
+<label for="signerNameInput">Nama penandatangan</label>
+<input id="signerNameInput" type="text" maxlength="100" placeholder="Masukkan nama lengkap">
+<label>Tanda tangan (gambar langsung di area putih)</label>
+<canvas id="signerCanvas" width="900" height="300" style="width:100%;max-width:650px;height:180px;border:1px solid #9aa99f;border-radius:8px;background:#fff;touch-action:none;display:block"></canvas>
+<div class="toolbar">
+<button type="button" class="secondary" onclick="clearSignerCanvas()">HAPUS TANDA TANGAN</button>
+<button type="button" onclick="saveSignerSettings()">SIMPAN NAMA & TANDA TANGAN</button>
+<button type="button" class="secondary" onclick="closeSignerEditor()">BATAL</button>
+</div>
+<p class="small">Tanda tangan Masjid disimpan ke Supabase agar laporan Admin dan Web Pelanggan menggunakan data terbaru yang sama.</p>
+<div id="signerMsg" class="msg hidden"></div>
+</div>
+<div id="mosqueSharePanel" class="hidden"></div>
+<div id="ledgerMsg" class="msg hidden"></div>
+</div>
+</div>
+
+<div id="reportEditor">
+<div class="toolbar" id="mosqueEditorBack"><button class="secondary" onclick="showReportMenu()">← KEMBALI KE PILIHAN LAPORAN</button></div>
+<h2>Laporan Bulanan Warung</h2>
+<p class="small" id="reportHelp">Pilih jenis laporan lalu hitung ulang otomatis. Pemasukan Warung dihitung dari pembayaran yang benar-benar diterima.</p>
+<input type="hidden" id="r_id">
+<div class="formgrid">
+<div><label>Tahun *</label><input id="r_year" type="number" min="2000" max="2100"></div>
+<div><label>Bulan *</label><select id="r_month"><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div>
+<div><label>Jenis laporan</label><select id="r_type" disabled><option value="warung" selected>Warung Pahala</option></select></div>
+<div><label>Judul laporan *</label><input id="r_title" placeholder="Contoh: Laporan Infaq Desember 2026"></div>
+<div class="field full"><label>Ringkasan laporan</label><textarea id="r_summary" placeholder="Tuliskan ringkasan pemasukan, pengeluaran, dan kegiatan bulan ini."></textarea></div>
+<div><label>Saldo awal periode (₩ Won)</label><input id="r_opening" type="number" min="0" step="1" value="0"></div>
+<div><label>Total pemasukan (₩ Won)</label><input id="r_income" type="number" min="0" step="1" value="0"></div>
+<div><label>Total pengeluaran (₩ Won)</label><input id="r_expense" type="number" min="0" step="1" value="0"></div>
+<div><label>Saldo akhir (₩ Won)</label><input id="r_balance" type="number" step="1" value="0"></div>
+<div><label>Status publikasi</label><select id="r_publish"><option value="false">Draft / belum dipublikasikan</option><option value="true">Publikasikan ke website</option></select></div>
+</div>
+<div class="toolbar"><button type="button" class="secondary" onclick="calculateMonthlyReport()">HITUNG ULANG OTOMATIS</button><button id="saveReportBtn" onclick="saveReport()">SIMPAN LAPORAN</button><button class="secondary" onclick="resetReportForm()">KOSONGKAN FORM</button><button class="secondary" onclick="loadReports()">MUAT ULANG DAFTAR</button></div>
+<div class="toolbar" id="mosqueSaveActions"><button onclick="saveReport(false)">SIMPAN PERUBAHAN HARI INI</button><button onclick="finalizeMonthlyReport()">JADIKAN LAPORAN BULANAN</button></div>
+<div id="reportsMsg" class="msg hidden"></div><div id="reportsTable"></div>
+</div>
+</section>
+
+<section id="archivePage" class="page panel hidden"><h2>Arsip Dokumen</h2><p class="small">Unggah dokumen ke bucket <b>financial-documents</b> yang privat. URL file disimpan di arsip. Kebijakan Storage dan RLS harus mengizinkan admin yang berwenang.</p><div class="formgrid"><div><label>Judul dokumen *</label><input id="a_title"></div><div><label>Kategori dokumen</label><input id="a_cat" placeholder="Laporan bulanan / kuitansi"></div><div><label>Tanggal dokumen</label><input id="a_date" type="date"></div><div><label>File *</label><input id="a_file" type="file" accept=".pdf,image/*"></div><div class="field full"><label>Deskripsi</label><textarea id="a_desc"></textarea></div><div><label>Tampilkan untuk publik?</label><select id="a_public"><option value="false">Tidak</option><option value="true">Ya</option></select></div></div><button onclick="uploadArchive()">UNGGAH & SIMPAN ARSIP</button><div id="archiveMsg" class="msg hidden"></div><div id="archiveTable"></div></section>
+
+<section id="profilePage" class="page panel hidden"><h2>Profil Masjid</h2><p class="small">Perubahan profil disimpan ke Supabase dan dapat ditampilkan pada website publik.</p><label>Nama masjid</label><input id="m_name"><label>Deskripsi</label><textarea id="m_desc"></textarea><label>Alamat</label><textarea id="m_address"></textarea><div class="formgrid"><div><label>Nama Amir</label><input id="m_amir"></div><div><label>Nama Wakil Amir</label><input id="m_wakil"></div><div><label>Nomor telepon</label><input id="m_phone"></div></div><button onclick="saveProfile()">SIMPAN PROFIL</button><div id="profileMsg" class="msg hidden"></div></section>
 </section>
 </main>
 
@@ -396,7 +580,7 @@ function readSavedAdminNavigation(){
 }
 function getAdminNavigationState(){
  const page=document.querySelector(".page:not(.hidden)");
- return {mjAdminNavigation:true,userId:currentUser?.id||null,view:window.adminView||null,page:page?.id||null};
+ return {mjAdminNavigation:true,userId:currentUser?.id||null,view:window.adminView||null,page:page?.id||null,productEditorMode,stockFilter};
 }
 function persistAdminNavigation(state){
  try{const key=adminNavKey();if(key)localStorage.setItem(key,JSON.stringify(state))}catch(e){console.warn("Riwayat menu tidak dapat disimpan:",e)}
@@ -410,6 +594,8 @@ function restoreAdminNavigation(state){
  if(!state||state.userId!==currentUser?.id)return;
  restoringAdminNavigation=true;
  try{
+  if(state.productEditorMode)productEditorMode=state.productEditorMode;
+  if(state.stockFilter)stockFilter=state.stockFilter;
   if(state.view==="warung"||state.view==="masjid")chooseAdminView(state.view,state.page||"dashboardPage",true);
   else backToAdminChoice(true);
   persistAdminNavigation(getAdminNavigationState());
@@ -478,7 +664,7 @@ function chooseAdminView(view,restorePage=null,skipHistory=false){
  $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
  $("welcome").textContent=view==="warung"?"Selamat datang, ADMIN WARUNG PAHALA":"Selamat datang, ADMIN BENDAHARA MASJID";$("welcome").classList.toggle("mosque-welcome",view==="masjid");
  $("roleLabel").textContent="";
- $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG PAHALA":"ANDA SEDANG MASUK SEBAGAI ADMIN BENDAHARA MASJID";$("switchDashboardBtn").classList.remove("hidden");$("switchDashboardBtn").textContent="← KEMBALI KE DASHBOARD UTAMA";
+ $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG PAHALA":"ANDA SEDANG MASUK SEBAGAI ADMIN BENDAHARA MASJID";$("switchDashboardBtn").classList.remove("hidden");
  $("app")?.removeAttribute("data-active-admin-page");configureWarungNavigation(view);$("accountsPage").querySelector("h2").textContent=view==="warung"?"Rekening Warung Saat Ini":"Rekening Masjid Saat Ini";$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Daftar Laporan Bulan Terdahulu";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("warungReportsArchive")?.classList.add("hidden");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="warung");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage(restorePage||"dashboardPage",null,true);refreshDashboard();
  if(view==="warung")refreshPendingOrderCount(false);
  if(!skipHistory)recordAdminNavigation(true);
@@ -700,7 +886,7 @@ function goBackFromAdminPage(){
  const openUtility=utilityIds.some(id=>$(id)&&!$(id).classList.contains("hidden"));
  if(openUtility){returnToAdminMenu();return;}
  const openPage=[...document.querySelectorAll(".page")].find(el=>el.id!=="dashboardPage"&&!el.classList.contains("hidden"));
- if(openPage&&window.adminView){showPage("dashboardPage");return;}
+ if(openPage&&window.adminView){backToPreviousAdminPage("dashboardPage");return;}
  returnToAdminMenu();
 }
 function ensureAdminTopBackButtons(){
@@ -716,8 +902,8 @@ function ensureAdminTopBackButtons(){
    const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.textContent="← KEMBALI";btn.onclick=goBackFromAdminPage;bar.appendChild(btn);
   }
  });
- // Tombol header tetap tersedia untuk kembali ke Dashboard Utama (pilihan Admin/Bendahara).
- if(window.adminView){$("switchDashboardBtn")?.classList.remove("hidden");$("switchDashboardBtn").textContent="← KEMBALI KE DASHBOARD UTAMA";}
+ // Tombol kembali header disembunyikan agar tidak muncul tombol kedua.
+ $("switchDashboardBtn")?.classList.add("hidden");
 }
 function showPage(id,button,skipHistory=false){
  ensureAdminTopBackButtons();
@@ -730,11 +916,12 @@ function showPage(id,button,skipHistory=false){
  // Saat memeriksa stok, tampilkan halaman stok secara penuh tanpa kartu ringkasan dashboard.
  $("dashboardSummaryPanel")?.classList.toggle("hidden",id!=="dashboardPage");
  if(id==="productsPage"){
-  $("productsPageTitle").textContent=stockFilter==="low"?"Produk dengan Stok Menipis":stockFilter==="empty"?"Produk Kosong":productEditorMode==="price"?"Update Harga Produk":productEditorMode==="stock"?"Update Stok Produk":"Produk Warung yang Aktif";
-  $("stockFilterDescription").textContent=stockFilter==="low"?"Daftar produk aktif dengan stok menipis.":stockFilter==="empty"?"Daftar produk aktif yang stoknya sudah kosong.":"Daftar produk Warung Pahala sesuai pilihan.";
+  $("productsPageTitle").textContent=productEditorMode==="new"?"Tambah Produk Baru":stockFilter==="low"?"Produk dengan Stok Menipis":stockFilter==="empty"?"Produk Kosong":productEditorMode==="price"?"Update Harga Produk":productEditorMode==="stock"?"Update Stok Produk":"Produk Warung yang Aktif";
+  $("stockFilterDescription").textContent=productEditorMode==="new"?"Daftarkan barang atau jajanan baru untuk dijual. Produk yang berhasil disimpan akan masuk ke katalog pelanggan.":stockFilter==="low"?"Daftar produk aktif dengan stok menipis.":stockFilter==="empty"?"Daftar produk aktif yang stoknya sudah kosong.":"Daftar produk Warung Pahala sesuai pilihan.";
   configureProductEditor();
  }
  if(window.adminView==="warung")$("nav")?.classList.add("hidden");
+ $("switchDashboardBtn")?.classList.toggle("hidden",id!=="dashboardPage");
  if(!skipHistory)recordAdminNavigation(true);
  loadPage(id);
 }
@@ -927,9 +1114,10 @@ async function loadProducts(){
 }
 function populateProductPicker(selectedId=""){
  const sel=$("p_name");if(!sel)return;
- const keepNew=productEditorMode==="all";
- sel.innerHTML='<option value="">Pilih produk dari daftar</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.product_name)}</option>`).join("")+(keepNew?'<option value="__new__">＋ TAMBAH PRODUK BARU</option>':"");
- if(selectedId)sel.value=String(selectedId);
+ const keepNew=productEditorMode==="all"||productEditorMode==="new";
+ sel.innerHTML='<option value="">Pilih produk dari daftar</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.product_name)}</option>`).join("")+(keepNew?'<option value="__new__">＋ Tambah produk baru</option>':"");
+ if(productEditorMode==="new")sel.value="__new__";
+ else if(selectedId)sel.value=String(selectedId);
  const newName=$("p_new_name");if(newName)newName.classList.toggle("hidden",sel.value!=="__new__");
 }
 function onProductPickerChange(){
@@ -978,9 +1166,14 @@ function configureProductEditor(){
   $("productFormTitle").textContent="Form Update Stok Produk";$("saveProductBtn").textContent="SIMPAN / PERBARUI STOK";
  }else{
   [name,category,unit,cost,profit,price,stock,desc,autoStatus].forEach(el=>el?.classList.remove("hidden"));
-  $("productFormTitle").textContent="＋ Form Tambah Produk Baru";$("saveProductBtn").textContent="SIMPAN PRODUK";
+  $("productFormTitle").textContent=productEditorMode==="new"?"Form Pendaftaran Produk Baru":"Form Tambah / Perbarui Produk";
+  $("saveProductBtn").textContent=productEditorMode==="new"?"SIMPAN PRODUK BARU":"SIMPAN PRODUK";
  }
  populateProductPicker($("p_id")?.value||"");
+ if(productEditorMode==="new"){
+  $("p_name").value="__new__";$("p_name").classList.add("hidden");
+  $("p_new_name").classList.remove("hidden");$("p_new_name").placeholder="Masukkan nama barang / jajanan baru";$("p_id").value="";
+ }else{$("p_name").classList.remove("hidden");}
  $("productsListHeading").textContent=stockFilter==="low"?"Daftar Produk dengan Stok Menipis":stockFilter==="empty"?"Daftar Produk Kosong":"Daftar Produk Warung";
 }
 function calculateProductSellingPrice(){
@@ -994,6 +1187,11 @@ function calculateProductSellingPrice(){
  return rounded;
 }
 function openWarungPriceEditor(){stockFilter="all";productEditorMode="price";showPage("productsPage");}
+function openNewProductForm(){
+ if(!requireRole("warung"))return;
+ stockFilter="all";productEditorMode="new";showPage("productsPage");resetProduct();
+ $("p_name").value="__new__";$("p_name").classList.add("hidden");$("p_new_name").classList.remove("hidden");$("p_new_name").focus();
+}
 function openStockEditor(){stockFilter="all";productEditorMode="stock";showPage("productsPage");}
 function openStockFilter(kind){stockFilter=kind==="empty"?"empty":"low";productEditorMode="stock";showPage("productsPage");}
 function openAllStock(button=null){stockFilter="all";productEditorMode="all";showPage("productsPage",button);}
@@ -1011,9 +1209,10 @@ function editProduct(id){
 }
 function resetProduct(){
  ["p_id","p_sell","p_stock","p_cost","p_desc"].forEach(id=>$(id).value="");
- $("p_name").value="";$("p_new_name").value="";$("p_new_name").classList.add("hidden");
+ $("p_name").value=productEditorMode==="new"?"__new__":"";$("p_new_name").value="";
+ $("p_new_name").classList.toggle("hidden",productEditorMode!=="new");
  $("p_unit").value="pcs";$("p_profit").value="";$("p_category").value="";
- $("saveProductBtn").textContent=productEditorMode==="stock"?"SIMPAN / PERBARUI STOK":productEditorMode==="price"?"SIMPAN / PERBARUI HARGA":"SIMPAN PRODUK";
+ $("saveProductBtn").textContent=productEditorMode==="stock"?"SIMPAN / PERBARUI STOK":productEditorMode==="price"?"SIMPAN / PERBARUI HARGA":productEditorMode==="new"?"SIMPAN PRODUK BARU":"SIMPAN PRODUK";
  hideMsg("productsMsg");
 }
 async function saveProduct(){
@@ -2207,6 +2406,9 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser
 </script>
 </body>
 </html>
+
+
+
 
 
 
