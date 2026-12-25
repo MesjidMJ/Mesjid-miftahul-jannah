@@ -993,21 +993,33 @@ async function loadPage(id){
 
 async function loadMosqueDashboardPeriods(preferred=null){
  const sel=$("mosqueMonth");if(!sel)return;
- const oldValue=sel.value;const immediate=preferred||oldValue||new Date().toISOString().slice(0,7);sel.disabled=false;sel.innerHTML=`<option value="${immediate}">${new Date(Number(immediate.slice(0,4)),Number(immediate.slice(5,7))-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})}</option>`;sel.value=immediate;
+ const oldValue=sel.value;
+ const fallback=preferred||oldValue||new Date().toISOString().slice(0,7);
+ const labelFor=v=>{const [y,m]=v.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});};
+ // Isi dropdown langsung agar tidak pernah tertinggal pada tulisan Memuat periode.
+ sel.disabled=false;
+ sel.innerHTML=`<option value="${fallback}">${labelFor(fallback)}</option>`;
+ sel.value=fallback;
  try{
-  const result=await withAdminTimeout(db.from("monthly_reports").select("report_year,report_month").eq("report_type","mosque").order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(120),"Memuat pilihan periode Masjid",12000);
+  const result=await withAdminTimeout(
+   db.from("monthly_reports").select("report_year,report_month").eq("report_type","mosque").order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(120),
+   "Memuat pilihan periode Masjid",10000
+  );
   if(result.error)throw result.error;
-  const rows=result.data||[],unique=[...new Set(rows.map(x=>String(x.report_year)+"-"+String(x.report_month).padStart(2,"0")))];
-  const current=preferred||oldValue||unique[0]||new Date().toISOString().slice(0,7);
+  const rows=result.data||[];
+  const unique=[...new Set(rows.map(x=>String(x.report_year)+"-"+String(x.report_month).padStart(2,"0")))];
+  const current=preferred||oldValue||unique[0]||fallback;
   const options=unique.length?unique:[current];
-  sel.innerHTML=options.map(v=>{const [y,m]=v.split("-").map(Number);const label=new Date(y,m-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});return `<option value="${v}">${label.charAt(0).toUpperCase()+label.slice(1)}</option>`}).join("");
-  sel.value=options.includes(current)?current:options[0];
+  if(!options.includes(current))options.unshift(current);
+  sel.innerHTML=options.map(v=>`<option value="${v}">${labelFor(v)}</option>`).join("");
+  sel.value=current;
   sel.disabled=false;
+  if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="";
  }catch(error){
-  const fallback=preferred||oldValue||new Date().toISOString().slice(0,7);
-  sel.innerHTML=`<option value="${fallback}">${new Date(Number(fallback.slice(0,4)),Number(fallback.slice(5,7))-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})} · data periode belum termuat</option>`;
-  sel.value=fallback;sel.disabled=false;console.error("Gagal memuat periode laporan Masjid:",error);
-  if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="Pilihan periode belum berhasil dimuat: "+(error.message||error);
+  sel.innerHTML=`<option value="${fallback}">${labelFor(fallback)} · periode lokal</option>`;
+  sel.value=fallback;sel.disabled=false;
+  console.error("Gagal memuat periode laporan Masjid:",error);
+  if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="Periode tersimpan belum dapat disinkronkan: "+(error.message||error)+". Pilihan bulan tetap bisa digunakan.";
  }
 }
 
@@ -1926,21 +1938,24 @@ function openLedgerHistory(){
  if(!/^\d{4}$/.test(y)||Number(m)<1||Number(m)>12)return alert("Periode tidak valid.");openLedgerForPeriod(y+"-"+String(m).padStart(2,"0"));
 }
 async function openLedgerForPeriod(period){
- $("mosqueReportChoices").classList.add("hidden");
- $("reportEditor").classList.add("hidden");
- $("mosqueLedger").classList.remove("hidden");
-
+ // Halaman ini memakai form simpleLedger*; jangan memanggil elemen lama
+ // ledgerInDate/ledgerOutDate yang sudah tidak ada di HTML.
+ $("mosqueReportChoices")?.classList.add("hidden");
+ $("reportEditor")?.classList.add("hidden");
+ $("mosqueLedger")?.classList.remove("hidden");
  $("ledgerPeriod").value=period;
- $("ledgerInDate").value=today();
- $("ledgerOutDate").value=today();
-
- $("dailyIncomeForm").classList.add("hidden");
- $("dailyExpenseForm").classList.add("hidden");
- $("ledgerTablesPanel").classList.add("hidden");
-
- resetLedgerIncome();
- resetLedgerExpense();
-
+ if($("simpleLedgerDate"))$("simpleLedgerDate").value=today();
+ if($("simpleLedgerPayer"))$("simpleLedgerPayer").value="";
+ if($("simpleLedgerNote"))$("simpleLedgerNote").value="";
+ if($("simpleLedgerAmount"))$("simpleLedgerAmount").value="";
+ if($("simpleLedgerKind"))$("simpleLedgerKind").value="income";
+ if($("simpleLedgerIncomeId"))$("simpleLedgerIncomeId").value="";
+ if($("simpleLedgerExpenseId"))$("simpleLedgerExpenseId").value="";
+ if($("simpleIncomeTable"))$("simpleIncomeTable").innerHTML='<p class="small">Mengambil data pemasukan...</p>';
+ if($("simpleExpenseTable"))$("simpleExpenseTable").innerHTML='<p class="small">Mengambil data pengeluaran...</p>';
+ $("dailyIncomeForm")?.classList.add("hidden");
+ $("dailyExpenseForm")?.classList.add("hidden");
+ $("ledgerTablesPanel")?.classList.add("hidden");
  await refreshLedger();
 }
 function returnLedgerMenu(){
@@ -1953,14 +1968,14 @@ function returnLedgerMenu(){
 function resetLedgerIncome(){["ledgerInId","ledgerInName","ledgerInAmount"].forEach(id=>$(id).value="");}
 function resetLedgerExpense(){["ledgerOutId","ledgerOutName","ledgerOutAmount"].forEach(id=>$(id).value="");$("ledgerOutType").value="umum";}
 async function refreshLedger(){
- const period=$("ledgerPeriod").value;if(!period)return false;
+ const period=$("ledgerPeriod")?.value;if(!period)return false;
  try{
   const [y,m]=period.split("-").map(Number),from=period+"-01",next=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
   msg("ledgerMsg","Memuat transaksi periode "+period+"...");
   const [a,b]=await withAdminTimeout(Promise.all([
    db.from("mosque_income").select("id,income_number,income_date,source,description,amount,source_type").gte("income_date",from).lt("income_date",next).order("income_date"),
    db.from("mosque_expenses").select("id,expense_date,category,description,amount").gte("expense_date",from).lt("expense_date",next).order("expense_date")
-  ]),"Memuat transaksi bendahara");
+  ]),"Memuat transaksi bendahara",12000);
   if(a.error||b.error)throw new Error(a.error?.message||b.error?.message);
   ledgerIncomeRows=a.data||[];ledgerExpenseRows=b.data||[];
   renderSimpleLedgerTables();
