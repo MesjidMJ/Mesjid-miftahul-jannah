@@ -244,6 +244,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <div class="warung-actions-grid">
  <button type="button" class="warung-dash-card" onclick="showPage('warungExpensePage')"><strong>🧾 INPUT LAPORAN WARUNG</strong><span>Pemasukan, pengeluaran, dan hutang piutang.</span></button>
  <button type="button" class="warung-dash-card" onclick="openNewProductForm()"><strong>➕ TAMBAH PRODUK BARU</strong><span>Daftarkan barang atau jajanan baru agar masuk katalog penjualan pelanggan.</span></button>
+ <button type="button" class="warung-dash-card" onclick="openDeleteProductPage()"><strong>🗑️ HAPUS PRODUK</strong><span>Hentikan penjualan produk yang sudah tidak dijual lagi.</span></button>
  <button type="button" class="warung-dash-card" onclick="openStockEditor()"><strong>📦 UPDATE STOK</strong><span>Tambah atau koreksi jumlah stok produk yang sudah terdaftar.</span></button>
  <button type="button" class="warung-dash-card" onclick="openWarungPriceEditor()"><strong>🏷️ UPDATE HARGA</strong><span>Perbarui harga jual produk Warung Pahala.</span></button>
  <button type="button" class="warung-dash-card" onclick="showPage('reportsPage')"><strong>📊 DAFTAR LAPORAN KEUANGAN TERDAHULU</strong><span>Buka dan periksa laporan keuangan Warung.</span></button>
@@ -916,8 +917,8 @@ function showPage(id,button,skipHistory=false){
  // Saat memeriksa stok, tampilkan halaman stok secara penuh tanpa kartu ringkasan dashboard.
  $("dashboardSummaryPanel")?.classList.toggle("hidden",id!=="dashboardPage");
  if(id==="productsPage"){
-  $("productsPageTitle").textContent=productEditorMode==="new"?"Tambah Produk Baru":stockFilter==="low"?"Produk dengan Stok Menipis":stockFilter==="empty"?"Produk Kosong":productEditorMode==="price"?"Update Harga Produk":productEditorMode==="stock"?"Update Stok Produk":"Produk Warung yang Aktif";
-  $("stockFilterDescription").textContent=productEditorMode==="new"?"Daftarkan barang atau jajanan baru untuk dijual. Produk yang berhasil disimpan akan masuk ke katalog pelanggan.":stockFilter==="low"?"Daftar produk aktif dengan stok menipis.":stockFilter==="empty"?"Daftar produk aktif yang stoknya sudah kosong.":"Daftar produk Warung Pahala sesuai pilihan.";
+  $("productsPageTitle").textContent=productEditorMode==="new"?"Tambah Produk Baru":productEditorMode==="delete"?"Hapus Produk":stockFilter==="low"?"Produk dengan Stok Menipis":stockFilter==="empty"?"Produk Kosong":productEditorMode==="price"?"Update Harga Produk":productEditorMode==="stock"?"Update Stok Produk":"Produk Warung yang Aktif";
+  $("stockFilterDescription").textContent=productEditorMode==="new"?"Daftarkan barang atau jajanan baru untuk dijual. Produk yang berhasil disimpan akan masuk ke katalog pelanggan.":productEditorMode==="delete"?"Pilih produk yang sudah tidak dijual. Produk akan dinonaktifkan dari katalog pelanggan, sementara riwayat transaksi lama tetap tersimpan.":stockFilter==="low"?"Daftar produk aktif dengan stok menipis.":stockFilter==="empty"?"Daftar produk aktif yang stoknya sudah kosong.":"Daftar produk Warung Pahala sesuai pilihan.";
   configureProductEditor();
  }
  if(window.adminView==="warung")$("nav")?.classList.add("hidden");
@@ -1103,7 +1104,7 @@ async function loadProducts(){
  <td>${esc(p.current_stock)}</td>
  <td>${money(p.selling_price)}</td>
  <td>${Number(p.current_stock||0)<=0?"Aktif stok habis":Number(p.current_stock||0)<=10?"Aktif terbatas · menipis":"Aktif banyak"}</td>
- <td><button class="secondary" onclick="editProduct('${esc(p.id)}')">EDIT</button></td>
+ <td>${productEditorMode==="delete"?`<button class="danger" type="button" onclick="deactivateProduct('${esc(p.id)}')">HAPUS DARI DAFTAR JUAL</button>`:`<button class="secondary" onclick="editProduct('${esc(p.id)}')">EDIT</button>`}</td>
  </tr>`).join("")+
  '</tbody></table></div>';
 
@@ -1156,7 +1157,11 @@ function configureProductEditor(){
  const stock=grid.querySelector('#p_stock')?.closest('.field');
  const desc=grid.querySelector('#p_desc')?.closest('.field');
  const autoStatus=grid.querySelector('#productAutoStatus')?.closest('.field');
- if(productEditorMode==="price"){
+ const formPanel=$("productFormPanel");
+ if(formPanel)formPanel.classList.toggle("hidden",productEditorMode==="delete");
+ if(productEditorMode==="delete"){
+  if($("productsListHeading"))$("productsListHeading").textContent="Pilih Produk yang Tidak Dijual Lagi";
+ }else if(productEditorMode==="price"){
   [category,unit,stock,desc,autoStatus].forEach(el=>el?.classList.add("hidden"));
   [name,cost,profit,price].forEach(el=>el?.classList.remove("hidden"));
   $("productFormTitle").textContent="Form Update Harga Produk";$("saveProductBtn").textContent="SIMPAN / PERBARUI HARGA";
@@ -1195,6 +1200,18 @@ function openNewProductForm(){
 function openStockEditor(){stockFilter="all";productEditorMode="stock";showPage("productsPage");}
 function openStockFilter(kind){stockFilter=kind==="empty"?"empty":"low";productEditorMode="stock";showPage("productsPage");}
 function openAllStock(button=null){stockFilter="all";productEditorMode="all";showPage("productsPage",button);}
+function openDeleteProductPage(){if(!requireRole("warung"))return;stockFilter="all";productEditorMode="delete";showPage("productsPage");}
+async function deactivateProduct(id){
+ if(!requireRole("warung"))return;
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return alert("Produk tidak ditemukan.");
+ const ok=confirm(`Nonaktifkan produk "${p.product_name}" dari katalog penjualan? Produk tidak akan tampil untuk pelanggan, tetapi riwayat pesanan dan transaksi lama tetap dipertahankan.`);
+ if(!ok)return;
+ const {error}=await db.from("products").update({is_active:false}).eq("id",id);
+ if(error){msg("productsMsg","Gagal menghapus dari daftar jual: "+error.message,true);return;}
+ msg("productsMsg",`Produk "${p.product_name}" berhasil dinonaktifkan dari daftar jual. Riwayat lama tetap aman.`);
+ await loadProducts();await refreshDashboard();
+}
 function returnToWarungDashboard(){stockFilter="all";productEditorMode="all";showPage("dashboardPage");}
 function editProduct(id){
  const p=products.find(x=>String(x.id)===String(id));
