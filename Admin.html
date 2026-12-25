@@ -145,6 +145,15 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <button style="width:100%;margin-top:12px" onclick="login()">MASUK</button><div id="loginMsg" class="msg hidden"></div>
 </section>
 
+<section id="passwordRecoveryPanel" class="panel hidden" style="max-width:440px;margin:35px auto">
+<h2>Buat Password Baru</h2>
+<p class="small">Tautan pemulihan berhasil dibuka. Masukkan password baru untuk akun Admin Masjid.</p>
+<label>Password baru</label><input id="newAdminPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter">
+<label>Ulangi password baru</label><input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Ulangi password baru">
+<button id="saveNewAdminPasswordBtn" style="width:100%;margin-top:12px" onclick="saveRecoveredAdminPassword()">SIMPAN PASSWORD BARU</button>
+<div id="passwordRecoveryMsg" class="msg hidden"></div>
+</section>
+
 <section id="app" class="hidden">
 <section id="adminChoice" class="panel">
 <h2>Pilih Halaman Admin</h2>
@@ -507,6 +516,41 @@ const SUPABASE_URL="https://gmyivyiovgmrwktbsvfe.supabase.co";
 const SUPABASE_KEY="sb_publishable_IlKZNNNr-Wg8rkxSMnLPww_-6wt6fGR";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
+let recoverySessionReady=false;
+function showPasswordRecovery(message="") {
+ $("loginPanel").classList.add("hidden");$("app").classList.add("hidden");$("passwordRecoveryPanel").classList.remove("hidden");
+ if(message){$("passwordRecoveryMsg").textContent=message;$("passwordRecoveryMsg").classList.remove("hidden");}
+}
+async function saveRecoveredAdminPassword(){
+ const password=$("newAdminPassword").value,confirm=$("confirmAdminPassword").value,button=$("saveNewAdminPasswordBtn");
+ if(password.length<8){msg("passwordRecoveryMsg","Password minimal 8 karakter.",true);return}
+ if(password!==confirm){msg("passwordRecoveryMsg","Konfirmasi password tidak sama.",true);return}
+ setBusy(button,true);
+ try{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){msg("passwordRecoveryMsg","Sesi pemulihan tidak ditemukan atau tautan sudah kedaluwarsa. Kirim ulang email pemulihan.",true);return}
+  const {error}=await db.auth.updateUser({password});
+  if(error)throw error;
+  await db.auth.signOut();
+  $("passwordRecoveryPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");
+  $("email").value="mesjidmj@gmail.com";$("password").value="";
+  msg("loginMsg","Password berhasil diperbarui. Silakan login menggunakan email baru dan password yang baru dibuat.");
+ }catch(e){msg("passwordRecoveryMsg","Gagal menyimpan password: "+(e.message||e),true)}
+ finally{setBusy(button,false)}
+}
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){recoverySessionReady=!!session;showPasswordRecovery(session?"":"Sesi pemulihan tidak tersedia. Silakan minta tautan baru.")}
+});
+window.addEventListener("load",async()=>{
+ const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+ const query=new URLSearchParams(location.search);
+ if(hash.get("type")==="recovery"||query.get("type")==="recovery"){
+  showPasswordRecovery("Memverifikasi tautan pemulihan...");
+  const {data:{session}}=await db.auth.getSession();
+  if(session){recoverySessionReady=true;showPasswordRecovery()}
+  else msg("passwordRecoveryMsg","Tautan pemulihan tidak valid atau kedaluwarsa. Kirim ulang email pemulihan.",true);
+ }
+});
 let currentUser=null,currentAdmin=null,accounts=[],products=[],categories=[],stockFilter="all",productEditorMode="all";
 
 // HISTORI NAVIGASI ADMIN MJ: menyimpan menu terakhir per akun admin.
