@@ -123,7 +123,8 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 .warung-actions-grid .warung-dash-card{min-height:100px}
 @media(max-width:420px){.warung-top-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.warung-stats-grid{gap:6px}.warung-dash-card{padding:10px;border-radius:13px}.warung-dash-card strong{font-size:13px}.warung-dash-card span,.warung-dash-card small{font-size:11px}.warung-dash-card.stat-card strong{font-size:23px}.warung-balance-card{padding:9px}}
 
-.order-admin-card{padding:12px;margin:10px 0}.order-admin-card h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}.handled-orders{margin-top:22px;padding-top:14px;border-top:1px solid var(--line,#dbe4de)}.handled-order-row{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-bottom:1px solid #e1e8e3;font-size:12px;line-height:1.25}.handled-order-row b,.handled-order-row span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#adminChoice .grid>button{font-size:clamp(13px,3.2vw,16px)!important;line-height:1.22;overflow-wrap:anywhere;word-break:normal}</style>
+.order-admin-card{padding:12px;margin:10px 0}.order-admin-card h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}.handled-orders{margin-top:22px;padding-top:14px;border-top:1px solid var(--line,#dbe4de)}.handled-order-row{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-bottom:1px solid #e1e8e3;font-size:12px;line-height:1.25}.handled-order-row b,.handled-order-row span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#adminChoice .grid>button{font-size:clamp(13px,3.2vw,16px)!important;line-height:1.22;overflow-wrap:anywhere;word-break:normal}.product-management-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left}.product-management-card>strong{font-size:15px}.product-management-card>span{font-size:12px;color:var(--muted);line-height:1.4}.product-management-actions{display:flex;gap:8px;flex-wrap:wrap;width:100%}.product-management-actions button{flex:1 1 145px;min-height:40px;font-size:12px;padding:9px 10px}.mosque-period-picker select{width:160px;max-width:55vw;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;pointer-events:auto;position:relative;z-index:2}
+</style>
 
 <style>
 .admin-bottom-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:22px;padding-top:16px;border-top:1px solid #ddd}.admin-bottom-menu button,.admin-quick-menu button{min-height:62px;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.admin-quick-menu .customer-check-card{display:flex;flex-direction:column;gap:6px}.admin-quick-menu .customer-check-card span{font-size:12px;font-weight:400}.admin-bottom-menu button{font-size:13px}
@@ -243,8 +244,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </div>
 <div class="warung-actions-grid">
  <button type="button" class="warung-dash-card" onclick="showPage('warungExpensePage')"><strong>🧾 INPUT LAPORAN WARUNG</strong><span>Pemasukan, pengeluaran, dan hutang piutang.</span></button>
- <button type="button" class="warung-dash-card" onclick="openNewProductForm()"><strong>➕ TAMBAH PRODUK BARU</strong><span>Daftarkan barang atau jajanan baru agar masuk katalog penjualan pelanggan.</span></button>
- <button type="button" class="warung-dash-card" onclick="openDeleteProductPage()"><strong>🗑️ HAPUS PRODUK</strong><span>Hentikan penjualan produk yang sudah tidak dijual lagi.</span></button>
+ <div class="warung-dash-card product-management-card"><strong>📦 KELOLA PRODUK WARUNG</strong><span>Tambah produk baru atau hentikan penjualan produk yang sudah tidak dijual.</span><div class="product-management-actions"><button type="button" class="secondary" onclick="openNewProductForm()">➕ TAMBAH PRODUK BARU</button><button type="button" class="danger" onclick="openDeleteProductPage()">🗑️ HAPUS PRODUK</button></div></div>
  <button type="button" class="warung-dash-card" onclick="openStockEditor()"><strong>📦 UPDATE STOK</strong><span>Tambah atau koreksi jumlah stok produk yang sudah terdaftar.</span></button>
  <button type="button" class="warung-dash-card" onclick="openWarungPriceEditor()"><strong>🏷️ UPDATE HARGA</strong><span>Perbarui harga jual produk Warung Pahala.</span></button>
  <button type="button" class="warung-dash-card" onclick="showPage('reportsPage')"><strong>📊 DAFTAR LAPORAN KEUANGAN TERDAHULU</strong><span>Buka dan periksa laporan keuangan Warung.</span></button>
@@ -378,6 +378,24 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <h3>Riwayat Pengeluaran Warung Pahala</h3>
 <div id="warungExpenseTable"></div>
 </div>
+<section class="panel" id="warungFinancialReportBuilder" style="margin-top:18px">
+ <h3>📊 LAPORAN KEUANGAN WARUNG PAHALA</h3>
+ <p class="small">Pilih periode, buat laporan, periksa tabel pemasukan dan pengeluaran, lalu simpan sebagai laporan keuangan resmi Warung Pahala. Laporan terdahulu tetap tersimpan di menu arsip laporan.</p>
+ <div class="formgrid"><div><label for="warungReportMonth">Periode laporan</label><input id="warungReportMonth" type="month"></div></div>
+ <div class="toolbar"><button type="button" onclick="buildWarungMonthlyReport()">🔍 BUAT / PERIKSA TABEL LAPORAN</button><button type="button" class="secondary" onclick="openWarungReportCorrection('income')">EDIT TABEL PEMASUKAN</button><button type="button" class="secondary" onclick="openWarungReportCorrection('expense')">EDIT TABEL PENGELUARAN</button></div>
+ <div id="warungReportMsg" class="msg hidden"></div>
+ <div id="warungReportPreview" class="panel hidden" style="margin-top:14px">
+  <h3>Pratinjau Laporan Keuangan Warung</h3>
+  <p class="small">Periksa seluruh angka dan tabel di bawah ini sebelum menetapkan laporan.</p>
+  <iframe id="warungReportFrame" title="Pratinjau Laporan Keuangan Warung" style="width:100%;height:78vh;min-height:650px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+  <div class="toolbar"><button type="button" id="warungReportSaveBtn" onclick="saveWarungMonthlyReport()">💾 SIMPAN / TETAPKAN LAPORAN PERIODE INI</button></div>
+ </div>
+ <div id="warungReportCorrectionPanel" class="panel hidden" style="margin-top:14px">
+  <div class="toolbar"><h3 id="warungReportCorrectionTitle">Koreksi transaksi laporan</h3><button type="button" class="secondary" onclick="closeWarungReportCorrection()">TUTUP KOREKSI</button></div>
+  <p class="small">Perubahan atau penghapusan transaksi akan memengaruhi laporan periode yang sedang dipilih. Periksa ulang tabel sebelum menyimpan laporan.</p>
+  <div id="warungReportCorrectionList"></div>
+ </div>
+</section>
 </div>
 </section>
 
@@ -589,7 +607,12 @@ function persistAdminNavigation(state){
 function recordAdminNavigation(push=true){
  if(restoringAdminNavigation||!currentUser)return;
  const state=getAdminNavigationState();persistAdminNavigation(state);
- if(push)history.pushState(state,"",location.href);else history.replaceState(state,"",location.href);
+ // Satu state untuk setiap halaman internal; refresh membaca state terakhir dari localStorage.
+ if(push){
+  const prior=history.state;
+  if(prior?.mjAdminNavigation===true&&prior.userId===currentUser.id&&prior.page===state.page&&prior.view===state.view)history.replaceState(state,"",location.href);
+  else history.pushState(state,"",location.href);
+ }else history.replaceState(state,"",location.href);
 }
 function restoreAdminNavigation(state){
  if(!state||state.userId!==currentUser?.id)return;
@@ -603,9 +626,14 @@ function restoreAdminNavigation(state){
  }finally{restoringAdminNavigation=false}
 }
 function backToPreviousAdminPage(fallback="dashboardPage"){
- // Gunakan entri riwayat internal sebelumnya; popstate akan memulihkan view dan halaman.
- if(currentUser&&history.state?.mjAdminNavigation===true&&history.state.userId===currentUser.id&&history.length>1){history.back();return;}
- showPage(fallback);
+ const key=adminNavKey();let stack=[];
+ try{stack=JSON.parse(sessionStorage.getItem((key||"")+":stack")||"[]")}catch(e){stack=[]}
+ const current=document.querySelector(".page:not(.hidden)")?.id;
+ while(stack.length&&stack[stack.length-1]===current)stack.pop();
+ const previous=stack.pop()||fallback;
+ try{sessionStorage.setItem((key||"")+":stack",JSON.stringify(stack))}catch(e){}
+ showPage(previous,null,true);
+ recordAdminNavigation(false);
 }
 const money=n=>"₩"+Number(n||0).toLocaleString("ko-KR");
 const today=()=>new Date().toLocaleDateString("en-CA");
@@ -637,10 +665,12 @@ async function verifyAdmin(user){
  // Pulihkan menu terakhir setelah sesi Supabase dan data awal siap.
  const saved=readSavedAdminNavigation();
  let navState=history.state;
- if(!navState||navState.mjAdminNavigation!==true||navState.userId!==currentUser.id){
+ if(saved&&saved.userId===currentUser.id&&saved.view){
+  navState=saved;
+  history.replaceState(navState,"",location.href);
+ }else if(!navState||navState.mjAdminNavigation!==true||navState.userId!==currentUser.id){
   navState={mjAdminNavigation:true,userId:currentUser.id,view:null,page:null};
   history.replaceState(navState,"",location.href);
-  if(saved&&saved.userId===currentUser.id){navState=saved;history.pushState(navState,"",location.href)}
  }
  if(navState&&navState.mjAdminNavigation===true&&navState.userId===currentUser.id){
   if(navState.view)restoreAdminNavigation(navState);
@@ -684,7 +714,7 @@ function configureWarungNavigation(view){
  });
 }
 
-function backToAdminChoice(skipHistory=false){window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("contactAdmin").classList.remove("hidden");$("feedbackAdmin").classList.remove("hidden");$("complaintsAdmin").classList.add("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");if(!skipHistory)recordAdminNavigation(true)}
+function backToAdminChoice(skipHistory=false){const key=adminNavKey();try{if(key)sessionStorage.removeItem(key+":stack")}catch(e){}window.adminView=null;$("adminWorkspace").classList.add("hidden");$("nav").classList.add("hidden");$("adminChoice").classList.remove("hidden");$("announcementAdmin").classList.remove("hidden");$("contactAdmin").classList.remove("hidden");$("feedbackAdmin").classList.remove("hidden");$("complaintsAdmin").classList.add("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");if(!skipHistory)recordAdminNavigation(true)}
 async function logout(){const key=adminNavKey();await db.auth.signOut();if(key){try{localStorage.removeItem(key)}catch(e){}}currentUser=null;currentAdmin=null;window.adminView=null;$("app").classList.add("hidden");$("headerActions").classList.add("hidden");$("loginPanel").classList.remove("hidden");history.replaceState(null,"",location.href)}
 
 async function openCustomerOrders(){
@@ -909,8 +939,16 @@ function ensureAdminTopBackButtons(){
 function showPage(id,button,skipHistory=false){
  ensureAdminTopBackButtons();
  const target=$(id);if(!target)return;
+ const current=document.querySelector(".page:not(.hidden)")?.id;
+ if(!skipHistory&&current&&current!==id&&current!=="dashboardPage"){
+  const key=adminNavKey();try{const stack=JSON.parse(sessionStorage.getItem((key||"")+":stack")||"[]");stack.push(current);sessionStorage.setItem((key||"")+":stack",JSON.stringify(stack.slice(-30)))}catch(e){}
+ }
  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));target.classList.remove("hidden");
- if(window.adminView==="warung"){ $("reportEditor")?.classList.add("hidden"); if(id!=="reportsPage")$("warungReportsArchive")?.classList.add("hidden"); }
+ if(window.adminView==="warung"){
+  $("reportEditor")?.classList.add("hidden");
+  if(id!=="reportsPage")$("warungReportsArchive")?.classList.add("hidden");
+  if(id==="reportsPage"){$("warungReportsArchive")?.classList.remove("hidden");$("warungReportHistoryList")?.classList.remove("hidden");$("warungReportReadOnlyDetail")?.classList.add("hidden");}
+ }
  $("app")?.setAttribute("data-active-admin-page",id);
  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
  if(button)button.classList.add("active");else document.querySelector(`#nav button[data-page="${id}"]`)?.classList.add("active");
@@ -924,6 +962,7 @@ function showPage(id,button,skipHistory=false){
  if(window.adminView==="warung")$("nav")?.classList.add("hidden");
  $("switchDashboardBtn")?.classList.toggle("hidden",id!=="dashboardPage");
  if(!skipHistory)recordAdminNavigation(true);
+ window.scrollTo({top:0,behavior:"auto"});
  loadPage(id);
 }
 async function loadInitial(){renderAdminBottomMenus();await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();if($("wi_date"))$("wi_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if(window.adminView==="warung")await refreshWarungBalance();if($("warungReportMonth"))$("warungReportMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){await loadMosqueDashboardPeriods();await refreshDashboard()}}
@@ -934,22 +973,35 @@ async function loadPage(id){
  if(id==="donationsPage"){if(!requireRole("finance"))return;await loadDonations()}
  if(id==="mosqueIncomePage"){if(!requireRole("finance"))return;await loadMosqueIncome()}
  if(id==="mosqueExpensePage"){if(!requireRole("finance"))return;await loadMosqueExpenses()}
- if(id==="warungExpensePage"){if(!requireRole("warung"))return;await loadWarungExpenses();await loadWarungIncomes();await loadWarungDebts()}
- if(id==="reportsPage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;if(window.adminView==="masjid"){ $("warungReportsArchive")?.classList.add("hidden"); showReportMenu(); }else{ $("mosqueReportChoices")?.classList.add("hidden"); $("mosqueLedger")?.classList.add("hidden"); $("reportEditor")?.classList.add("hidden"); $("warungReportsArchive")?.classList.remove("hidden"); $("warungReportReadOnlyDetail")?.classList.add("hidden"); await loadReports(); }}
+ if(id==="warungExpensePage"){if(!requireRole("warung"))return;if($("warungReportMonth")&&!$("warungReportMonth").value)$("warungReportMonth").value=new Date().toISOString().slice(0,7);await loadWarungExpenses();await loadWarungIncomes();await loadWarungDebts()}
+ if(id==="reportsPage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;if(window.adminView==="masjid"){ $("warungReportsArchive")?.classList.add("hidden"); showReportMenu(); }else{ $("mosqueReportChoices")?.classList.add("hidden"); $("mosqueLedger")?.classList.add("hidden"); $("reportEditor")?.classList.add("hidden"); $("warungReportsArchive")?.classList.remove("hidden"); $("warungReportHistoryList")?.classList.remove("hidden"); $("warungReportReadOnlyDetail")?.classList.add("hidden"); await loadReports(); window.scrollTo({top:0,behavior:"auto"}); }}
  if(id==="archivePage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;await loadArchive()}
  if(id==="profilePage"){await loadProfile()}
 }
 
 async function loadMosqueDashboardPeriods(preferred=null){
  const sel=$("mosqueMonth");if(!sel)return;
- const {data,error}=await db.from("monthly_reports").select("report_year,report_month").eq("report_type","mosque").order("report_year",{ascending:false}).order("report_month",{ascending:false});
- if(error){sel.innerHTML='<option value="">Gagal memuat periode</option>';console.error("Gagal memuat periode laporan Masjid",error);return;}
- const rows=data||[],unique=[...new Set(rows.map(x=>String(x.report_year)+"-"+String(x.report_month).padStart(2,"0")))];
- const current=preferred||sel.value||unique[0]||new Date().toISOString().slice(0,7);
- sel.innerHTML=unique.length?unique.map(v=>{const [y,m]=v.split("-").map(Number);const label=new Date(y,m-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});return `<option value="${v}">${label.charAt(0).toUpperCase()+label.slice(1)}</option>`}).join(""):`<option value="${current}">${new Date(Number(current.slice(0,4)),Number(current.slice(5,7))-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})}</option>`;
- if([...sel.options].some(o=>o.value===current))sel.value=current;else sel.selectedIndex=0;
+ const oldValue=sel.value;sel.disabled=true;sel.innerHTML='<option value="">Memuat periode...</option>';
+ try{
+  const result=await withAdminTimeout(db.from("monthly_reports").select("report_year,report_month").eq("report_type","mosque").order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(120),"Memuat pilihan periode Masjid",12000);
+  if(result.error)throw result.error;
+  const rows=result.data||[],unique=[...new Set(rows.map(x=>String(x.report_year)+"-"+String(x.report_month).padStart(2,"0")))];
+  const current=preferred||oldValue||unique[0]||new Date().toISOString().slice(0,7);
+  const options=unique.length?unique:[current];
+  sel.innerHTML=options.map(v=>{const [y,m]=v.split("-").map(Number);const label=new Date(y,m-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});return `<option value="${v}">${label.charAt(0).toUpperCase()+label.slice(1)}</option>`}).join("");
+  sel.value=options.includes(current)?current:options[0];
+  sel.disabled=false;
+ }catch(error){
+  const fallback=preferred||oldValue||new Date().toISOString().slice(0,7);
+  sel.innerHTML=`<option value="${fallback}">${new Date(Number(fallback.slice(0,4)),Number(fallback.slice(5,7))-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})} · data periode belum termuat</option>`;
+  sel.value=fallback;sel.disabled=false;console.error("Gagal memuat periode laporan Masjid:",error);
+  if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="Pilihan periode belum berhasil dimuat: "+(error.message||error);
+ }
 }
+
+let mosqueDashboardRefreshToken=0;
 async function refreshDashboard(){
+ const refreshToken=++mosqueDashboardRefreshToken;
  const [p]=await Promise.all([db.from("products").select("id,current_stock,minimum_stock,is_active")]);
  const active=(p.data||[]).filter(x=>x.is_active),empty=active.filter(x=>Number(x.current_stock||0)<=0),low=active.filter(x=>Number(x.current_stock||0)>0&&Number(x.current_stock||0)<=10);
  if($("statProducts"))$("statProducts").textContent=p.error?"—":active.length;
@@ -961,6 +1013,7 @@ async function refreshDashboard(){
  else if(latest.data){if($("statInfaq"))$("statInfaq").textContent=money(latest.data.closing_balance);}
  else {if($("statInfaq"))$("statInfaq").textContent="Laporan belum tersedia";}
  const selected=$("mosqueMonth")?.value;
+ if(refreshToken!==mosqueDashboardRefreshToken)return;
  if(selected){
   const [yy,mm]=selected.split("-").map(Number);
   const monthName=new Date(yy,mm-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
@@ -974,6 +1027,7 @@ async function refreshDashboard(){
    db.from("mosque_expenses").select("amount").gte("expense_date",from).lt("expense_date",next),
    db.from("monthly_reports").select("summary,total_income,total_expense,closing_balance").eq("report_type","mosque").eq("report_year",py).eq("report_month",pm).order("published_at",{ascending:false}).limit(1).maybeSingle()
   ]);
+  if(refreshToken!==mosqueDashboardRefreshToken)return;
   if(incomeRows.error||expenseRows.error||previousReport.error){
    $("statMosqueBefore").textContent="—";
    $("mosqueDashMsg").textContent="Gagal menghitung saldo periode: "+(incomeRows.error?.message||expenseRows.error?.message||previousReport.error?.message);
@@ -982,7 +1036,7 @@ async function refreshDashboard(){
    let opening=0;
    if(previous){
     const previousSummary=String(previous.summary||"");
-    const previousOpeningMatch=previousSummary.match(/\\[SALDO_AWAL=(\\d+(?:\\.\\d+)?)\\]/);
+    const previousOpeningMatch=previousSummary.match(/\[SALDO_AWAL=(\d+(?:\.\d+)?)\]/);
     opening=previousOpeningMatch?Number(previousOpeningMatch[1])+Number(previous.total_income||0)-Number(previous.total_expense||0):Number(previous.closing_balance||0);
    }
    const income=(incomeRows.data||[]).reduce((sum,row)=>sum+Number(row.amount||0),0);
@@ -1385,7 +1439,8 @@ async function saveWarungUnifiedTransaction(){
  await loadWarungIncomes();await loadWarungExpenses();await refreshDashboard();
 }
 async function openWarungReportCorrection(type){
- const p=window.warungReportPeriod;if(!p)return msg("warungReportMsg","Buat pratinjau laporan terlebih dahulu.",true);
+ if(!window.warungReportPeriod||window.warungReportPeriod.year+"-"+String(window.warungReportPeriod.month).padStart(2,"0")!==$("warungReportMonth").value){await buildWarungMonthlyReport();if(!window.warungReportPeriod)return;}
+ const p=window.warungReportPeriod;
  const isIncome=type==="income",from=`${p.year}-${String(p.month).padStart(2,"0")}-01`,to=new Date(Date.UTC(p.year,p.month,1)).toISOString().slice(0,10);
  const q=isIncome?db.from("warung_incomes").select("id,income_date,source,description,amount").gte("income_date",from).lt("income_date",to).order("income_date"):db.from("warung_expenses").select("id,expense_date,category,description,amount").gte("expense_date",from).lt("expense_date",to).order("expense_date");
  const {data,error}=await q;if(error)return msg("warungReportMsg","Gagal memuat daftar koreksi: "+error.message,true);
