@@ -142,7 +142,9 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <h2>Login Admin</h2><p class="small">Masuk menggunakan akun admin yang sudah terdaftar di Supabase.</p>
 <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Email admin">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
-<button style="width:100%;margin-top:12px" onclick="login()">MASUK</button><div id="loginMsg" class="msg hidden"></div>
+<button style="width:100%;margin-top:12px" onclick="login()">MASUK</button>
+<p style="text-align:center;margin:12px 0 0"><button type="button" class="secondary" style="background:transparent;color:var(--green);padding:6px 8px;text-decoration:underline" onclick="sendAdminPasswordRecovery()">LUPA PASSWORD?</button></p>
+<div id="loginMsg" class="msg hidden"></div>
 </section>
 
 <section id="passwordRecoveryPanel" class="panel hidden" style="max-width:440px;margin:35px auto">
@@ -520,6 +522,21 @@ let recoverySessionReady=false;
 function showPasswordRecovery(message="") {
  $("loginPanel").classList.add("hidden");$("app").classList.add("hidden");$("passwordRecoveryPanel").classList.remove("hidden");
  if(message){$("passwordRecoveryMsg").textContent=message;$("passwordRecoveryMsg").classList.remove("hidden");}
+}
+async function sendAdminPasswordRecovery(){
+ const email=$("email").value.trim(),button=document.querySelector('#loginPanel button[onclick="sendAdminPasswordRecovery()"]');
+ if(!email){msg("loginMsg","Masukkan email akun admin terlebih dahulu.",true);$("email").focus();return}
+ setBusy(button,true);
+ try{
+  const redirectTo=location.origin+location.pathname;
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)throw error;
+  msg("loginMsg","Email pemulihan telah dikirim ke "+email+". Buka email tersebut, lalu ikuti tautannya untuk membuat password baru. Periksa folder Spam jika belum terlihat.");
+ }catch(e){
+  msg("loginMsg","Gagal mengirim email pemulihan: "+(e.message||e),true);
+ }finally{
+  setBusy(button,false);
+ }
 }
 async function saveRecoveredAdminPassword(){
  const password=$("newAdminPassword").value,confirm=$("confirmAdminPassword").value,button=$("saveNewAdminPasswordBtn");
@@ -2334,6 +2351,8 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser
 </script>
 </body>
 </html>
+
+
 
 
 
