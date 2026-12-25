@@ -136,7 +136,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 </style>
 </head>
 <body>
-<header><h1>MASJID MIFTAHUL JANNAH · ADMIN</h1><div id="headerActions" class="hidden"><span id="adminModeLabel"></span><button id="switchDashboardBtn" class="secondary hidden" onclick="backToAdminChoice()">← KEMBALI</button><button id="logoutBtn" class="secondary" onclick="logout()">LOGOUT</button></div></header>
+<header><h1>MASJID MIFTAHUL JANNAH · ADMIN</h1><div id="headerActions" class="hidden"><span id="adminModeLabel"></span><button id="switchDashboardBtn" class="secondary hidden" onclick="backToAdminChoice()">← KEMBALI KE DASHBOARD UTAMA</button><button id="logoutBtn" class="secondary" onclick="logout()">LOGOUT</button></div></header>
 <main>
 <section id="loginPanel" class="panel" style="max-width:440px;margin:35px auto">
 <h2>Login Admin</h2><p class="small">Masuk menggunakan akun admin yang sudah terdaftar di Supabase.</p>
@@ -325,6 +325,19 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 <input type="hidden" id="p_id">
 <div class="toolbar"><button id="saveProductBtn" onclick="saveProduct()">SIMPAN PRODUK</button><button class="secondary" onclick="resetProduct()">BATAL / KOSONGKAN</button></div>
 </div><div class="toolbar"><button class="secondary" onclick="loadProducts()">MUAT ULANG DAFTAR PRODUK</button></div>
+<div id="addStockPanel" class="panel" style="margin-top:16px;background:#f8fbf9;box-shadow:none">
+ <h3>➕ Form Tambah Stok</h3>
+ <p class="small">Pilih produk yang sudah terdaftar. Jumlah stok baru akan ditambahkan ke stok saat ini, bukan menggantikannya. Harga dasar dan persentase keuntungan menggunakan pengaturan yang sama seperti Update Harga.</p>
+ <div class="formgrid">
+  <div class="field full"><label>Pilih produk *</label><select id="addStockProduct" onchange="loadAddStockProduct()"><option value="">Pilih produk dari daftar</option></select></div>
+  <div class="field"><label>Stok yang ditambahkan *</label><input id="addStockQty" type="number" min="1" step="1" placeholder="Contoh: 10"></div>
+  <div class="field"><label>Harga dasar barang (₩)</label><input id="addStockCost" type="number" min="0" step="1" oninput="calculateAddStockSellingPrice()"></div>
+  <div class="field"><label>Persentase ambil untung</label><select id="addStockProfit" onchange="calculateAddStockSellingPrice()"><option value="">Pilih persentase</option><option value="1">1%</option><option value="2">2%</option><option value="3">3%</option><option value="4">4%</option><option value="5">5%</option><option value="6">6%</option><option value="7">7%</option><option value="8">8%</option><option value="9">9%</option><option value="10">10%</option><option value="11">11%</option><option value="12">12%</option><option value="13">13%</option><option value="14">14%</option><option value="15">15%</option><option value="16">16%</option><option value="17">17%</option><option value="18">18%</option><option value="19">19%</option><option value="20">20%</option><option value="21">21%</option><option value="22">22%</option><option value="23">23%</option><option value="24">24%</option><option value="25">25%</option><option value="26">26%</option><option value="27">27%</option><option value="28">28%</option><option value="29">29%</option><option value="30">30%</option><option value="31">31%</option><option value="32">32%</option><option value="33">33%</option><option value="34">34%</option><option value="35">35%</option><option value="36">36%</option><option value="37">37%</option><option value="38">38%</option><option value="39">39%</option><option value="40">40%</option><option value="41">41%</option><option value="42">42%</option><option value="43">43%</option><option value="44">44%</option><option value="45">45%</option><option value="46">46%</option><option value="47">47%</option><option value="48">48%</option><option value="49">49%</option><option value="50">50%</option><option value="51">51%</option><option value="52">52%</option><option value="53">53%</option><option value="54">54%</option><option value="55">55%</option><option value="56">56%</option><option value="57">57%</option><option value="58">58%</option><option value="59">59%</option><option value="60">60%</option><option value="61">61%</option><option value="62">62%</option><option value="63">63%</option><option value="64">64%</option><option value="65">65%</option><option value="66">66%</option><option value="67">67%</option><option value="68">68%</option><option value="69">69%</option><option value="70">70%</option><option value="71">71%</option><option value="72">72%</option><option value="73">73%</option><option value="74">74%</option><option value="75">75%</option><option value="76">76%</option><option value="77">77%</option><option value="78">78%</option><option value="79">79%</option><option value="80">80%</option><option value="81">81%</option><option value="82">82%</option><option value="83">83%</option><option value="84">84%</option><option value="85">85%</option><option value="86">86%</option><option value="87">87%</option><option value="88">88%</option><option value="89">89%</option><option value="90">90%</option><option value="91">91%</option><option value="92">92%</option><option value="93">93%</option><option value="94">94%</option><option value="95">95%</option><option value="96">96%</option><option value="97">97%</option><option value="98">98%</option><option value="99">99%</option><option value="100">100%</option></select></div>
+  <div class="field"><label>Harga jual otomatis (₩)</label><input id="addStockSell" type="number" readonly></div>
+ </div>
+ <div class="toolbar"><button type="button" onclick="saveAddedStock()">SIMPAN TAMBAH STOK</button><button type="button" class="secondary" onclick="resetAddStockForm()">KOSONGKAN</button></div>
+ <div id="addStockMsg" class="msg hidden"></div>
+</div>
 </section>
 
 <section id="categoriesPage" class="page panel hidden"><h2>Kategori Produk</h2><label>Nama kategori</label><input id="cat_name" placeholder="Contoh: Minuman"><button onclick="saveCategory()">SIMPAN KATEGORI</button><div id="categoriesMsg" class="msg hidden"></div><div id="categoriesTable"></div></section>
@@ -661,7 +674,7 @@ function chooseAdminView(view,restorePage=null,skipHistory=false){
  $("warungDashboard").classList.toggle("hidden",view!=="warung");$("masjidDashboard").classList.toggle("hidden",view!=="masjid");
  $("welcome").textContent=view==="warung"?"Selamat datang, ADMIN WARUNG PAHALA":"Selamat datang, ADMIN BENDAHARA MASJID";$("welcome").classList.toggle("mosque-welcome",view==="masjid");
  $("roleLabel").textContent="";
- $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG PAHALA":"ANDA SEDANG MASUK SEBAGAI ADMIN BENDAHARA MASJID";$("switchDashboardBtn").classList.remove("hidden");
+ $("adminModeLabel").textContent=view==="warung"?"ANDA SEDANG MASUK SEBAGAI ADMIN WARUNG PAHALA":"ANDA SEDANG MASUK SEBAGAI ADMIN BENDAHARA MASJID";$("switchDashboardBtn").classList.remove("hidden");$("switchDashboardBtn").textContent="← KEMBALI KE DASHBOARD UTAMA";
  $("app")?.removeAttribute("data-active-admin-page");configureWarungNavigation(view);$("accountsPage").querySelector("h2").textContent=view==="warung"?"Rekening Warung Saat Ini":"Rekening Masjid Saat Ini";$("reportsPage").querySelector("h2").textContent=view==="warung"?"Laporan Bulanan Warung":"Daftar Laporan Bulan Terdahulu";$("reportHelp").textContent=view==="warung"?"Pilih periode, hitung ulang, lalu simpan laporan Warung. Pemasukan dihitung dari pembayaran yang benar-benar diterima.":"Perbarui angka laporan bulan berjalan. Simpan perubahan setiap kali ada pembaruan; pada akhir bulan tetapkan sebagai laporan bulanan.";$("r_type").disabled=true;$("r_type").value=view==="warung"?"warung":"mosque";$("r_publish").parentElement.classList.toggle("hidden",view==="masjid");$("mosqueReportChoices").classList.toggle("hidden",view!=="masjid");$("warungReportsArchive")?.classList.add("hidden");$("mosqueLedger").classList.add("hidden");$("reportEditor").classList.toggle("hidden",view==="warung");$("mosqueEditorBack").classList.toggle("hidden",view!=="masjid");$("mosqueSaveActions").classList.toggle("hidden",view!=="masjid");showPage(restorePage||"dashboardPage",null,true);refreshDashboard();
  if(view==="warung")refreshPendingOrderCount(false);
  if(!skipHistory)recordAdminNavigation(true);
@@ -899,8 +912,8 @@ function ensureAdminTopBackButtons(){
    const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.textContent="← KEMBALI";btn.onclick=goBackFromAdminPage;bar.appendChild(btn);
   }
  });
- // Tombol kembali header disembunyikan agar tidak muncul tombol kedua.
- $("switchDashboardBtn")?.classList.add("hidden");
+ // Tombol header tetap tersedia untuk kembali ke Dashboard Utama (pilihan Admin/Bendahara).
+ if(window.adminView){$("switchDashboardBtn")?.classList.remove("hidden");$("switchDashboardBtn").textContent="← KEMBALI KE DASHBOARD UTAMA";}
 }
 function showPage(id,button,skipHistory=false){
  ensureAdminTopBackButtons();
@@ -923,7 +936,7 @@ function showPage(id,button,skipHistory=false){
 }
 async function loadInitial(){renderAdminBottomMenus();await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();if($("wi_date"))$("wi_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if(window.adminView==="warung")await refreshWarungBalance();if($("warungReportMonth"))$("warungReportMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){await loadMosqueDashboardPeriods();await refreshDashboard()}}
 async function loadPage(id){
- if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
+ if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts();renderAddStockPicker()}
  if(id==="categoriesPage"){if(!requireRole("warung"))return;await loadCategoriesTable()}
  if(id==="accountsPage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;$("accountFormPanel").classList.add("hidden");await loadAccountsTable()}
  if(id==="donationsPage"){if(!requireRole("finance"))return;await loadDonations()}
@@ -1199,6 +1212,41 @@ function resetProduct(){
  $("saveProductBtn").textContent=productEditorMode==="stock"?"SIMPAN / PERBARUI STOK":productEditorMode==="price"?"SIMPAN / PERBARUI HARGA":"SIMPAN PRODUK";
  hideMsg("productsMsg");
 }
+function renderAddStockPicker(selectedId=""){
+ const sel=$("addStockProduct");if(!sel)return;
+ const current=selectedId||sel.value;
+ sel.innerHTML='<option value="">Pilih produk dari daftar</option>'+products.filter(p=>p.is_active!==false).map(p=>`<option value="${esc(String(p.id))}">${esc(p.product_name)} · stok ${Number(p.current_stock||0)}</option>`).join("");
+ if(current&&products.some(p=>String(p.id)===String(current)))sel.value=String(current);
+ if(sel.value)loadAddStockProduct();
+}
+function loadAddStockProduct(){
+ const id=$("addStockProduct")?.value;const p=products.find(x=>String(x.id)===String(id));
+ if(!p){$("addStockCost").value="";$("addStockProfit").value="";$("addStockSell").value="";return;}
+ $("addStockCost").value=Number(p.purchase_price||0);
+ const pct=Number(p.minimum_stock);$("addStockProfit").value=String(pct>=1&&pct<=100?pct:10);
+ calculateAddStockSellingPrice();
+}
+function calculateAddStockSellingPrice(){
+ const base=Math.max(0,Number($("addStockCost")?.value||0));const pct=Number($("addStockProfit")?.value||0);
+ if(!base||!pct){$("addStockSell").value=0;return 0;}
+ const raw=base*(1+pct/100),remainder=raw%100;let rounded=Math.ceil(raw/100)*100;if(remainder>50)rounded=Math.ceil(raw/200)*200;
+ $("addStockSell").value=rounded;return rounded;
+}
+function resetAddStockForm(){["addStockProduct","addStockQty","addStockCost","addStockProfit","addStockSell"].forEach(id=>$(id).value="");hideMsg("addStockMsg");}
+async function saveAddedStock(){
+ if(!requireRole("warung"))return;
+ const id=$("addStockProduct").value;const p=products.find(x=>String(x.id)===String(id));
+ const qty=Number($("addStockQty").value),cost=Number($("addStockCost").value),profit=Number($("addStockProfit").value),sell=calculateAddStockSellingPrice();
+ if(!p)return msg("addStockMsg","Pilih produk dari daftar terlebih dahulu.",true);
+ if(!Number.isInteger(qty)||qty<1)return msg("addStockMsg","Jumlah stok tambahan minimal 1.",true);
+ if(!Number.isFinite(cost)||cost<0||!Number.isFinite(profit)||profit<1||profit>100||!sell)return msg("addStockMsg","Isi harga dasar dan persentase keuntungan 1–100% dengan benar.",true);
+ const newStock=Number(p.current_stock||0)+qty;
+ const {error}=await db.from("products").update({current_stock:newStock,purchase_price:cost,selling_price:sell,minimum_stock:profit}).eq("id",p.id);
+ if(error)return msg("addStockMsg","Gagal menambahkan stok: "+error.message,true);
+ msg("addStockMsg",`Berhasil menambahkan ${qty} ${p.unit||"pcs"} untuk ${p.product_name}. Stok sekarang ${newStock}.`);
+ $("addStockQty").value="";await loadProducts();renderAddStockPicker(String(p.id));await refreshDashboard();
+}
+
 async function saveProduct(){
  if(!requireRole("warung"))return;
  const picked=$("p_name").value;
