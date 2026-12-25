@@ -977,7 +977,24 @@ function showPage(id,button,skipHistory=false){
  window.scrollTo({top:0,behavior:"auto"});
  loadPage(id);
 }
-async function loadInitial(){if($("ledgerPeriod"))$("ledgerPeriod").value=today().slice(0,7);renderAdminBottomMenus();await refreshDashboard();await loadAccounts();await loadCategories();await loadProfile();$("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();if($("wi_date"))$("wi_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);if(window.adminView==="warung")await refreshWarungBalance();if($("warungReportMonth"))$("warungReportMonth").value=new Date().toISOString().slice(0,7);if($("mosqueMonth")){await loadMosqueDashboardPeriods();await refreshDashboard()}}
+async function loadInitial(){
+ if($("ledgerPeriod"))$("ledgerPeriod").value=today().slice(0,7);
+ renderAdminBottomMenus();
+ // Isi periode terlebih dahulu supaya dropdown tidak bergantung pada query dashboard.
+ if($("mosqueMonth"))await loadMosqueDashboardPeriods();
+ // Data pendukung dimuat terpisah; kegagalan satu bagian tidak menghentikan bagian lain.
+ const jobs=[
+  ["dashboard",()=>refreshDashboard()],
+  ["rekening",()=>loadAccounts()],
+  ["kategori",()=>loadCategories()],
+  ["profil",()=>loadProfile()]
+ ];
+ for(const [label,job] of jobs){try{await withAdminTimeout(job(),"Memuat "+label,15000)}catch(e){console.error("Gagal memuat "+label,e);}}
+ $("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();if($("wi_date"))$("wi_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);
+ if(window.adminView==="warung"){try{await withAdminTimeout(refreshWarungBalance(),"Memuat saldo Warung",12000)}catch(e){console.error(e)}}
+ if($("warungReportMonth"))$("warungReportMonth").value=new Date().toISOString().slice(0,7);
+ if($("mosqueMonth")){try{await loadMosqueDashboardPeriods($("mosqueMonth").value);await withAdminTimeout(refreshDashboard(),"Memuat saldo Masjid",15000)}catch(e){console.error(e);if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="Saldo belum tersinkron: "+(e.message||e)}}
+}
 async function loadPage(id){
  if(id==="productsPage"){if(!requireRole("warung"))return;await loadProducts()}
  if(id==="categoriesPage"){if(!requireRole("warung"))return;await loadCategoriesTable()}
@@ -1026,13 +1043,13 @@ async function loadMosqueDashboardPeriods(preferred=null){
 let mosqueDashboardRefreshToken=0;
 async function refreshDashboard(){
  const refreshToken=++mosqueDashboardRefreshToken;
- const [p]=await Promise.all([db.from("products").select("id,current_stock,minimum_stock,is_active")]);
+ let p;try{p=await withAdminTimeout(db.from("products").select("id,current_stock,minimum_stock,is_active"),"Memuat stok dashboard",12000)}catch(e){p={data:[],error:e};if($("dashMsg"))$("dashMsg").textContent="Stok belum termuat: "+(e.message||e)}
  const active=(p.data||[]).filter(x=>x.is_active),empty=active.filter(x=>Number(x.current_stock||0)<=0),low=active.filter(x=>Number(x.current_stock||0)>0&&Number(x.current_stock||0)<=10);
  if($("statProducts"))$("statProducts").textContent=p.error?"—":active.length;
  if($("statLow"))$("statLow").textContent=p.error?"—":low.length;
  if($("statEmpty"))$("statEmpty").textContent=p.error?"—":empty.length;
  // Kartu Masjid selalu mengacu pada laporan yang sudah disimpan, bukan saldo rekening live.
- const latest=await db.from("monthly_reports").select("report_year,report_month,closing_balance").eq("report_type","mosque").order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(1).maybeSingle();
+ let latest;try{latest=await withAdminTimeout(db.from("monthly_reports").select("report_year,report_month,closing_balance").eq("report_type","mosque").order("report_year",{ascending:false}).order("report_month",{ascending:false}).limit(1).maybeSingle(),"Memuat laporan terakhir Masjid",12000)}catch(e){latest={data:null,error:e}}
  if(latest.error){if($("statInfaq"))$("statInfaq").textContent="—";if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="Gagal membaca laporan terakhir: "+latest.error.message;}
  else if(latest.data){if($("statInfaq"))$("statInfaq").textContent=money(latest.data.closing_balance);}
  else {if($("statInfaq"))$("statInfaq").textContent="Laporan belum tersedia";}
@@ -1046,11 +1063,12 @@ async function refreshDashboard(){
   const next=new Date(Date.UTC(yy,mm,1)).toISOString().slice(0,10);
   const prevDate=new Date(Date.UTC(yy,mm-2,1));
   const py=prevDate.getUTCFullYear(),pm=prevDate.getUTCMonth()+1;
-  const [incomeRows,expenseRows,previousReport]=await Promise.all([
+  let incomeRows,expenseRows,previousReport;
+  try{[incomeRows,expenseRows,previousReport]=await withAdminTimeout(Promise.all([
    db.from("mosque_income").select("amount").gte("income_date",from).lt("income_date",next),
    db.from("mosque_expenses").select("amount").gte("expense_date",from).lt("expense_date",next),
    db.from("monthly_reports").select("summary,total_income,total_expense,closing_balance").eq("report_type","mosque").eq("report_year",py).eq("report_month",pm).order("published_at",{ascending:false}).limit(1).maybeSingle()
-  ]);
+  ]),"Menghitung saldo Masjid",12000)}catch(e){incomeRows={error:e};expenseRows={error:null};previousReport={error:null}}
   if(refreshToken!==mosqueDashboardRefreshToken)return;
   if(incomeRows.error||expenseRows.error||previousReport.error){
    $("statMosqueBefore").textContent="—";
@@ -1728,7 +1746,9 @@ function showReportMenu(){
  ledger.querySelector("p.small")?.classList.remove("hidden");ledger.querySelector(".ledger-choice-grid")?.classList.remove("hidden");
  ledger.querySelector(".ledger-main-button")?.closest(".panel")?.classList.remove("hidden");
  $("ledgerPeriod").value=today().slice(0,7);$("ledgerInDate").value=today();$("ledgerOutDate").value=today();
- msg("ledgerMsg","Pilih tindakan. Laporan akan dimuat saat periode dibuka.");
+ msg("ledgerMsg","Memuat transaksi bulan berjalan...");
+ // Tabel pada halaman ini wajib mengambil data saat menu dibuka.
+ void refreshLedger();
 }
 
 async function openPreviousReports(){
