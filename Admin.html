@@ -995,7 +995,24 @@ async function loadInitial(){
   ["profil",()=>loadProfile()]
  ];
  for(const [label,job] of jobs){try{await withAdminTimeout(job(),"Memuat "+label,15000)}catch(e){console.error("Gagal memuat "+label,e);}}
- $("d_date").value=new Date().toISOString().slice(0,16);$("mi_date").value=today();$("me_date").value=today();$("we_date").value=today();if($("wi_date"))$("wi_date").value=today();$("a_date").value=today();$("r_year").value=new Date().getFullYear();$("r_month").value=String(new Date().getMonth()+1);$("warungMonth").value=new Date().toISOString().slice(0,7);
+ // Isi hanya elemen yang memang tersedia pada halaman aktif.
+ // we_date tidak ada pada struktur HTML versi ini; akses langsung sebelumnya
+ // menyebabkan TypeError: Cannot set properties of null (setting 'value').
+ const initialValues={
+  d_date:new Date().toISOString().slice(0,16),
+  mi_date:today(),
+  me_date:today(),
+  we_date:today(),
+  wi_date:today(),
+  a_date:today(),
+  r_year:new Date().getFullYear(),
+  r_month:String(new Date().getMonth()+1),
+  warungMonth:new Date().toISOString().slice(0,7)
+ };
+ for(const [elementId,value] of Object.entries(initialValues)){
+  const element=$(elementId);
+  if(element)element.value=value;
+ }
  if(window.adminView==="warung"){try{await withAdminTimeout(refreshWarungBalance(),"Memuat saldo Warung",12000)}catch(e){console.error(e)}}
  if($("warungReportMonth"))$("warungReportMonth").value=new Date().toISOString().slice(0,7);
  if($("mosqueMonth")){try{await loadMosqueDashboardPeriods($("mosqueMonth").value);await withAdminTimeout(refreshDashboard(),"Memuat saldo Masjid",15000)}catch(e){console.error(e);if($("mosqueDashMsg"))$("mosqueDashMsg").textContent="Saldo belum tersinkron: "+(e.message||e)}}
@@ -2598,6 +2615,8 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser
 </script>
 </body>
 </html>
+
+
 
 
 
