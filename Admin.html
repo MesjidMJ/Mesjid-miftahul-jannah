@@ -1380,7 +1380,56 @@ async function saveCategory(){if(!requireRole("warung"))return;const n=$("cat_na
 async function loadDonations(){const {data,error}=await db.from("donations").select("*").order("donation_date",{ascending:false}).limit(100);if(error){$("donationsTable").textContent=error.message;return}$("donationsTable").innerHTML=table(["Nomor","Tanggal","Pemberi","Jenis","Jumlah","Metode","Status"],(data||[]).map(x=>[x.donation_number,x.donation_date,x.donor_name,x.donation_type,money(x.amount),x.payment_method,x.verification_status]))}
 async function saveDonation(){if(!requireRole("finance"))return;const amount=Number($("d_amount").value);if(!(amount>0))return alert("Jumlah infaq harus lebih dari nol.");const account=$("d_account").value;if(!account)return alert("Rekening infaq belum dipilih.");const date=$("d_date").value?new Date($("d_date").value).toISOString():new Date().toISOString();const {error}=await db.from("donations").insert({donation_number:"INF-"+Date.now(),donation_date:date,donor_name:$("d_donor").value.trim()||null,donation_type:$("d_type").value,amount,payment_method:$("d_method").value.trim()||null,account_id:account,notes:$("d_notes").value.trim()||null,verification_status:"verified",created_by:currentUser.id});if(error)return msg("donationsMsg","Gagal menyimpan: "+error.message,true);msg("donationsMsg","Infaq berhasil dicatat.");$("d_amount").value="";$("d_donor").value="";$("d_notes").value="";await loadDonations();await refreshDashboard()}
 async function loadMosqueIncome(){const {data,error}=await db.from("mosque_income").select("*").order("income_date",{ascending:false}).limit(100);if(error){$("mosqueIncomeTable").textContent=error.message;return}$("mosqueIncomeTable").innerHTML=table(["Nomor","Tanggal","Sumber","Deskripsi","Jumlah","Jenis"],(data||[]).map(x=>[x.income_number,x.income_date,x.source,x.description,money(x.amount),x.source_type]))}
-async function saveMosqueIncome(){if(!requireRole("finance"))return;const typeSelect=$("mi_type"),source=typeSelect.options[typeSelect.selectedIndex].dataset.source,source_type=typeSelect.value,amount=Number($("mi_amount").value);if(!(amount>0))return alert("Masukkan nominal pemasukan yang benar.");const {error}=await db.from("mosque_income").insert({income_number:"MSK-IN-"+Date.now(),income_date:$("mi_date").value||today(),source,description:$("mi_desc").value.trim()||null,amount,source_type,created_by:currentUser.id});if(error)return msg("mosqueIncomeMsg","Gagal: "+error.message,true);msg("mosqueIncomeMsg","Pemasukan masjid tersimpan.");$("mi_amount").value="";$("mi_desc").value="";await loadMosqueIncome();await refreshDashboard()}
+async function saveMosqueIncome(){
+ if(!requireRole("finance"))return;
+
+ const typeSelect=$("mi_type");
+ const source=typeSelect.options[typeSelect.selectedIndex]?.dataset.source;
+ const source_type=typeSelect.value;
+ const amount=Number($("mi_amount").value);
+
+ if(!(amount>0))return alert("Masukkan nominal pemasukan yang benar.");
+
+ // Pastikan request memakai sesi admin yang benar-benar sedang aktif.
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ const session=sessionData?.session;
+
+ if(sessionError||!session?.user){
+  return msg("mosqueIncomeMsg","Gagal menyimpan: sesi login tidak ditemukan atau sudah berakhir. Silakan logout lalu login kembali.",true);
+ }
+
+ // Pastikan sesi yang aktif sama dengan akun admin yang sudah diverifikasi.
+ if(!currentUser?.id||session.user.id!==currentUser.id){
+  return msg("mosqueIncomeMsg","Gagal menyimpan: sesi login tidak cocok dengan akun admin. Silakan logout lalu login kembali.",true);
+ }
+
+ // Verifikasi pengguna melalui Supabase Auth, bukan hanya data sesi lokal.
+ const {data:userData,error:userError}=await db.auth.getUser();
+ if(userError||!userData?.user?.id||userData.user.id!==session.user.id){
+  return msg("mosqueIncomeMsg","Gagal menyimpan: sesi autentikasi tidak valid. Silakan logout lalu login kembali.",true);
+ }
+
+ const {error}=await db.from("mosque_income").insert({
+  income_number:"MSK-IN-"+Date.now(),
+  income_date:$("mi_date").value||today(),
+  source,
+  description:$("mi_desc").value.trim()||null,
+  amount,
+  source_type,
+  created_by:session.user.id
+ });
+
+ if(error){
+  console.error("Gagal menyimpan pemasukan masjid:",error);
+  return msg("mosqueIncomeMsg","Gagal menyimpan transaksi: "+error.message+" (kode: "+(error.code||"tidak tersedia")+")",true);
+ }
+
+ msg("mosqueIncomeMsg","Pemasukan masjid tersimpan.");
+ $("mi_amount").value="";
+ $("mi_desc").value="";
+ await loadMosqueIncome();
+ await refreshDashboard();
+}
 async function loadMosqueExpenses(){const {data,error}=await db.from("mosque_expenses").select("*").order("expense_date",{ascending:false}).limit(100);if(error){$("mosqueExpenseTable").textContent=error.message;return}$("mosqueExpenseTable").innerHTML=table(["Nomor","Tanggal","Kategori","Deskripsi","Jumlah"],(data||[]).map(x=>[x.expense_number,x.expense_date,x.category,x.description,money(x.amount)]))}
 async function saveMosqueExpense(){if(!requireRole("finance"))return;const desc=$("me_desc").value.trim(),amount=Number($("me_amount").value);if(!desc||!(amount>0))return alert("Isi deskripsi dan jumlah pengeluaran.");const {error}=await db.from("mosque_expenses").insert({expense_number:"MSK-OUT-"+Date.now(),expense_date:$("me_date").value||today(),category:$("me_cat").value.trim()||null,description:desc,amount,created_by:currentUser.id});if(error)return msg("mosqueExpenseMsg","Gagal: "+error.message,true);msg("mosqueExpenseMsg","Pengeluaran masjid tersimpan.");await loadMosqueExpenses();await refreshDashboard()}
 function warungExpenseCategoryLabel(category){return ({operasional:"Belanja Warung",konsumsi_jamaah:"Konsumsi Jamaah",konsumsi_penghuni:"Konsumsi Penghuni Tetap"})[category]||category||"Lainnya"}
@@ -2549,6 +2598,8 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser
 </script>
 </body>
 </html>
+
+
 
 
 
