@@ -610,8 +610,9 @@ function readSavedAdminNavigation(){
  try{const key=adminNavKey();if(!key)return null;const raw=localStorage.getItem(key);return raw?JSON.parse(raw):null}catch(e){return null}
 }
 function getAdminNavigationState(){
- const page=document.querySelector(".page:not(.hidden)");
- return {mjAdminNavigation:true,userId:currentUser?.id||null,view:window.adminView||null,page:page?.id||null,productEditorMode,stockFilter};
+ const page=document.querySelector("#adminWorkspace .page:not(.hidden)");
+ const pageId=page?.id||$("app")?.getAttribute("data-active-admin-page")||"dashboardPage";
+ return {mjAdminNavigation:true,userId:currentUser?.id||null,view:window.adminView||null,page:pageId,productEditorMode,stockFilter};
 }
 function persistAdminNavigation(state){
  try{const key=adminNavKey();if(key)localStorage.setItem(key,JSON.stringify(state))}catch(e){console.warn("Riwayat menu tidak dapat disimpan:",e)}
@@ -672,22 +673,26 @@ async function verifyAdmin(user){
  }
  currentUser=user;currentAdmin=data;
  $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("adminChoice").classList.remove("hidden");$("adminWorkspace").classList.add("hidden");$("headerActions").classList.add("hidden");$("switchDashboardBtn").classList.add("hidden");
- await loadInitial();$("ann_date").value=today();await loadAnnouncements();await loadContactCard();await loadFeedbackAdmin();
- initOrderNotificationSettings(); startCustomerOrderRealtime(); await refreshPendingOrderCount(false);
- // Pulihkan menu terakhir setelah sesi Supabase dan data awal siap.
+ // Pulihkan tampilan terakhir segera setelah sesi admin terverifikasi.
+ // Jangan menunggu seluruh query dashboard selesai agar refresh tidak terlihat
+ // seperti mengembalikan admin ke menu utama.
  const saved=readSavedAdminNavigation();
  let navState=history.state;
  if(saved&&saved.userId===currentUser.id&&saved.view){
-  navState=saved;
-  history.replaceState(navState,"",location.href);
+  navState=saved;history.replaceState(navState,"",location.href);
  }else if(!navState||navState.mjAdminNavigation!==true||navState.userId!==currentUser.id){
-  navState={mjAdminNavigation:true,userId:currentUser.id,view:null,page:null};
-  history.replaceState(navState,"",location.href);
+  navState={mjAdminNavigation:true,userId:currentUser.id,view:null,page:null};history.replaceState(navState,"",location.href);
  }
  if(navState&&navState.mjAdminNavigation===true&&navState.userId===currentUser.id){
-  if(navState.view)restoreAdminNavigation(navState);
-  else persistAdminNavigation(navState);
+  if(navState.view)restoreAdminNavigation(navState);else persistAdminNavigation(navState);
  }
+ // Muat data pendukung di latar belakang setelah menu terakhir ditampilkan.
+ Promise.resolve().then(()=>loadInitial()).catch(e=>console.warn("Data awal admin:",e));
+ $("ann_date").value=today();initOrderNotificationSettings();startCustomerOrderRealtime();
+ Promise.resolve().then(()=>loadAnnouncements()).catch(e=>console.warn("Pengumuman:",e));
+ Promise.resolve().then(()=>loadContactCard()).catch(e=>console.warn("Kontak:",e));
+ Promise.resolve().then(()=>loadFeedbackAdmin()).catch(e=>console.warn("Konfirmasi:",e));
+ Promise.resolve().then(()=>refreshPendingOrderCount(false)).catch(e=>console.warn("Jumlah pesanan:",e));
 }
 function placeReportEditorForAdminView(view){
  // Editor laporan hanya boleh berada di halaman laporan Bendahara Masjid.
@@ -1003,7 +1008,7 @@ async function loadPage(id){
  if(id==="mosqueIncomePage"){if(!requireRole("finance"))return;await loadMosqueIncome()}
  if(id==="mosqueExpensePage"){if(!requireRole("finance"))return;await loadMosqueExpenses()}
  if(id==="warungExpensePage"){if(!requireRole("warung"))return;if($("warungReportMonth")&&!$("warungReportMonth").value)$("warungReportMonth").value=new Date().toISOString().slice(0,7);await loadWarungExpenses();await loadWarungIncomes();await loadWarungDebts()}
- if(id==="reportsPage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;if(window.adminView==="masjid"){ $("warungReportsArchive")?.classList.add("hidden"); showReportMenu(); }else{ $("mosqueReportChoices")?.classList.add("hidden"); $("mosqueLedger")?.classList.add("hidden"); $("reportEditor")?.classList.add("hidden"); $("warungReportsArchive")?.classList.remove("hidden"); $("warungReportHistoryList")?.classList.remove("hidden"); $("warungReportReadOnlyDetail")?.classList.add("hidden"); await loadReports(); window.scrollTo({top:0,behavior:"auto"}); }}
+ if(id==="reportsPage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;if(window.adminView==="masjid"){ $("warungReportsArchive")?.classList.add("hidden"); await showReportMenu(); }else{ $("mosqueReportChoices")?.classList.add("hidden"); $("mosqueLedger")?.classList.add("hidden"); $("reportEditor")?.classList.add("hidden"); $("warungReportsArchive")?.classList.remove("hidden"); $("warungReportHistoryList")?.classList.remove("hidden"); $("warungReportReadOnlyDetail")?.classList.add("hidden"); await loadReports(); window.scrollTo({top:0,behavior:"auto"}); }}
  if(id==="archivePage"){if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;await loadArchive()}
  if(id==="profilePage"){await loadProfile()}
 }
@@ -1735,7 +1740,7 @@ async function openMosqueReportsArchive(){
 }
 
 /* Saat menu laporan Masjid dibuka, langsung tampilkan dua kartu pencatatan. */
-function showReportMenu(){
+async function showReportMenu(){
  // Tampilkan menu segera; jangan menunggu query Supabase saat membuka menu.
  $("mosqueReportChoices").classList.add("hidden");$("previousReportsPanel").classList.add("hidden");
  $("reportEditor").classList.add("hidden");$("mosqueReportPreview").classList.add("hidden");
@@ -1747,8 +1752,9 @@ function showReportMenu(){
  ledger.querySelector(".ledger-main-button")?.closest(".panel")?.classList.remove("hidden");
  $("ledgerPeriod").value=today().slice(0,7);$("ledgerInDate").value=today();$("ledgerOutDate").value=today();
  msg("ledgerMsg","Memuat transaksi bulan berjalan...");
- // Tabel pada halaman ini wajib mengambil data saat menu dibuka.
- void refreshLedger();
+ ["simpleIncomeTable","simpleExpenseTable"].forEach(id=>{const el=$(id);if(el)el.innerHTML='<p class="small">Mengambil data dari Supabase...</p>';});
+ // Tunggu proses pengambilan data agar status akhir (berhasil/gagal) selalu terlihat.
+ await refreshLedger();
 }
 
 async function openPreviousReports(){
@@ -1988,31 +1994,49 @@ function returnLedgerMenu(){
 function resetLedgerIncome(){["ledgerInId","ledgerInName","ledgerInAmount"].forEach(id=>$(id).value="");}
 function resetLedgerExpense(){["ledgerOutId","ledgerOutName","ledgerOutAmount"].forEach(id=>$(id).value="");$("ledgerOutType").value="umum";}
 async function refreshLedger(){
- const period=$("ledgerPeriod")?.value;if(!period)return false;
+ const period=$("ledgerPeriod")?.value;
+ const incomeEl=$("simpleIncomeTable"),expenseEl=$("simpleExpenseTable");
+ if(!period){const m="Periode laporan belum dipilih.";[incomeEl,expenseEl].forEach(el=>{if(el)el.textContent=m});msg("ledgerMsg",m,true);return false;}
+ const safeError=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ [incomeEl,expenseEl].forEach(el=>{if(el)el.innerHTML='<p class="small">Mengambil data dari Supabase...</p>';});
  try{
   const [y,m]=period.split("-").map(Number),from=period+"-01",next=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
-  msg("ledgerMsg","Memuat transaksi periode "+period+"...");
-  const [a,b]=await withAdminTimeout(Promise.all([
+  const pair=await withAdminTimeout(Promise.all([
    db.from("mosque_income").select("id,income_number,income_date,source,description,amount,source_type").gte("income_date",from).lt("income_date",next).order("income_date"),
    db.from("mosque_expenses").select("id,expense_date,category,description,amount").gte("expense_date",from).lt("expense_date",next).order("expense_date")
-  ]),"Memuat transaksi bendahara",12000);
-  if(a.error||b.error)throw new Error(a.error?.message||b.error?.message);
+  ]),"Mengambil tabel pemasukan/pengeluaran",12000);
+  const a=pair[0],b=pair[1];
+  if(a.error)throw new Error("Tabel mosque_income: "+a.error.message);
+  if(b.error)throw new Error("Tabel mosque_expenses: "+b.error.message);
   ledgerIncomeRows=a.data||[];ledgerExpenseRows=b.data||[];
   renderSimpleLedgerTables();
+  // Panel lama tetap diisi jika masih dipakai oleh menu lain.
   const actions=(id,fn)=>`<button class="secondary" onclick="${fn}('${id}')">EDIT</button><button class="danger" onclick="deleteLedgerRow('${id}','${fn==='editLedgerIncome'?'income':'expense'}')">HAPUS</button>`;
-  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  $("ledgerIncomeList").innerHTML=ledgerIncomeRows.length?'<div class="tablewrap"><table><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th><th>Aksi</th></tr>'+ledgerIncomeRows.map(x=>`<tr><td>${safe(x.income_date)}</td><td>${safe(x.source||x.description)}</td><td>${money(x.amount)}</td><td>${actions(x.id,"editLedgerIncome")}</td></tr>`).join("")+'</table></div>':'<p class="small">Belum ada pemasukan.</p>';
-  $("ledgerExpenseList").innerHTML=ledgerExpenseRows.length?'<div class="tablewrap"><table><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Nominal</th><th>Aksi</th></tr>'+ledgerExpenseRows.map(x=>`<tr><td>${safe(x.expense_date)}</td><td>${safe(x.category)}</td><td>${safe(x.description)}</td><td>${money(x.amount)}</td><td>${actions(x.id,"editLedgerExpense")}</td></tr>`).join("")+'</table></div>':'<p class="small">Belum ada pengeluaran.</p>';
+  const safe=v=>safeError(v);
+  const incomeList=$("ledgerIncomeList"),expenseList=$("ledgerExpenseList");
+  if(incomeList)incomeList.innerHTML=ledgerIncomeRows.length?'<div class="tablewrap"><table><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th><th>Aksi</th></tr>'+ledgerIncomeRows.map(x=>`<tr><td>${safe(x.income_date)}</td><td>${safe(x.source||x.description)}</td><td>${money(x.amount)}</td><td>${actions(x.id,"editLedgerIncome")}</td></tr>`).join("")+'</table></div>':'<p class="small">Belum ada pemasukan.</p>';
+  if(expenseList)expenseList.innerHTML=ledgerExpenseRows.length?'<div class="tablewrap"><table><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Nominal</th><th>Aksi</th></tr>'+ledgerExpenseRows.map(x=>`<tr><td>${safe(x.expense_date)}</td><td>${safe(x.category)}</td><td>${safe(x.description)}</td><td>${money(x.amount)}</td><td>${actions(x.id,"editLedgerExpense")}</td></tr>`).join("")+'</table></div>':'<p class="small">Belum ada pengeluaran.</p>';
   const inc=ledgerIncomeRows.reduce((n,x)=>n+Number(x.amount||0),0),exp=ledgerExpenseRows.reduce((n,x)=>n+Number(x.amount||0),0);
-  const prev=new Date(Date.UTC(y,m-2,1)),py=prev.getUTCFullYear(),pm=prev.getUTCMonth()+1;
-  const pr=await withAdminTimeout(db.from("monthly_reports").select("closing_balance").eq("report_type","mosque").eq("report_year",py).eq("report_month",pm).maybeSingle(),"Memuat saldo bulan lalu");
-  if(pr.error)throw pr.error;
-  const opening=Number(pr.data?.closing_balance||0),closing=opening+inc-exp;
-  $("ledgerPreview").textContent=`Saldo awal ${money(opening)} | Pemasukan ${money(inc)} | Pengeluaran ${money(exp)} | SALDO AKHIR ${money(closing)}`;
+  const prevDate=new Date(Date.UTC(y,m-2,1)),py=prevDate.getUTCFullYear(),pm=prevDate.getUTCMonth()+1;
+  let opening=0;
+  try{
+   const pr=await withAdminTimeout(db.from("monthly_reports").select("closing_balance").eq("report_type","mosque").eq("report_year",py).eq("report_month",pm).maybeSingle(),"Mengambil saldo bulan lalu",8000);
+   if(pr.error)throw pr.error;
+   opening=Number(pr.data?.closing_balance||0);
+  }catch(balanceError){
+   // Data transaksi tetap tampil meskipun saldo awal belum dapat dibaca.
+   msg("ledgerMsg","Tabel transaksi berhasil dimuat, tetapi saldo awal belum tersinkron: "+(balanceError.message||balanceError),true);
+  }
+  const closing=opening+inc-exp;
+  if($("ledgerPreview"))$("ledgerPreview").textContent=`Saldo awal ${money(opening)} | Pemasukan ${money(inc)} | Pengeluaran ${money(exp)} | SALDO AKHIR ${money(closing)}`;
   window.ledgerCalc={period,y,m,opening,inc,exp,closing};
-  $("ledgerMsg").classList.add("hidden");
+  if(!$("ledgerMsg")?.classList.contains("error"))msg("ledgerMsg","Data periode "+period+" berhasil disinkronkan.");
   return true;
- }catch(e){const detail="Gagal memuat data periode "+period+": "+(e.message||e)+". Periksa koneksi dan izin baca tabel mosque_income / mosque_expenses.";["simpleIncomeTable","simpleExpenseTable"].forEach(id=>{const el=$(id);if(el)el.innerHTML='<p class="small">'+detail.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</p>'});msg("ledgerMsg",detail,true);return false;}
+ }catch(e){
+  const detail="Gagal memuat tabel periode "+period+": "+(e.message||e)+". Periksa akses SELECT/RLS dan nama tabel mosque_income serta mosque_expenses.";
+  [incomeEl,expenseEl].forEach(el=>{if(el)el.innerHTML='<div class="msg error">'+safeError(detail)+'</div>';});
+  msg("ledgerMsg",detail,true);console.error("refreshLedger gagal:",e);return false;
+ }
 }
 
 function resetSimpleLedgerForm(){
