@@ -69,7 +69,55 @@ footer{text-align:center;color:var(--green);font-size:14px;font-weight:700;paddi
 #home>.info-block .event:first-of-type{border-top:0}
 @media(max-width:760px){main{padding:18px 15px 22px}header{padding:14px 14px 31px}header:before{width:38vw;opacity:.35}.logo{width:84px;height:70px}#home>.home-grid:first-of-type .card{padding-left:82px;padding-right:15px;min-height:132px}#home>.home-grid:first-of-type .card .symbol{left:13px;width:55px;height:55px;font-size:26px}#home>.home-grid:last-child{grid-template-columns:1fr;gap:10px}#home>.home-grid:last-child .card{min-height:82px;padding-left:74px}#home>.home-grid:last-child .card .symbol{left:14px;width:46px;height:46px}footer{margin:2px 15px 18px}}
 @media(max-width:520px){main{padding:16px 12px 20px}.home-grid{gap:10px}#home>.home-grid:first-of-type .card{padding:15px 12px;min-height:145px;justify-content:flex-start}#home>.home-grid:first-of-type .card .symbol{position:static;transform:none;width:48px;height:48px;margin:0 0 9px;font-size:24px}#home>.home-grid:first-of-type .card:after{right:11px;top:18px;font-size:27px}#home>.home-grid:first-of-type .card b{font-size:15px;padding-right:12px}#home>.home-grid:first-of-type .card small{font-size:12px;padding-right:0}.info-block{padding:15px;border-radius:16px}#home>.info-block{padding:15px}header p{font-size:12px}header:before{width:43vw;opacity:.25}}
-</style><style>.card,.primary,button{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35}.card b,.card small{display:block;white-space:normal;overflow-wrap:anywhere}</style></head>
+
+/* Penyempurnaan mobile: kartu produk ringkas, kontrol pencarian jelas, dan indikator keranjang aktif. */
+.product-tools{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(135px,.9fr);gap:9px;margin:12px 0 14px;padding:10px;background:#eef5f0;border:1px solid #bfd8ca;border-radius:14px}
+.product-tools input,.product-tools select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1.5px solid #9dbfac;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none}
+.product-tools input:focus,.product-tools select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #08724e20}
+.product-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.product{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:11px;padding:10px;background:#fff;border:1.5px solid #c5ddcf;border-radius:14px;box-shadow:0 2px 7px #12352d0a;min-width:0}
+.product-photo{width:76px;height:76px;border-radius:10px;overflow:hidden;background:#edf3ef;display:grid;place-items:center;color:#83948a;font-size:11px;text-align:center}
+.product-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.product-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+.product-info{min-width:0}.product-name{font-size:14px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}.product-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:5px;font-size:12px;color:var(--muted)}.product-price{font-size:14px;font-weight:800;color:var(--green2)}.product-stock{font-size:11px}
+.product-add-btn{min-width:112px;max-width:132px;padding:9px 10px;font-size:11px;line-height:1.2;white-space:normal}
+.cart-list-trigger{position:relative;padding:13px 48px 13px 14px!important;border:1.5px solid #9fc9b2!important;border-radius:14px!important;min-height:0!important;background:#f7fcf8!important}
+.cart-list-trigger b{font-size:14px!important;line-height:1.3}.cart-list-trigger small{margin-top:4px;font-size:12px!important}.cart-live-count{position:absolute;right:13px;top:50%;transform:translateY(-50%);display:grid;place-items:center;min-width:31px;height:31px;padding:0 7px;border-radius:999px;background:var(--green2);color:#fff;font-size:13px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 5px #0002}
+.infaq-card-title{display:flex;flex-direction:column;gap:2px;overflow-wrap:normal!important;word-break:normal!important}.infaq-card-title span{display:block;white-space:normal;overflow-wrap:normal;word-break:normal}
+@media(max-width:520px){.product-tools{grid-template-columns:minmax(0,1fr) minmax(125px,.82fr);gap:7px;padding:8px}.product-tools input,.product-tools select{font-size:13px;padding:9px 8px;min-height:43px}.product{grid-template-columns:66px minmax(0,1fr);gap:9px;padding:8px;border-radius:12px}.product-photo{width:66px;height:66px}.product-body{grid-template-columns:minmax(0,1fr) auto;gap:6px}.product-name{font-size:13px}.product-price{font-size:13px}.product-stock{font-size:10px}.product-add-btn{min-width:96px;max-width:112px;font-size:10px;padding:8px 7px}.cart-list-trigger{margin:10px 0;padding-right:48px!important}.infaq-card-title{font-size:14px!important;line-height:1.22!important}}
+@media(max-width:360px){.product-tools{grid-template-columns:1fr}.product-body{grid-template-columns:1fr}.product-add-btn{max-width:none;width:100%}}
+
+</style><style>.card,.primary,button{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35}.card b,.card small{display:block;white-space:normal;overflow-wrap:anywhere}</style>
+<style id="capitalisasi-tampilan">
+/* Judul, nama menu, label, dan tombol dibuat konsisten HURUF KAPITAL.
+   Paragraf, small, dan teks penjelasan tetap memakai kapitalisasi normal. */
+h1,h2,h3,h4,h5,h6,
+header .location,
+.section-title,
+.topline h2,
+.card b,
+.info-block h3,
+.account h3,
+.product-name,
+.product-price,
+.public-period-item b,
+.public-period-item strong,
+label,
+button,
+input[type="button"],input[type="submit"],
+select,
+th,
+.status-pill,
+.qty button,
+.copybtn { text-transform: uppercase; }
+/* Teks penjelasan tetap normal, termasuk deskripsi kartu dan petunjuk form. */
+.card small, p, .muted, .product-stock, .cart-choice-hint,
+.order-form small, .account p, .event p, .event small,
+input::placeholder, textarea::placeholder { text-transform: none; }
+/* Judul kartu panjang tetap bisa turun baris dengan rapi di layar ponsel. */
+.card b, .product-name, .topline h2, label { overflow-wrap: anywhere; }
+</style>
+</head>
 <body>
 <header><img class="logo" src="data:image/webp;base64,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" alt="Logo Masjid Miftahul Jannah"><h1>MASJID MIFTAHUL JANNAH</h1><div class="location">📍 Yangsan, Korea Selatan</div><p>Selamat datang di website resmi Masjid Miftahul Jannah (MJ).</p><p>Media informasi, layanan Warung Pahala, Infaq, Laporan Keuangan, serta kegiatan masjid.</p></header>
 <main>
@@ -77,7 +125,7 @@ footer{text-align:center;color:var(--green);font-size:14px;font-weight:700;paddi
  <h2 class="section-title">MENU UTAMA</h2>
  <div class="home-grid">
   <button class="card" onclick="openPage('warung')"><span class="symbol">🛍️</span><b>Warung Pahala</b><small>Lihat daftar harga, pilih jajanan ke keranjang, dan lanjutkan pesanan melalui layanan warung.</small></button>
-  <button class="card" onclick="openPage('infaq')"><span class="symbol">🤲</span><b>BAYAR INFAQ/ZAKAT/SEDEKAH/QURBAN</b><small>Lihat rekening resmi masjid dan kirim konfirmasi pembayaran kepada Admin.</small></button>
+  <button class="card" onclick="openPage('infaq')"><span class="symbol">🤲</span><b class="infaq-card-title"><span>BAYAR INFAQ, LELANG, ZAKAT</span><span>SEDEKAH, QURBAN</span></b><small>Lihat rekening resmi masjid dan kirim konfirmasi pembayaran kepada Admin.</small></button>
  </div>
  <section class="info-block"><h3>📢 Info Kegiatan Masjid</h3><div id="publicAnnouncements" class="muted">Memuat informasi kegiatan...</div></section>
  <div class="home-grid">
@@ -90,7 +138,7 @@ footer{text-align:center;color:var(--green);font-size:14px;font-weight:700;paddi
  <div class="topline"><button class="back" onclick="openPage('home')">← Kembali</button><h2>Warung Pahala</h2></div>
  <p class="muted">Lihat daftar jajanan dan harga yang tersedia di Warung Pahala.</p>
  <div class="menu-grid" style="margin:12px 0"><button class="card" onclick="openPage('myorders')"><span class="symbol">📦</span><b>Periksa Pesananku</b><small>Lihat status pesanan Warung Pahala dan konfirmasi dari Admin.</small></button></div>
- <button class="primary" style="width:100%;padding:15px" onclick="openWarungPriceList()">🧾 CEK DAFTAR HARGA WARUNG PAHALA</button>
+ <button class="primary" style="width:100%;padding:15px" onclick="openWarungPriceList()">🧾 CEK HARGA DAN BELANJA</button>
  <section class="info-block"><h3>Nomor Rekening Warung Pahala</h3><div id="warungAccount">Memuat nomor rekening...</div></section>
 </section>
 <section id="infaq" class="page">
@@ -110,7 +158,7 @@ footer{text-align:center;color:var(--green);font-size:14px;font-weight:700;paddi
  <div id="paymentConfirmationStatus" class="muted" style="margin-top:10px"></div>
 </section>
 <section id="products" class="page"><div class="topline"><button class="back" onclick="openPage('warung')">← Kembali</button><h2>Daftar Produk & Harga</h2></div>
-<button type="button" class="card cart-list-trigger" onclick="openCartList()"><b>🛒 DAFTAR LIST BELANJAKU SAAT INI</b><small>Klik untuk melihat barang yang sudah kamu pilih dan total belanjaan.</small></button>
+<button type="button" class="card cart-list-trigger" onclick="openCartList()"><span class="cart-live-count" id="cartLiveCount">0</span><b>🛒 DAFTAR LIST BELANJAKU SAAT INI</b><small id="cartLiveHint">Belum ada barang di keranjang. Klik untuk melihat daftar belanja.</small></button>
 <div class="product-tools"><input id="productSearch" placeholder="Cari nama produk..." oninput="renderProducts()"><select id="categoryFilter" onchange="renderProducts()"><option value="">Semua kategori</option></select></div><div id="productsList" class="product-grid"><p class="muted">Memuat produk...</p></div></section>
 <section id="cart" class="page"><div class="topline"><button class="back" onclick="openPage('products')">← Kembali</button><h2>Daftar Belanja</h2></div><h3>DAFTAR LIST BELANJAKU SAAT INI</h3><div id="cartList"></div><div id="cartTotal"></div><button type="button" class="card checkout-card" onclick="toggleCheckoutChoices()"><b>📦 LANJUT PEMESANAN</b><small>Jika daftar belanja sudah benar, pilih cara mengirim pesanan.</small></button><div id="checkoutChoices" class="checkout-choices" hidden><button type="button" class="card" onclick="openPage('weborder');renderWebOrder()"><span class="symbol">🌐</span><b>Kirim Pesananku Lewat Web</b><small>Pesanan langsung masuk ke daftar pesanan Admin.</small></button><button type="button" class="card" onclick="openPage('waorder');renderWhatsAppOrder()"><span class="symbol">💬</span><b>Kirim Pesananku Lewat WA</b><small>Pesanan dicatat ke Admin lalu rincian dibuka di WhatsApp.</small></button></div></section>
 <section id="weborder" class="page"><div class="topline"><button class="back" onclick="openPage('warung')">← Kembali</button><h2>Pesan Jajan Lewat Web</h2></div><div id="webOrderSummary"></div><div class="order-form"><label>Nama pemesan *</label><input id="customerName" maxlength="100" placeholder="Nama lengkap"><label>Nomor WhatsApp aktif *</label><input id="customerPhone" inputmode="tel" maxlength="25" placeholder="Contoh: 010xxxxxxxx atau 08xxxxxxxxxx"><small class="muted" style="display:block;margin-top:6px">Nomor ini akan menjadi kode pesananmu. Simpan dan gunakan nomor WhatsApp yang sama untuk mengecek status pesanan.</small><label>Alamat / lokasi pengantaran (opsional)</label><textarea id="customerAddress" rows="2" maxlength="500" placeholder="Alamat atau lokasi"></textarea><label>Catatan pesanan (opsional)</label><textarea id="customerNotes" rows="2" maxlength="1000" placeholder="Catatan tambahan"></textarea></div><button class="primary" style="width:100%" id="submitOrderBtn" onclick="submitWebOrder()">KIRIM PESANAN KE ADMIN</button><div id="orderSubmitMessage" class="muted"></div></section>
@@ -143,7 +191,7 @@ function restoreLastPage(){
  const statePage=history.state&&history.state.page;
  let saved='';try{saved=sessionStorage.getItem('wp_last_page')||''}catch(e){}
  const hash=location.hash.replace(/^#/, '');
- const candidate=statePage||hash||saved;
+ const candidate=statePage||hash||'home';
  if(candidate&&$(candidate)?.classList.contains('page'))page=candidate;
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  $(page).classList.add('active');
@@ -156,6 +204,7 @@ window.addEventListener('popstate',event=>{
  else restoreLastPage();
 });
 restoreLastPage();
+updateCartIndicator();
 function openWarungPriceList(){openPage('products');loadProducts()}
 async function copyNumber(number,btn){if(!number)return;try{await navigator.clipboard.writeText(String(number));const old=btn.textContent;btn.textContent='TERSALIN ✓';setTimeout(()=>btn.textContent=old,1600)}catch(e){const t=document.createElement('textarea');t.value=number;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();btn.textContent='TERSALIN ✓';setTimeout(()=>btn.textContent='SALIN NOMOR',1600)}}
 function accountCard(a){return `<article class="account"><h3>${esc(a.account_name||'Rekening Masjid')}</h3><p>${esc(a.bank_name||'')}</p><p>Atas nama: ${esc(a.account_holder||'')}</p><div class="copyrow"><span class="account-number">${esc(a.account_number||'Nomor belum diisi')}</span>${a.account_number?`<button class="copybtn" onclick="copyNumber('${esc(a.account_number)}',this)">SALIN NOMOR</button>`:''}</div></article>`}
@@ -194,8 +243,9 @@ async function loadProducts(){
 }
 function openCartList(){renderCart();openPage('cart')}
 function toggleCheckoutChoices(){const panel=$('checkoutChoices');if(!panel)return;panel.hidden=!panel.hidden;}
-function renderProducts(){const q=$('productSearch').value.trim().toLowerCase(),cat=$('categoryFilter').value;const rows=products.filter(p=>(!cat||String(p.categories?.category_name||'').trim().toLowerCase()===cat.toLowerCase())&&(!q||p.product_name.toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q)));$('productsList').innerHTML=rows.length?rows.map(p=>`<article class="product">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" loading="lazy">`:'<div style="height:125px;background:#edf2ee;display:grid;place-items:center;color:#83948a">Foto produk</div>'}<div class="product-body"><div class="product-info"><div class="product-name">${esc(p.product_name)}</div><div class="product-meta"><span class="product-price">${money(p.selling_price)}</span><span class="product-stock">Stok: ${esc(p.current_stock)} ${esc(p.unit||'')}</span></div></div><button class="primary" ${Number(p.current_stock)<=0?'disabled':''} onclick="addCart('${esc(p.id)}')">+ MASUKKAN KERANJANG</button></div></article>`).join(''):'<p class="empty">Produk tidak ditemukan.</p>'}
-function saveCart(){localStorage.setItem('wp_cart',JSON.stringify(cart))}
+function renderProducts(){const q=$('productSearch').value.trim().toLowerCase(),cat=$('categoryFilter').value;const rows=products.filter(p=>(!cat||String(p.categories?.category_name||'').trim().toLowerCase()===cat.toLowerCase())&&(!q||p.product_name.toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q)));$('productsList').innerHTML=rows.length?rows.map(p=>`<article class="product"><div class="product-photo">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.product_name)}" loading="lazy">`:'<span>Foto produk</span>'}</div><div class="product-body"><div class="product-info"><div class="product-name">${esc(p.product_name)}</div><div class="product-meta"><span class="product-price">${money(p.selling_price)}</span><span class="product-stock">Stok: ${esc(p.current_stock)} ${esc(p.unit||'')}</span></div></div><button class="primary product-add-btn" ${Number(p.current_stock)<=0?'disabled':''} onclick="addCart('${esc(p.id)}')">+ MASUKKAN KERANJANG</button></div></article>`).join(''):'<p class="empty">Produk tidak ditemukan.</p>'}
+function updateCartIndicator(){const count=cart.reduce((sum,item)=>sum+Math.max(0,Number(item.qty)||0),0);const badge=$('cartLiveCount'),hint=$('cartLiveHint');if(badge)badge.textContent=String(count);if(hint)hint.textContent=count?`${cart.length} jenis barang · ${count} item dalam keranjang. Ketuk untuk melihat daftar belanja.`:'Belum ada barang di keranjang. Klik untuk melihat daftar belanja.'}
+function saveCart(){localStorage.setItem('wp_cart',JSON.stringify(cart));updateCartIndicator()}
 function addCart(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const unit=String(p.unit||'pcs');
@@ -208,7 +258,7 @@ function addCart(id){
  if(newQty>Number(p.current_stock||0))return alert('Jumlah melebihi stok tersedia ('+p.current_stock+' '+unit+').');
  if(item){item.qty=newQty;item.price=Number(p.selling_price||0);item.stock=Number(p.current_stock||0);}
  else cart.push({id:p.id,name:p.product_name,price:Number(p.selling_price||0),qty,stock:Number(p.current_stock||0),unit});
- saveCart();alert(`${p.product_name} sebanyak ${qty} ${unit} ditambahkan ke daftar belanja.`);
+ saveCart();const btn=document.activeElement;if(btn&&btn.classList&&btn.classList.contains('product-add-btn')){const old=btn.textContent;btn.textContent='✓ DITAMBAHKAN';setTimeout(()=>{if(btn.isConnected)btn.textContent=old},1400)}
 }
 function renderCart(){
  cart=cart.filter(x=>x&&Number(x.qty)>0);
