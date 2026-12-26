@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'org.masjidmj.miftahuljannahyangsan'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'org.masjidmj.miftahuljannahyangsan'
+        minSdk 23
+        targetSdk 35
+        versionCode 14
+        versionName '1.4'
+    }
+}
