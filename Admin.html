@@ -124,6 +124,15 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bo
 @media(max-width:420px){.warung-top-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.warung-stats-grid{gap:6px}.warung-dash-card{padding:10px;border-radius:13px}.warung-dash-card strong{font-size:13px}.warung-dash-card span,.warung-dash-card small{font-size:11px}.warung-dash-card.stat-card strong{font-size:23px}.warung-balance-card{padding:9px}}
 
 .order-admin-card{padding:12px;margin:10px 0}.order-admin-card h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}.handled-orders{margin-top:22px;padding-top:14px;border-top:1px solid var(--line,#dbe4de)}.handled-order-row{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-bottom:1px solid #e1e8e3;font-size:12px;line-height:1.25}.handled-order-row b,.handled-order-row span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#adminChoice .grid>button{font-size:clamp(13px,3.2vw,16px)!important;line-height:1.22;overflow-wrap:anywhere;word-break:normal}.product-management-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left}.product-management-card>strong{font-size:15px}.product-management-card>span{font-size:12px;color:var(--muted);line-height:1.4}.product-management-actions{display:flex;gap:8px;flex-wrap:wrap;width:100%}.product-management-actions button{flex:1 1 145px;min-height:40px;font-size:12px;padding:9px 10px}.mosque-period-picker select{width:160px;max-width:55vw;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;pointer-events:auto;position:relative;z-index:2}
+
+/* EDIT TRANSAKSI V2 — editor baru terpisah dari form input transaksi. */
+.ledger-edit-v2-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,28,21,.62)}
+.ledger-edit-v2-card{width:min(100%,540px);max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 16px 48px #0004}
+.ledger-edit-v2-card h2{margin:0 0 6px;font-size:19px}
+.ledger-edit-v2-card .ledger-edit-v2-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ledger-edit-v2-card .ledger-edit-v2-actions button{flex:1 1 145px;margin:0;min-height:44px}
+.ledger-edit-v2-card .small{margin:5px 0 12px}
+
 </style>
 
 <style>
@@ -2058,7 +2067,7 @@ async function refreshLedger(){
   const [y,m]=period.split("-").map(Number),from=period+"-01",next=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
   const pair=await withAdminTimeout(Promise.all([
    db.from("mosque_income").select("id,income_number,income_date,source,description,amount,source_type").gte("income_date",from).lt("income_date",next).order("income_date"),
-   db.from("mosque_expenses").select("id,expense_date,category,description,amount").gte("expense_date",from).lt("expense_date",next).order("expense_date")
+   db.from("mosque_expenses").select("id,expense_number,expense_date,category,description,amount").gte("expense_date",from).lt("expense_date",next).order("expense_date")
   ]),"Mengambil tabel pemasukan/pengeluaran",12000);
   const a=pair[0],b=pair[1];
   if(a.error)throw new Error("Tabel mosque_income: "+a.error.message);
@@ -2151,7 +2160,7 @@ async function deleteSimpleLedgerRow(id,type){
 function renderSimpleLedgerTables(){
  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const inc=ledgerIncomeRows||[],exp=ledgerExpenseRows||[];
- const action=(id,type)=>`<div class="row-actions"><button type="button" class="secondary" onclick="editSimpleLedgerRow('${safe(id)}','${type}')">EDIT</button><button type="button" class="danger" onclick="deleteSimpleLedgerRow('${safe(id)}','${type}')">HAPUS</button></div>`;
+ const action=(id,type)=>`<div class="row-actions"><button type="button" class="secondary" onclick="openLedgerEditV2('${safe(id)}','${type}')">EDIT</button><button type="button" class="danger" onclick="deleteSimpleLedgerRow('${safe(id)}','${type}')">HAPUS</button></div>`;
  const cell=(label,value)=>`<td data-label="${label}">${value}</td>`;
  const head='<thead><tr><th>Aksi</th><th>No.</th><th>Tanggal</th><th>Pemberi / Penerima</th><th>Keterangan</th><th>Nominal</th></tr></thead>';
  $("simpleIncomeTable").innerHTML=inc.length?`<div class="tablewrap simple-ledger-wrap"><table>${head}<tbody>${inc.map((x,i)=>`<tr>${cell("Aksi",action(x.id,"income"))}${cell("No.",i+1)}${cell("Tanggal",safe(x.income_date))}${cell("Pemberi",safe(x.source||"—"))}${cell("Keterangan",safe(x.description||"—"))}${cell("Nominal",money(x.amount))}</tr>`).join("")}</tbody></table></div>`:'<p class="small">Belum ada pemasukan pada periode ini.</p>';
@@ -2601,9 +2610,117 @@ window.addEventListener("popstate",event=>{
 document.addEventListener("DOMContentLoaded",()=>{const period=$("mosqueMonth");if(period)period.addEventListener("change",refreshDashboard)});
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;currentAdmin=null}});
 (async()=>{const {data,error}=await db.auth.getSession();if(error)return;if(data.session)await verifyAdmin(data.session.user)})();
+
+/* EDIT TRANSAKSI V2
+   Mengganti baris lama dengan baris baru karena izin UPDATE Supabase sebelumnya
+   tidak tersedia. INSERT dilakukan dahulu; jika DELETE baris lama gagal,
+   baris baru dibersihkan agar tidak sengaja menggandakan transaksi. */
+function openLedgerEditV2(id,kind){
+ if(!requireRole("finance"))return;
+ const rows=kind==="income"?(ledgerIncomeRows||[]):(ledgerExpenseRows||[]);
+ const row=rows.find(item=>String(item.id)===String(id));
+ if(!row){alert("Transaksi tidak ditemukan. Muat ulang tabel lalu coba lagi.");return;}
+ const income=kind==="income";
+ const raw=String(row.description||"");
+ const parsed=raw.match(/^Pemberi\/Penerima:\s*(.*?)\s*\|\s*([\s\S]*)$/);
+ $("ledgerEditV2Id").value=String(row.id);
+ $("ledgerEditV2Kind").value=kind;
+ $("ledgerEditV2Date").value=income?(row.income_date||""):(row.expense_date||"");
+ $("ledgerEditV2Payer").value=income?(row.source||""):(parsed?parsed[1]:"");
+ $("ledgerEditV2Note").value=income?raw:(parsed?parsed[2]:raw);
+ $("ledgerEditV2Amount").value=Number(row.amount||0);
+ $("ledgerEditV2KindLabel").textContent=income
+   ?"EDIT PEMASUKAN — perubahan akan masuk ke tabel pemasukan dan perhitungan saldo."
+   :"EDIT PENGELUARAN — perubahan akan masuk ke tabel pengeluaran dan perhitungan saldo.";
+ $("ledgerEditV2Msg").classList.add("hidden");
+ $("ledgerEditV2").classList.remove("hidden");
+ document.body.style.overflow="hidden";
+}
+function closeLedgerEditV2(){
+ $("ledgerEditV2").classList.add("hidden");
+ document.body.style.overflow="";
+}
+async function saveLedgerEditV2(){
+ if(!requireRole("finance"))return;
+ const id=$("ledgerEditV2Id").value;
+ const kind=$("ledgerEditV2Kind").value;
+ const date=$("ledgerEditV2Date").value;
+ const payer=$("ledgerEditV2Payer").value.trim();
+ const note=$("ledgerEditV2Note").value.trim();
+ const amount=Number($("ledgerEditV2Amount").value);
+ if(!id||!["income","expense"].includes(kind)||!date||!payer||!note||!Number.isFinite(amount)||amount<=0){
+  msg("ledgerEditV2Msg","Lengkapi tanggal, pemberi/penerima, keterangan, dan nominal dengan benar.",true);
+  return;
+ }
+ const button=$("ledgerEditV2SaveBtn");
+ button.disabled=true;button.textContent="MENYIMPAN...";
+ try{
+  const isIncome=kind==="income";
+  const table=isIncome?"mosque_income":"mosque_expenses";
+  const rows=isIncome?(ledgerIncomeRows||[]):(ledgerExpenseRows||[]);
+  const old=rows.find(item=>String(item.id)===String(id));
+  if(!old)throw new Error("Data transaksi lama tidak ditemukan. Muat ulang tabel.");
+
+  const reference=(isIncome?"MSK-IN-EDIT-":"MSK-OUT-EDIT-")+Date.now();
+  const payload=isIncome
+   ?{income_number:reference,income_date:date,source:payer,description:note,amount,source_type:old.source_type||"other",created_by:currentUser.id}
+   :{expense_number:reference,expense_date:date,category:old.category||"umum",description:"Pemberi/Penerima: "+payer+" | "+note,amount,created_by:currentUser.id};
+
+  const inserted=await db.from(table).insert(payload).select("id").single();
+  if(inserted.error)throw new Error("Gagal membuat transaksi pengganti: "+inserted.error.message);
+  const newId=inserted.data?.id;
+  if(!newId)throw new Error("Supabase tidak mengembalikan ID transaksi baru.");
+
+  const removed=await db.from(table).delete().eq("id",id).select("id");
+  if(removed.error||!removed.data||removed.data.length===0){
+   const cleanup=await db.from(table).delete().eq("id",newId);
+   const detail=removed.error?.message||"Transaksi lama tidak terhapus (izin DELETE/RLS).";
+   if(cleanup.error)throw new Error(detail+" Selain itu, pembersihan transaksi pengganti juga gagal: "+cleanup.error.message+". Periksa tabel agar tidak ada duplikasi.");
+   throw new Error(detail+" Transaksi pengganti dibatalkan; data lama tetap dipertahankan.");
+  }
+
+  closeLedgerEditV2();
+  await refreshLedger();
+  if(typeof refreshDashboard==="function")await refreshDashboard();
+  if(window.archiveCorrectionMode&&typeof syncArchivedReportAfterCorrection==="function"){
+   await syncArchivedReportAfterCorrection();
+  }
+  msg("simpleLedgerMsg","Transaksi berhasil diperbarui dan disinkronkan. Saldo serta tabel laporan telah dimuat ulang.");
+ }catch(error){
+  msg("ledgerEditV2Msg","Gagal menyimpan perubahan: "+(error.message||error),true);
+ }finally{
+  button.disabled=false;button.textContent="SIMPAN PERUBAHAN";
+ }
+}
+
 </script>
+
+<div id="ledgerEditV2" class="ledger-edit-v2-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ledgerEditV2Title">
+ <section class="ledger-edit-v2-card">
+  <h2 id="ledgerEditV2Title">EDIT TRANSAKSI</h2>
+  <p id="ledgerEditV2KindLabel" class="small">Perubahan akan disinkronkan ke laporan dan saldo.</p>
+  <input type="hidden" id="ledgerEditV2Id">
+  <input type="hidden" id="ledgerEditV2Kind">
+  <label for="ledgerEditV2Date">Tanggal</label>
+  <input id="ledgerEditV2Date" type="date">
+  <label for="ledgerEditV2Payer">Pemberi / Penerima</label>
+  <input id="ledgerEditV2Payer" type="text" maxlength="160" placeholder="Nama pemberi / penerima">
+  <label for="ledgerEditV2Note">Keterangan</label>
+  <input id="ledgerEditV2Note" type="text" maxlength="250" placeholder="Keterangan transaksi">
+  <label for="ledgerEditV2Amount">Nominal (₩ Won)</label>
+  <input id="ledgerEditV2Amount" type="number" min="1" step="1" inputmode="numeric">
+  <div class="ledger-edit-v2-actions">
+   <button type="button" id="ledgerEditV2SaveBtn" onclick="saveLedgerEditV2()">SIMPAN PERUBAHAN</button>
+   <button type="button" class="secondary" onclick="closeLedgerEditV2()">BATAL</button>
+  </div>
+  <div id="ledgerEditV2Msg" class="msg hidden" aria-live="polite"></div>
+ </section>
+</div>
+
 </body>
 </html>
+
+
 
 
 
