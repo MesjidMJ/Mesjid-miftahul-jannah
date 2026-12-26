@@ -1645,11 +1645,29 @@ async function loadReports(){
  reportRows=data||[];
  const rows=window.adminView==="masjid"?reportRows.filter(x=>x.report_type==="mosque"):reportRows.filter(x=>x.report_type==="warung"&&x.is_published===true&&String(x.summary||"").includes("[WARUNG_REPORT_HTML="));
  const fmtPeriod=x=>new Date(Number(x.report_year),Number(x.report_month)-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
- const html=!rows.length?'<p class="small">Belum ada laporan tersimpan.</p>':'<div class="period-list">'+rows.map((x,i)=>'<button class="secondary" style="display:flex;width:100%;justify-content:space-between;align-items:center;margin:8px 0;text-align:left" onclick="openArchivedReport(\''+esc(x.id)+'\')"><span><b>'+(i+1).toString().padStart(2,"0")+' — '+esc(fmtPeriod(x))+'</b><small style="display:block">'+esc(x.title||"Laporan bulanan")+' · '+(x.is_published?"Dipublikasikan":"Draft")+'</small></span><b>BUKA →</b></button>').join("")+'</div>';
+ const html=!rows.length?'<p class="small">Belum ada laporan tersimpan.</p>':'<div class="period-list">'+rows.map((x,i)=>'<div style="display:flex;gap:8px;align-items:stretch;margin:8px 0"><button class="secondary" style="display:flex;flex:1;min-width:0;justify-content:space-between;align-items:center;text-align:left;margin:0" onclick="openArchivedReport(\\''+esc(x.id)+'\\')"><span><b>'+(i+1).toString().padStart(2,"0")+' — '+esc(fmtPeriod(x))+'</b><small style="display:block">'+esc(x.title||"Laporan bulanan")+' · '+(x.is_published?"Dipublikasikan":"Draft")+'</small></span><b>BUKA →</b></button><button type="button" style="background:#b42318;color:#fff;border:0;border-radius:9px;padding:0 16px;font-weight:700;white-space:nowrap" onclick="deleteMonthlyReport(\\''+esc(x.id)+'\\',\\''+esc(fmtPeriod(x))+'\\',this)">🗑 HAPUS</button></div>').join("")+'</div>';
  $("reportsTable").innerHTML=html;
  if($("reportHistoryTable"))$("reportHistoryTable").innerHTML=html;
  if($("warungReportHistoryList"))$("warungReportHistoryList").innerHTML=window.adminView==="warung"?html:"";
 }
+async function deleteMonthlyReport(id,period,button){
+ if(!requireRole(window.adminView==="warung"?"warung":"finance"))return;
+ if(!confirm("Hapus arsip laporan "+period+"?\\n\\nTindakan ini menghapus dokumen laporan dari daftar arsip dan tidak dapat dibatalkan. Data transaksi pemasukan/pengeluaran tidak ikut dihapus."))return;
+ if(button){button.disabled=true;button.textContent="MENGHAPUS...";}
+ try{
+  const {error}=await db.from("monthly_reports").delete().eq("id",id);
+  if(error)throw error;
+  if(String(window.activeMosqueArchiveId||"")===String(id))window.activeMosqueArchiveId=null;
+  await loadReports();
+  if($("archiveReportDetail"))$("archiveReportDetail").classList.add("hidden");
+  if($("warungReportReadOnlyDetail"))$("warungReportReadOnlyDetail").classList.add("hidden");
+  alert("Arsip laporan "+period+" berhasil dihapus.");
+ }catch(e){
+  alert("Gagal menghapus laporan "+period+": "+(e.message||e));
+  if(button){button.disabled=false;button.textContent="🗑 HAPUS";}
+ }
+}
+
 async function openArchiveCorrection(){
  const period=window.activeMosquePreviewPeriod||$("ledgerPeriod").value;
  if(!period)return;
