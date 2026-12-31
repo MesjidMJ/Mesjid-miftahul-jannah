@@ -1,10 +1,14 @@
 package org.masjidmj.miftahuljannahyangsan;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.os.Build;
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
@@ -12,7 +16,7 @@ import android.webkit.WebSettings;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.KeyEvent;
-import android.util.Log;
+import android.widget.Toast;
 
 import com.google.firebase.messaging.FirebaseMessaging;
 
@@ -84,13 +88,10 @@ public class MainActivity extends Activity {
     }
 
     private void requestNotificationPermission() {
-
         if (Build.VERSION.SDK_INT >= 33) {
-
             if (checkSelfPermission(
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED) {
-
                 requestPermissions(
                     new String[]{
                         Manifest.permission.POST_NOTIFICATIONS
@@ -102,32 +103,48 @@ public class MainActivity extends Activity {
     }
 
     private void getFirebaseToken() {
-
         FirebaseMessaging.getInstance().getToken()
             .addOnCompleteListener(task -> {
-
                 if (!task.isSuccessful()) {
-                    Log.e(
-                        "FCM",
-                        "Gagal mendapatkan token Firebase",
-                        task.getException()
-                    );
+                    Toast.makeText(
+                        this,
+                        "Gagal mengambil FCM Token",
+                        Toast.LENGTH_LONG
+                    ).show();
                     return;
                 }
 
                 String token = task.getResult();
 
-                Log.d("FCM_TOKEN", token);
+                new AlertDialog.Builder(this)
+                    .setTitle("FCM TOKEN HP ADMIN")
+                    .setMessage(token)
+                    .setPositiveButton("SALIN TOKEN", (dialog, which) -> {
+                        ClipboardManager clipboard =
+                            (ClipboardManager) getSystemService(
+                                Context.CLIPBOARD_SERVICE
+                            );
+
+                        clipboard.setPrimaryClip(
+                            ClipData.newPlainText("FCM Token", token)
+                        );
+
+                        Toast.makeText(
+                            this,
+                            "Token berhasil disalin",
+                            Toast.LENGTH_SHORT
+                        ).show();
+                    })
+                    .setNegativeButton("TUTUP", null)
+                    .show();
             });
     }
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-
         if (keyCode == KeyEvent.KEYCODE_BACK
             && webView != null
             && webView.canGoBack()) {
-
             webView.goBack();
             return true;
         }
@@ -137,7 +154,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-
         if (webView != null) {
             webView.loadUrl("about:blank");
             webView.destroy();
