@@ -1,4 +1,3 @@
-```java
 package org.masjidmj.miftahuljannahyangsan;
 
 import android.app.Activity;
@@ -148,4 +147,3 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 }
-```
