@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1050603415272",
+    "project_id": "miftahul-jannah-yangsan",
+    "storage_bucket": "miftahul-jannah-yangsan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1050603415272:android:6d6aee0f55ff9f8aea0b5d",
+        "android_client_info": {
+          "package_name": "org.masjidmj.miftahuljannahyangsan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAj9LMK7GnmymBW_bvA8Y8aPAIhblySqyM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
